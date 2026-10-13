@@ -27,6 +27,12 @@ Keep the investigation asset, hotspots, and Step Back physically anchored. Only 
 
 **How to apply:** Reserve stable artwork and right-side reading regions across phone portrait, short landscape, and desktop. Changing or scrolling evidence must not move the artwork. The lore should resemble a weathered estate archive, not clean quest paper; target 70–75% background opacity while keeping text legible.
 
+Portrait phones may prioritize the artwork with a collapsible right-side lore drawer. Preserve the existing desktop, tablet, and landscape-phone experiences.
+
+**Why:** The user requested a targeted usability improvement for hotspot-heavy investigations, not a redesign of the Investigation Layer.
+
+**How to apply:** Keep lore on the right rather than stacking it below. On narrow portrait phones, let lore overlay the artwork when needed without resizing or shifting it; keep wider and landscape layouts unchanged.
+
 Investigations are sources of discoveries, not a parallel reward framework. Use existing Discovery, Item, Family Fragment, and Luck presentations rather than building another queue or local acquisition notices. Collectible rewards are granted on acceptance, not on discovery.
 
 **Why:** The user explicitly requested architecture alignment, not a Discovery-system redesign, and made acceptance timing a global rule for room gameplay, investigation, combat, and future systems. They confirmed this architecture works well and asked that UI refinements preserve it.

@@ -127,6 +127,7 @@ body.investigation-active .manor-tooltip { display: none !important; }
 .investigation-lore:focus-visible { outline: 1px solid rgba(214, 189, 131, .6); outline-offset: 2px; }
 .investigation-lore.open > * { animation: inv-in 300ms ease-out both; }
 .lore-kicker { display: block; color: var(--gold); font-size: 10px; letter-spacing: .28em; text-transform: uppercase; }
+.investigation-lore-toggle { display: none; }
 .investigation-lore h2 {
   margin: 6px 0 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(214, 189, 131, .14);
   font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.2; color: var(--gold-bright);
@@ -194,6 +195,85 @@ body.investigation-active .manor-tooltip { display: none !important; }
   body.investigation-active .character-rail .candle-slot i { top: -11px; height: 10px; width: 4px; left: 1px; }
   body.investigation-active .character-rail .candle-slot::after { left: -1px; width: 8px; height: 2px; }
 }
+
+/* Portrait phones prioritize the complete artwork. Evidence remains on the right, sliding
+   over the art only when requested or when a hotspot reveals text. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .investigation-stage {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "whisper" "art";
+  }
+  .investigation-lore {
+    grid-area: art;
+    z-index: 4;
+    justify-self: end;
+    width: min(82vw, 360px);
+    max-width: 100%;
+    max-height: 100%;
+    padding: 58px 18px 18px;
+    background-color: rgba(24, 20, 16, .96);
+    box-shadow: -18px 0 42px rgba(0, 0, 0, .58), inset 0 0 36px rgba(0, 0, 0, .45);
+    -webkit-mask-image: none;
+    mask-image: none;
+    transform: translateX(calc(100% + 12px));
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 280ms cubic-bezier(.2, .75, .25, 1), visibility 0s linear 280ms;
+  }
+  .investigation-lore.drawer-open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 280ms cubic-bezier(.2, .75, .25, 1), visibility 0s;
+  }
+  .investigation-lore-toggle {
+    grid-area: art;
+    z-index: 5;
+    position: relative;
+    justify-self: end;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 50px;
+    min-width: 50px;
+    min-height: 96px;
+    margin-right: -10px;
+    padding: 10px 6px;
+    border: 1px solid rgba(214, 189, 131, .45);
+    border-right: 0;
+    border-radius: 5px 0 0 5px;
+    background: rgba(26, 22, 17, .96);
+    color: var(--gold-bright);
+    box-shadow: -8px 8px 22px rgba(0, 0, 0, .45);
+    font: 9px var(--type);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .investigation-lore-toggle span { writing-mode: vertical-rl; }
+  .investigation-lore-toggle:focus-visible {
+    outline: 2px solid rgba(232, 208, 150, .9);
+    outline-offset: -3px;
+  }
+  .investigation-lore-toggle.drawer-open {
+    align-self: start;
+    width: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    height: 48px;
+    margin: 8px -10px 0 0;
+    padding: 0;
+    border-radius: 4px 0 0 4px;
+  }
+  .investigation-lore-toggle.drawer-open span { display: none; }
+}
+
 @media (max-width: 380px) {
   body.investigation-active .character-rail { gap: 6px; padding-left: 6px; padding-right: 6px; }
   body.investigation-active .character-rail .stat-label { font-size: 7px; }
@@ -235,4 +315,5 @@ body.investigation-active .manor-tooltip { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .hotspot.emerging, .investigation-lore.open > * { animation: none; }
+  .investigation-lore { transition: none !important; }
 }
