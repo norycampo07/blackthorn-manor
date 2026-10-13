@@ -1,0 +1,90 @@
+MOBILE INVESTIGATION LAYOUT REVIEW
+
+Before making any changes, please explain how the Investigation Layer is currently intended to behave on mobile devices.
+
+==================================================
+OBSERVATION
+==================================================
+
+When viewing investigations on a phone:
+
+- The investigation asset appears on the left
+- The lore panel appears on the right
+- Both areas appear compressed to fit the screen width
+
+Examples observed:
+
+- Library Desk investigation
+- Library Bookshelves investigation
+
+The investigation asset becomes significantly reduced in size and the usable hotspot area is diminished.
+
+==================================================
+QUESTIONS
+==================================================
+
+1.
+
+Is the current mobile behavior intentional?
+
+Specifically:
+
+Desktop:
+[ Investigation Asset ] [ Lore Panel ]
+
+Does mobile intentionally use this same side-by-side layout?
+
+==================================================
+
+2.
+
+Does the Investigation Layer currently have dedicated mobile breakpoints?
+
+If yes:
+
+- What are they?
+- How is the layout supposed to adapt?
+
+==================================================
+
+3.
+
+Is the lore panel currently consuming a fixed width on mobile?
+
+If so:
+
+- what width?
+- is it inheriting desktop sizing?
+
+==================================================
+
+4.
+
+Was the original expectation that mobile investigations would:
+
+A.
+Remain side-by-side
+
+or
+
+B.
+Stack vertically
+
+such as:
+
+[ Investigation Asset ]
+[ Lore Panel ]
+
+==================================================
+
+5.
+
+If the current behavior is unintentional, what is the simplest responsive solution that preserves the existing desktop layout?
+
+==================================================
+NO CHANGES YET
+==================================================
+
+Please explain the current implementation and intended behavior before modifying anything.
+
+I want to understand whether this is a mobile layout bug, a missing responsive rule, or an intentional design decision.
