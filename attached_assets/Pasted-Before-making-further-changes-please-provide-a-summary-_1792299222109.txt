@@ -1,0 +1,103 @@
+Before making further changes, please provide a summary of the implementation decisions made for the expansion.
+
+Specifically:
+
+1. ROOM CONNECTIONS
+
+Show the full room connection graph currently implemented.
+
+Include:
+
+- How all NEW rooms connect to each other
+- How all NEW rooms connect to existing rooms
+- Trophy Room
+- Portrait Gallery
+- Grand Staircase
+- Grand Ballroom
+- Music Room
+- Archives
+- Winter Garden
+- Butler's Office
+- Guest Suite
+- Boathouse
+- Barricaded Hall
+
+Indicate which connections are currently accessible and which are progression-locked.
+
+--------------------------------------------------
+
+2. INTERACTIVE MAP
+
+Explain how the Interactive Map currently works.
+
+Questions:
+
+- Why are only a small number of room rectangles visible?
+- Are the newly added rooms present in the map data?
+- If yes, why are they not displayed?
+- Does the map support larger room networks?
+- Does the map require manual layout updates when new rooms are added?
+
+--------------------------------------------------
+
+3. INVESTIGATION NOTES
+
+Explain the current behavior of Investigation Notes.
+
+Questions:
+
+- What causes an Investigation Note to be created?
+- Are all hotspot examinations automatically stored?
+- Is this existing game behavior or newly introduced behavior?
+- Which discoveries from the new investigations are currently being saved?
+
+Please provide the exact list.
+
+--------------------------------------------------
+
+4. MEMORANDA FRAGMENTS
+
+Explain how the Torn Journal Pages are currently stored.
+
+Questions:
+
+- Are they stored as inventory items?
+- Are they stored as Memoranda fragments?
+- Are they stored as both?
+- Which system currently controls the journal reconstruction logic?
+
+--------------------------------------------------
+
+5. JOURNAL RECONSTRUCTION FLOW
+
+Provide the exact flow currently implemented for:
+
+Torn Journal Page I
+Torn Journal Page II
+Torn Journal Page III
+
+Show:
+
+- storage location
+- collection state
+- merge trigger
+- resulting Memoranda entry
+
+--------------------------------------------------
+
+6. EXPANSION VALIDATION
+
+List any assumptions made during implementation that were not explicitly described in the design documents.
+
+This includes:
+
+- room connections
+- map behavior
+- investigation note behavior
+- inventory behavior
+- fragment behavior
+- progression behavior
+
+Do not make changes yet.
+
+Provide a report first so we can review the implementation before requesting corrections.
