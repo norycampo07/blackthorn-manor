@@ -1,0 +1,75 @@
+IMPLEMENTATION REVIEW
+
+Before making further changes, please provide a summary of the following.
+
+==================================================
+LUCK EVENTS AND FEAR EVENTS
+==================================================
+
+List all newly added:
+
+- Test Your Luck events
+- FEAR events
+
+that were added to the expansion rooms.
+
+For each event include:
+
+- Room
+- Action Option
+- Event Type
+- Outcome
+- Reward (if any)
+
+Please also explain the reasoning used to determine where these events were placed.
+
+Were these placements based on existing room patterns already present in Blackthorn Manor?
+
+Or were new placement rules introduced?
+
+No changes required at this stage.
+
+This is for design review only.
+
+==================================================
+STORY CHAPTER REFERENCE USAGE
+==================================================
+
+I previously supplied the Chapter Structure document as REFERENCE ONLY.
+
+Please explain how that document was used during implementation.
+
+Specifically:
+
+- Was it used only for narrative context?
+- Was it used to write room descriptions?
+- Was it used to write action-option narratives?
+- Was it used to determine room connections?
+- Was it used to determine investigation rewards?
+- Was it used to determine progression flow?
+- Was it used to determine FEAR or Luck event placement?
+
+Please identify any content that was created using assumptions derived from the chapter structure.
+
+Also list any places where the chapter document influenced implementation decisions even if no explicit instruction was provided.
+
+No changes required.
+
+This is for review only.
+
+==================================================
+CONTENT BOUNDARY CHECK
+==================================================
+
+Confirm that no future content was implemented from the reference-only chapter document.
+
+Examples include:
+
+- Original Manor expansions
+- Decline Wing expansions
+- Future Family Fragments
+- Future Memoranda entries
+- Future investigations
+- Future room unlocks
+
+Please provide a summary of what remained strictly reference-only.
