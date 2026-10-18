@@ -1,0 +1,92 @@
+MEMORANDA AND OPTIONAL MEMORY AUDIT
+
+No changes required.
+
+I would like to understand how the current discovery systems are being applied across both the original manor rooms and the expansion rooms.
+
+==================================================
+MEMORANDA REVIEW
+==================================================
+
+Please provide a summary of all current Memoranda entries in the game.
+
+Group them by category.
+
+For each entry include:
+
+- Title
+- Category
+- Source room
+- How it is discovered
+
+==================================================
+OPTIONAL MEMORY REVIEW
+==================================================
+
+Please explain the Optional Memory system.
+
+Questions:
+
+1. What is an Optional Memory?
+
+2. Is Optional Memory an existing system from the original manor content?
+
+3. How does it differ from:
+
+- Memoranda
+- Investigation Notes
+- Family Fragments
+- Ordinary Discoveries
+
+4. What causes an Optional Memory to be created?
+
+5. How many Optional Memories currently exist in the game?
+
+Please provide a complete list.
+
+==================================================
+EXPANSION CONTENT REVIEW
+==================================================
+
+For each newly added room:
+
+- Grand Staircase
+- Grand Ballroom
+- Music Room
+- Portrait Gallery
+- Archives
+- Winter Garden
+- Butler's Office
+- Trophy Room
+- Guest Suite
+- Boathouse
+- Hidden Passage
+- Barricaded Hall
+
+Please summarize:
+
+- Discoveries
+- Items
+- Investigations
+- Fear Events
+- Luck Events
+- Memoranda Entries
+- Optional Memories
+- Family Fragments
+
+==================================================
+DESIGN PHILOSOPHY
+==================================================
+
+Based on the current implementation:
+
+- When should a discovery become Memoranda?
+- When should it remain a normal discovery?
+- When should it become an Optional Memory?
+- When should it become a Family Fragment?
+
+Please explain the current design logic being used.
+
+No implementation changes.
+
+Review only.
