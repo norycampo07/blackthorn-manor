@@ -41,6 +41,8 @@ const OVERFLOW_ROOM_COLUMNS = 3;
 const OVERFLOW_ROOM_ROW_HEIGHT = 36;
 const MAX_MAP_OVERFLOW_ROWS = Math.ceil(Math.max(0, ...ROOMS.map(room => room.exits.length - 4)) / OVERFLOW_ROOM_COLUMNS);
 const MAP_FRAME_HEIGHT = `${MINI_MAP_HEIGHT + MAX_MAP_OVERFLOW_ROWS * OVERFLOW_ROOM_ROW_HEIGHT}px`;
+const miniMapTooltip = (targetRoomId: string, currentRoomId: string, discovered: boolean) =>
+  targetRoomId === currentRoomId ? 'You are here' : discovered ? undefined : 'Unexplored passage';
 const pretty = (id: string) => id.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
 
 export default function App() {
@@ -706,8 +708,11 @@ function Game() {
         <aside className="right-rail">
           <Relics inventory={game.inventory} />
           <div className="map-card map-zoom-anchor"><div className={`map-zoom-surface ${mapOverflowPreviewOpen ? 'overflow-active' : ''}`}><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-frame" style={{ height: MAP_FRAME_HEIGHT }}><div className="mini-map">
-            <div className="map-room map-room-main active" title={`${room.title} — you are here`}><span>{room.title.toUpperCase()}</span>{locks.some(lock => lock.roomId === room.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</div>
-            {mapRooms.map((target, index) => <button key={target.id} disabled={!isExitAvailable(game, target.id)} className={`map-room map-node node-${index} ${game.visitedRooms.includes(target.id) ? 'visited' : 'unexplored'}`} onClick={() => moveTo(target.id)} title={game.visitedRooms.includes(target.id) ? target.title : 'Unexplored passage'}>{game.visitedRooms.includes(target.id) ? target.title.toUpperCase() : 'UNKNOWN'}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</button>)}
+            <div className="map-room map-room-main active" title={miniMapTooltip(room.id, room.id, true)}><span>{room.title.toUpperCase()}</span>{locks.some(lock => lock.roomId === room.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</div>
+            {mapRooms.map((target, index) => {
+              const discovered = game.visitedRooms.includes(target.id);
+              return <button key={target.id} disabled={!isExitAvailable(game, target.id)} className={`map-room map-node node-${index} ${discovered ? 'visited' : 'unexplored'}`} onClick={() => moveTo(target.id)} title={miniMapTooltip(target.id, room.id, discovered)}>{discovered ? target.title.toUpperCase() : 'UNKNOWN'}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</button>;
+            })}
             {mapRooms.map((target, index) => <div key={`route-${target.id}`} className={`map-path dynamic-path path-${index} ${game.visitedRooms.includes(target.id) ? '' : 'unexplored'}`} />)}
           </div>
           {additionalMapRooms.length > 0 && <div className="map-exit-preview" role="group" tabIndex={0} aria-label={`${additionalMapRooms.length} additional exits`} aria-live="polite"
@@ -726,7 +731,7 @@ function Game() {
             {mapOverflowPreviewOpen && <div className="map-overflow-list" aria-label="Additional connected rooms" style={{ gridTemplateColumns: `repeat(${Math.min(OVERFLOW_ROOM_COLUMNS, additionalMapRooms.length)}, 56px)` }}>
               {additionalMapRooms.map(target => {
                 const visited = game.visitedRooms.includes(target.id);
-                return <button key={target.id} disabled={!isExitAvailable(game, target.id)} className={`map-room map-node map-overflow-room ${visited ? 'visited' : 'unexplored'}`} onClick={() => moveTo(target.id)} title={visited ? target.title : 'Unexplored passage'}>
+                return <button key={target.id} disabled={!isExitAvailable(game, target.id)} className={`map-room map-node map-overflow-room ${visited ? 'visited' : 'unexplored'}`} onClick={() => moveTo(target.id)} title={miniMapTooltip(target.id, room.id, visited)}>
                   {visited ? target.title.toUpperCase() : 'UNKNOWN'}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}
                 </button>;
               })}
