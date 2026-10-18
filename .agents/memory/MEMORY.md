@@ -11,3 +11,4 @@
 - [Test runner access](test-runner-access.md) — an installed runner can be present in the pnpm store without being available through pnpm exec.
 - [Expansion boundary](expansion-boundary.md) — chapter outline is reference-only; expansion ends at Barricaded Hall; the reconstructed journal stays unexplained.
 - [Expansion discovery intent](expansion-progression-intent.md) — exclusive Lantern provenance, unanswered Winter Garden details, and torn pages as knowledge rather than pocket items.
+- [Map navigation intent](map-navigation-intent.md) — preserve unified blueprint zoom and node lock icons; keep the drawer unnumbered and avoid duplicate lock lists.

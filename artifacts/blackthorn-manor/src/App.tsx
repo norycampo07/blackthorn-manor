@@ -79,8 +79,6 @@ function Game() {
   const lastSoundEvent = useRef('');
   const room = useMemo(() => game ? getRoom(game.roomId) : undefined, [game?.roomId]);
   const mapGroups = useMemo(() => getMapRoomGroups(ROOMS), []);
-  const mapDrawerRooms = useMemo(() => mapGroups.flatMap(group => group.rooms), [mapGroups]);
-  const mapRoomNumbers = useMemo(() => new globalThis.Map(mapDrawerRooms.map((entry, index) => [entry.id, index + 1])), [mapDrawerRooms]);
   const monster = game?.combat ? getMonster(game.combat.monsterId) : undefined;
   const currentChoices = room?.choices || [];
 
@@ -702,11 +700,11 @@ function Game() {
 
         <aside className="right-rail">
           <Relics inventory={game.inventory} />
-          <div className="map-card"><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-zoom-anchor"><div className="mini-map">
+          <div className="map-card map-zoom-anchor"><div className="map-zoom-surface"><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="mini-map">
             <div className="map-room map-room-main active" title={`${room.title} — you are here`}><span>{room.title.toUpperCase()}</span>{locks.some(lock => lock.roomId === room.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</div>
             {mapRooms.map((target, index) => <button key={target.id} disabled={!isExitAvailable(game, target.id)} className={`map-room map-node node-${index} ${game.visitedRooms.includes(target.id) ? 'visited' : 'unexplored'}`} onClick={() => moveTo(target.id)} title={game.visitedRooms.includes(target.id) ? target.title : 'Unexplored passage'}>{game.visitedRooms.includes(target.id) ? target.title.toUpperCase() : 'UNKNOWN'}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</button>)}
             {mapRooms.map((target, index) => <div key={`route-${target.id}`} className={`map-path dynamic-path path-${index} ${game.visitedRooms.includes(target.id) ? '' : 'unexplored'}`} />)}
-          </div></div>
+          </div>
           {additionalMapRooms.length > 0 && <div className="map-overflow">
             <button className="map-overflow-toggle" aria-expanded={mapOverflowExpanded} onClick={() => setMapOverflowExpanded(value => !value)}>
               <span>+{additionalMapRooms.length} Additional Exit{additionalMapRooms.length === 1 ? '' : 's'}</span><ArrowRight size={13} />
@@ -720,7 +718,7 @@ function Game() {
               })}
             </div>}
           </div>}
-          <p className="map-current"><span className="red-dot" /> {room.title.toUpperCase()}</p>{locks.length > 0 && <div className="map-known-locks" aria-label="Known locked locations">{[...new Set(locks.map(lock => lock.roomId))].map(id => <span key={id} title={locks.filter(lock => lock.roomId === id).map(lock => lock.label).join(' · ')}><KeyRound size={11} />{getRoom(id)?.title}</span>)}</div>}<button className="map-open" onClick={() => openPanel('map')}>Open full map <ArrowRight size={14} /></button></div>
+          <p className="map-current"><span className="red-dot" /> {room.title.toUpperCase()}</p><button className="map-open" onClick={() => openPanel('map')}>Open full map <ArrowRight size={14} /></button></div></div>
           <div className="side-section"><div className="side-heading"><span>POCKETS ({items.length})</span><button onClick={() => setPanel('inventory')}>VIEW</button></div>{items.length ? <ul className="pocket-list">{items.slice(0, 4).map(item => <li key={item.id}>{item.name}</li>)}</ul> : <p className="side-empty">Nothing but the name you came with.</p>}</div>
           <div className="side-section"><div className="side-heading"><span>FRAGMENTS ({game.clues.length})</span><button className={game.memorandaUnread ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => setPanel('clues')}>MEMORANDA</button></div>{game.clues.length ? game.clues.slice(0, 2).map(clue => <div className="clue-row" key={clue}><span className="clue-mark" /><span>{fragmentDetails(clue)?.title ?? pretty(clue)}</span></div>) : <p className="side-empty">The family story is still obscured.</p>}</div>
           <div className={`whisper-note ${whisperHighlighted ? 'whisper-note-highlighted' : ''}`} aria-live="polite"><span>THE HOUSE WHISPERS</span><p>“{game.whisper || 'The house is listening.'}”</p><span className="whisper-byline">— THE HOUSE</span></div>
@@ -735,7 +733,7 @@ function Game() {
              const available = isExitAvailable(game, entry.id);
              const visited = game.visitedRooms.includes(entry.id);
              const current = game.roomId === entry.id;
-             return <button key={entry.id} disabled={!available && !current} className={`full-map-room ${visited ? 'visited' : ''} ${current ? 'here' : ''}`} onClick={() => current ? setPanel(null) : moveTo(entry.id)}><span>{String(mapRoomNumbers.get(entry.id) ?? 0).padStart(2, '0')}</span><b>{entry.title}{locks.some(lock => lock.roomId === entry.id) && <KeyRound size={13} aria-label="Known locked interaction" style={{ marginLeft: 8 }} />}</b><small>{current ? 'YOU ARE HERE' : available ? 'PASSAGE OPEN' : visited ? 'NO OPEN PASSAGE' : 'UNREVEALED'}</small></button>;
+             return <button key={entry.id} disabled={!available && !current} className={`full-map-room ${visited ? 'visited' : ''} ${current ? 'here' : ''}`} onClick={() => current ? setPanel(null) : moveTo(entry.id)}><b>{entry.title}{locks.some(lock => lock.roomId === entry.id) && <KeyRound size={13} aria-label="Known locked interaction" style={{ marginLeft: 8 }} />}</b><small>{current ? 'YOU ARE HERE' : available ? 'PASSAGE OPEN' : visited ? 'NO OPEN PASSAGE' : 'UNREVEALED'}</small></button>;
            })}
          </section>)}</div> : panel === 'inventory' ? <div className="panel-items inventory-items">{items.length ? items.map(item => {
            const legendary = ['blackthorn-dagger', 'red-gem', 'family-seal-ring', 'ancient-diary'].includes(item.id);

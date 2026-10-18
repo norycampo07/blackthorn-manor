@@ -3,18 +3,18 @@
 .pocket-list { margin: 0; padding: 0; list-style: none; color: #c4b69c; font: 15px/1.6 var(--serif); }
 .pocket-list li { padding: 4px 0; }
 .pocket-list li::before { content: '—'; margin-right: 8px; color: #887956; }
-.map-zoom-anchor { height: 143px; position: relative; }
-.map-zoom-anchor .mini-map { height: 100%; box-sizing: border-box; transform-origin: right center; transition: transform .24s ease, box-shadow .24s ease; }
-.map-zoom-anchor:hover { z-index: 8; }
+.map-card.map-zoom-anchor { padding: 0; border: 0; background: transparent; }
+.map-zoom-surface { padding: 13px; border: 1px solid var(--line); background: #211f1a; box-sizing: border-box; transform-origin: right top; transition: transform .24s ease, box-shadow .24s ease; }
+.map-zoom-anchor .mini-map { height: 143px; box-sizing: border-box; }
 @media (hover: hover) and (pointer: fine) {
-  .map-zoom-anchor:hover .mini-map { transform: scale(1.4); box-shadow: 0 10px 30px #0009; }
+  .right-rail .map-zoom-anchor:is(:hover, :focus-within) { z-index: 8; }
+  .map-zoom-anchor:is(:hover, :focus-within) .map-zoom-surface { transform: scale(1.4); box-shadow: 0 10px 30px #0009; }
 }
 .mini-map .map-room.active { animation: map-location 3s ease-in-out infinite; }
 .mini-map .map-room.unexplored { opacity: .45; border-color: #655d49; }
 .mini-map .map-path.unexplored { opacity: .22; }
 .map-lock { position: absolute; top: -6px; right: -5px; color: #dec289; background: #282720; border-radius: 3px; padding: 2px; box-sizing: content-box; }
-.map-known-locks { display: grid; gap: 5px; margin: 9px 0; color: #b7a482; font: 12px var(--serif); }
-.map-known-locks span { display: flex; gap: 7px; align-items: center; }
+.full-map-room { grid-template-columns: minmax(0, 1fr) auto; }
 @keyframes map-location { 50% { box-shadow: 0 0 15px #b88b4070; border-color: #dfc384; } }
 .item-use-label { position: fixed; z-index: 70; bottom: 80px; left: 24px; pointer-events: none; color: #dac7a2; background: #201c15ed; padding: 8px 12px; border: 1px solid var(--line); font: 14px var(--serif); }
 .cc-item-backdrop { position: fixed; inset: 0; z-index: 75; display: grid; place-items: center; padding: 20px; background: #090807b8; }
@@ -43,9 +43,11 @@
   .combat-art .monster-title p { font-size: 13px; }
   .combat-art .combat-art-footer { margin: 0 5% 8px; font-size: 6px; }
   .combat-controls .cc-bars { top: 48svh; }
-  .map-zoom-anchor .mini-map { transform-origin: center; }
+  .map-zoom-surface { transform-origin: center top; }
+  .full-map-room { grid-template-columns: minmax(0, 1fr); }
+  .full-map-room small { grid-column: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mini-map .map-room.active { animation: none; }
-  .map-zoom-anchor .mini-map { transition: none; }
+  .map-zoom-surface { transition: none; }
 }
