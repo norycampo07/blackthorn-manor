@@ -36,6 +36,9 @@ import './enemy-defeat.css';
 
 type Panel = 'map' | 'inventory' | 'clues' | 'achievements' | null;
 type Entry = { username?: string; ending?: string; score?: number; time?: string; fear?: number; monstersDefeated?: number };
+const MINI_MAP_HEIGHT = 143;
+const OVERFLOW_ROOM_COLUMNS = 3;
+const OVERFLOW_ROOM_ROW_HEIGHT = 36;
 const pretty = (id: string) => id.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
 
 export default function App() {
@@ -655,6 +658,9 @@ function Game() {
   const localMapExits = room ? getLocalMapExits(game, room) : { visible: [], additional: [] };
   const mapRooms = localMapExits.visible;
   const additionalMapRooms = localMapExits.additional;
+  const mapFrameHeight = mapOverflowPreviewOpen
+    ? `${MINI_MAP_HEIGHT + Math.ceil(additionalMapRooms.length / OVERFLOW_ROOM_COLUMNS) * OVERFLOW_ROOM_ROW_HEIGHT}px`
+    : undefined;
   const activeScene = investigation && game.phase === 'playing' ? INVESTIGATIONS.find(scene => scene.id === investigation && scene.roomId === game.roomId) : undefined;
   const roomScenes = investigationsForRoom(room.id).filter(scene => !scene.replaceChoiceId);
   const journal = Object.entries(game.journalEntries ?? {});
@@ -700,7 +706,7 @@ function Game() {
 
         <aside className="right-rail">
           <Relics inventory={game.inventory} />
-          <div className="map-card map-zoom-anchor"><div className="map-zoom-surface"><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-frame"><div className="mini-map">
+          <div className="map-card map-zoom-anchor"><div className="map-zoom-surface"><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-frame" style={{ height: mapFrameHeight }}><div className="mini-map">
             <div className="map-room map-room-main active" title={`${room.title} — you are here`}><span>{room.title.toUpperCase()}</span>{locks.some(lock => lock.roomId === room.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</div>
             {mapRooms.map((target, index) => <button key={target.id} disabled={!isExitAvailable(game, target.id)} className={`map-room map-node node-${index} ${game.visitedRooms.includes(target.id) ? 'visited' : 'unexplored'}`} onClick={() => moveTo(target.id)} title={game.visitedRooms.includes(target.id) ? target.title : 'Unexplored passage'}>{game.visitedRooms.includes(target.id) ? target.title.toUpperCase() : 'UNKNOWN'}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</button>)}
             {mapRooms.map((target, index) => <div key={`route-${target.id}`} className={`map-path dynamic-path path-${index} ${game.visitedRooms.includes(target.id) ? '' : 'unexplored'}`} />)}
@@ -718,11 +724,11 @@ function Game() {
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMapOverflowPreviewOpen(false);
             }}>
             <span className="map-more-label" aria-hidden="true">+{additionalMapRooms.length} More</span>
-            {mapOverflowPreviewOpen && <div className="map-overflow-list">
+            {mapOverflowPreviewOpen && <div className="map-overflow-list" aria-label="Additional connected rooms" style={{ gridTemplateColumns: `repeat(${Math.min(OVERFLOW_ROOM_COLUMNS, additionalMapRooms.length)}, 56px)` }}>
               {additionalMapRooms.map(target => {
                 const visited = game.visitedRooms.includes(target.id);
-                return <button key={target.id} disabled={!isExitAvailable(game, target.id)} onClick={() => moveTo(target.id)} title={visited ? target.title : 'Unexplored passage'}>
-                  {visited ? target.title : 'UNKNOWN'}<ArrowRight size={13} />
+                return <button key={target.id} disabled={!isExitAvailable(game, target.id)} className={`map-room map-node map-overflow-room ${visited ? 'visited' : 'unexplored'}`} onClick={() => moveTo(target.id)} title={visited ? target.title : 'Unexplored passage'}>
+                  {visited ? target.title.toUpperCase() : 'UNKNOWN'}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}
                 </button>;
               })}
             </div>}

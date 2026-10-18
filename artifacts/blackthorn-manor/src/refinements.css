@@ -7,17 +7,24 @@
 .map-zoom-surface { padding: 13px; border: 1px solid var(--line); background: #211f1a; box-sizing: border-box; transform-origin: right top; transition: transform .24s ease, box-shadow .24s ease; }
 .map-zoom-anchor .mini-map { height: 143px; box-sizing: border-box; }
 .map-frame { height: 143px; position: relative; }
-.map-exit-preview { position: absolute; z-index: 8; left: 50%; bottom: 6px; transform: translateX(-50%); }
+.map-exit-preview { position: absolute; z-index: 8; top: 120px; right: 7px; }
 .map-more-label { display: block; padding: 3px 5px; border: 1px solid #8b775133; background: #1c1a17e8; color: #a89368; font: 8px var(--type); letter-spacing: .06em; white-space: nowrap; }
 .map-exit-preview:focus-visible { outline: 1px solid #c1a56e; outline-offset: 2px; }
-.map-overflow-list { position: absolute; right: 0; bottom: calc(100% + 5px); z-index: 10; width: min(190px, 62vw); max-height: min(45vh, 220px); overflow: auto; border: 1px solid #8b775155; background: #211f1b; box-shadow: 0 8px 22px #000a; }
-.map-overflow-list button { grid-template-columns: 1fr 14px; }
+.map-overflow-list { position: absolute; top: 100%; right: 0; z-index: 10; display: grid; grid-template-columns: repeat(3, 56px); gap: 5px; width: max-content; border: 0; background: transparent; }
+.map-overflow-list button.map-overflow-room { position: relative; width: 56px; height: 31px; padding: 0 3px; border: 1px solid #756b54; background: #282720; display: grid; grid-template-columns: 1fr; gap: 0; place-items: center; color: #89806c; font: 7px var(--type); letter-spacing: .08em; text-align: center; }
+.map-overflow-room::before { content: ''; position: absolute; width: 1px; height: 6px; top: -6px; left: 50%; background: #8c7b55; }
+.map-overflow-room.visited { border-color: #b49c68 !important; color: #d0c093 !important; }
+.map-overflow-room.unexplored { opacity: .45; border-color: #655d49 !important; }
+.map-overflow-room:hover:not(:disabled) { z-index: 5; filter: brightness(1.35); transform: scale(1.08); border-color: #e0c17d !important; }
+.map-overflow-room:disabled { opacity: .55; cursor: not-allowed; }
+.map-overflow-room .map-lock { top: -6px; right: -5px; }
 @media (hover: hover) and (pointer: fine) {
   .right-rail .map-zoom-anchor:is(:hover, :focus-within) { z-index: 8; }
   .map-zoom-anchor:is(:hover, :focus-within) .map-zoom-surface { transform: scale(1.4); box-shadow: 0 10px 30px #0009; }
 }
 @media (hover: none) {
   .map-more-label { min-height: 24px; display: grid; place-items: center; padding-inline: 8px; }
+  .map-exit-preview { top: 116px; }
 }
 .mini-map .map-room.active { animation: map-location 3s ease-in-out infinite; }
 .mini-map .map-room.unexplored { opacity: .45; border-color: #655d49; }

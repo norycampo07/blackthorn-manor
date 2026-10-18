@@ -1,0 +1,191 @@
+
+INTERACTIVE MAP OVERFLOW USABILITY FIX
+
+The new overflow feature works, but the current hover behavior is difficult to use.
+
+==================================================
+CURRENT ISSUE
+==================================================
+
+Hovering:
+
++1 More
+
+reveals the hidden exits.
+
+However, as soon as the cursor leaves the "+1 More" text, the hidden exits disappear before the cursor can reach them.
+
+This makes the overflow rooms difficult or impossible to interact with.
+
+==================================================
+DESIRED BEHAVIOR
+==================================================
+
+Treat the "+N More" indicator and the overflow panel as a single hover region.
+
+The overflow panel should remain visible while the cursor is over:
+
+- the "+N More" indicator
+OR
+- the overflow panel itself
+
+Only hide the overflow panel when the cursor leaves both regions.
+
+This should allow the player to comfortably move the mouse from the indicator to the revealed rooms.
+
+==================================================
+POSITIONING
+==================================================
+
+Move the "+N More" indicator to the lower-right corner of the mini-map.
+
+The indicator should read as a small map annotation rather than a central map element.
+
+Current placement draws unnecessary attention and partially obstructs the map.
+
+Preferred location:
+
+bottom-right of the map frame
+
+Examples:
+
++1 More
+
++2 More
+
++3 More
+
+==================================================
+VISUAL DESIGN
+==================================================
+
+Keep the indicator subtle.
+
+Do not use a large button.
+
+It should appear as lightweight map text rather than a primary UI action.
+
+The map itself should remain the visual focus.
+
+==================================================
+GOAL
+==================================================
+
+- Easier interaction with overflow rooms
+- Cleaner map presentation
+- Better visibility of the map itself
+- Reduced UI clutter
+
+
+INTERACTIVE MAP OVERFLOW REFINEMENT
+
+The overflow functionality is working correctly, but its current presentation feels detached from the mini-map.
+
+The goal is for overflow rooms to feel like an extension of the mini-map itself rather than a separate dropdown menu.
+
+==================================================
+VISUAL CONSISTENCY
+==================================================
+
+The overflow rooms should use the same visual language as the room rectangles inside the mini-map.
+
+Match:
+
+- room rectangle proportions
+- border style
+- typography
+- spacing
+- visual hierarchy
+- hover styling
+
+The overflow rooms should resemble normal map rooms.
+
+They should not appear as large menu panels or navigation cards.
+
+==================================================
+ROOM STATE INDICATORS
+==================================================
+
+Overflow rooms should use the same room-state presentation rules already used by the mini-map.
+
+Examples:
+
+Undiscovered room:
+
+- Display as UNKNOWN
+- Use the same dimmed appearance used by room rectangles inside the mini-map
+
+--------------------------------------------------
+
+Discovered room:
+
+- Display room name
+- Use the same appearance as discovered rooms within the mini-map
+
+--------------------------------------------------
+
+Room with remaining discoveries:
+
+- Display the same exploration indicator already used elsewhere in the mini-map
+- Use the same iconography and visual treatment
+- Do not create a new indicator style
+
+==================================================
+DESIGN PRINCIPLE
+==================================================
+
+The player should not perceive overflow rooms as menu options.
+
+The player should perceive them as:
+
+"additional rooms connected to the current map"
+
+The overflow system should feel like a continuation of the mini-map rather than a separate navigation system.
+
+==================================================
+HOVER BEHAVIOR
+==================================================
+
+The overflow panel should remain visible while the cursor is over:
+
+- the +N More indicator
+OR
+- the overflow room area
+
+Only hide the overflow content once the cursor leaves both regions.
+
+This should allow comfortable movement between the indicator and the revealed room rectangles.
+
+==================================================
+POSITIONING
+==================================================
+
+Move the +N More indicator to the lower-right corner of the mini-map.
+
+The indicator should behave like a small map annotation.
+
+It should not sit near the center room or overlap important map elements.
+
+Examples:
+
++1 More
++2 More
++3 More
+
+==================================================
+GOAL
+==================================================
+
+The mini-map should visually feel like:
+
+Current Rooms
++
+Additional Rooms
+
+rather than:
+
+Mini Map
++
+Dropdown Menu
+
+The overflow rooms should appear as if they are naturally part of the map.
