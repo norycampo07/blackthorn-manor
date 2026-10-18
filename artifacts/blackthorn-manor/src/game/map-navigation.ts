@@ -13,6 +13,11 @@ export type MapRoomGroup = {
   rooms: Room[];
 };
 
+export type ProgressiveMapDrawer = {
+  regions: MapRoomGroup[];
+  unmappedExits: Room[];
+};
+
 const MAP_ROOM_GROUPS: { id: string; title: string; roomIds: string[] }[] = [
   {
     id: "entry-halls",
@@ -45,6 +50,69 @@ const MAP_ROOM_GROUPS: { id: string; title: string; roomIds: string[] }[] = [
     roomIds: ["chapel", "cellar", "secret-tunnel", "hidden-passage", "ritual-chamber"],
   },
 ];
+
+const MAP_DRAWER_REGIONS: { id: string; title: string; roomIds: string[] }[] = [
+  {
+    id: "blackthorn-wing",
+    title: "Blackthorn Wing",
+    roomIds: [
+      "front-gate", "entrance-hall", "grand-staircase", "dining-room", "grand-ballroom", "music-room",
+      "library", "kitchen", "servant-corridor", "butlers-office", "archives", "master-bedroom",
+      "nursery", "guest-suite", "portrait-gallery", "chapel", "trophy-room", "hidden-passage", "barricaded-hall",
+    ],
+  },
+  {
+    id: "estate-grounds",
+    title: "Estate Grounds",
+    roomIds: ["winter-garden", "boathouse"],
+  },
+  {
+    id: "below-the-manor",
+    title: "Below the Manor",
+    roomIds: ["cellar", "secret-tunnel", "ritual-chamber"],
+  },
+];
+
+const MAP_DRAWER_EXCLUDED_ROOMS = new Set(["tower-observatory"]);
+
+/** Keep the Map Drawer tied to what this save has learned, not the full room registry. */
+export function isMapDrawerRoomDiscovered(state: GameState, roomId: string): boolean {
+  if (MAP_DRAWER_EXCLUDED_ROOMS.has(roomId)) return false;
+  if (state.roomId === roomId || (state.visitedRooms ?? []).includes(roomId)) return true;
+
+  // These existing progression records already mark when a concealed route is found.
+  if (roomId === "secret-tunnel" && (state.clues ?? []).includes("hollow-library-wall")) return true;
+  if (roomId === "hidden-passage" && (state.discoveries ?? []).includes("hidden-passage-unlocked")) return true;
+  return false;
+}
+
+export function getProgressiveMapDrawer(state: GameState, rooms: readonly Room[] = ROOMS): ProgressiveMapDrawer {
+  const byId = new Map(rooms.map(room => [room.id, room]));
+  const assigned = new Set(MAP_DRAWER_REGIONS.flatMap(region => region.roomIds));
+  const regions = MAP_DRAWER_REGIONS.flatMap(region => {
+    const knownRooms = region.roomIds.flatMap(id => {
+      const room = byId.get(id);
+      return room && isMapDrawerRoomDiscovered(state, id) ? [room] : [];
+    });
+    return knownRooms.length ? [{ id: region.id, title: region.title, rooms: knownRooms }] : [];
+  });
+
+  // Newly added, visited rooms remain findable while their permanent region is being assigned.
+  const otherKnownRooms = rooms.filter(room => !assigned.has(room.id) && isMapDrawerRoomDiscovered(state, room.id));
+  if (otherKnownRooms.length) {
+    regions.push({ id: "discovered-places", title: "Discovered Places", rooms: otherKnownRooms });
+  }
+
+  const current = byId.get(state.roomId);
+  const unmappedExits = (current?.exits ?? [])
+    .map(id => byId.get(id))
+    .filter((room): room is Room => Boolean(room)
+      && !MAP_DRAWER_EXCLUDED_ROOMS.has(room!.id)
+      && !isMapDrawerRoomDiscovered(state, room!.id)
+      && isExitAvailable(state, room!.id));
+
+  return { regions, unmappedExits };
+}
 
 /** Stable architectural group order, independent of room-registry order. */
 export function getMapRoomGroups(rooms: readonly Room[] = ROOMS): MapRoomGroup[] {
