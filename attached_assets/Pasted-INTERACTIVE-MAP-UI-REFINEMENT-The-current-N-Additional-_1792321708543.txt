@@ -1,0 +1,102 @@
+INTERACTIVE MAP UI REFINEMENT
+
+The current "+N Additional Exits" implementation works functionally, but it is visually too prominent.
+
+==================================================
+CURRENT ISSUE
+==================================================
+
+The additional-exits control currently appears as a large highlighted button beneath the mini-map.
+
+This causes it to:
+
+- draw more attention than the map itself
+- consume unnecessary vertical space
+- feel like a primary action instead of a secondary navigation aid
+
+==================================================
+NEW DESIGN GOAL
+==================================================
+
+The additional-exits indicator should be subtle.
+
+It should act as supporting information rather than the focal point of the panel.
+
+==================================================
+VISUAL CHANGES
+==================================================
+
+Replace the large button with a small text indicator.
+
+Examples:
+
++1 More
+
++2 More
+
++3 More
+
+Place it near the map boundary rather than beneath the map as a full-width control.
+
+It should visually read as a map annotation rather than a button.
+
+==================================================
+INTERACTION
+==================================================
+
+Instead of click-to-expand:
+
+Use hover-to-preview.
+
+When hovering over the additional-exits indicator:
+
+- Show the hidden room entries.
+- Keep existing room visibility rules.
+- Respect UNKNOWN room behavior.
+
+When the cursor leaves:
+
+- Hide the additional room entries.
+- Return to the normal map view.
+
+==================================================
+IMPORTANT
+==================================================
+
+Do not redesign the mini-map.
+
+Do not change room prioritization.
+
+Do not change UNKNOWN room behavior.
+
+This is purely a UI refinement intended to make the map cleaner and less visually cluttered.
+
+==================================================
+INTERACTIVE MAP UI CLEANUP
+==================================================
+
+The local interactive map already identifies the current room through:
+
+- the highlighted center room rectangle
+- the room name displayed inside that rectangle
+
+Because of this, the current-room label displayed beneath the map is redundant.
+
+Example:
+
+• ENTRANCE HALL
+
+Please remove this current-room text line from beneath the interactive map.
+
+The current room should continue to be identified solely through the highlighted center rectangle inside the map.
+
+No other map behavior should change.
+
+Keep:
+
+- room rectangle highlighting
+- room labels inside rectangles
+- UNKNOWN room behavior
+- Open Full Map action
+
+This is a UI cleanup only.

@@ -71,7 +71,7 @@ function Game() {
   const [endingStage, setEndingStage] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [investigation, setInvestigation] = useState<string | null>(null);
-  const [mapOverflowExpanded, setMapOverflowExpanded] = useState(false);
+  const [mapOverflowPreviewOpen, setMapOverflowPreviewOpen] = useState(false);
   const investigationReturn = useRef<HTMLElement | null>(null);
   const investigationSceneReturn = useRef<string | null>(null);
   const submittedRun = useRef<number | null>(null);
@@ -87,7 +87,7 @@ function Game() {
   }, []);
 
   useEffect(() => saveGuidance(guidance), [guidance]);
-  useEffect(() => setMapOverflowExpanded(false), [game?.roomId]);
+  useEffect(() => setMapOverflowPreviewOpen(false), [game?.roomId]);
   useEffect(() => {
     if (panel === 'clues' && game?.memorandaUnread) {
       const next = { ...game, memorandaUnread: false };
@@ -700,25 +700,34 @@ function Game() {
 
         <aside className="right-rail">
           <Relics inventory={game.inventory} />
-          <div className="map-card map-zoom-anchor"><div className="map-zoom-surface"><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="mini-map">
+          <div className="map-card map-zoom-anchor"><div className="map-zoom-surface"><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-frame"><div className="mini-map">
             <div className="map-room map-room-main active" title={`${room.title} — you are here`}><span>{room.title.toUpperCase()}</span>{locks.some(lock => lock.roomId === room.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</div>
             {mapRooms.map((target, index) => <button key={target.id} disabled={!isExitAvailable(game, target.id)} className={`map-room map-node node-${index} ${game.visitedRooms.includes(target.id) ? 'visited' : 'unexplored'}`} onClick={() => moveTo(target.id)} title={game.visitedRooms.includes(target.id) ? target.title : 'Unexplored passage'}>{game.visitedRooms.includes(target.id) ? target.title.toUpperCase() : 'UNKNOWN'}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</button>)}
             {mapRooms.map((target, index) => <div key={`route-${target.id}`} className={`map-path dynamic-path path-${index} ${game.visitedRooms.includes(target.id) ? '' : 'unexplored'}`} />)}
           </div>
-          {additionalMapRooms.length > 0 && <div className="map-overflow">
-            <button className="map-overflow-toggle" aria-expanded={mapOverflowExpanded} onClick={() => setMapOverflowExpanded(value => !value)}>
-              <span>+{additionalMapRooms.length} Additional Exit{additionalMapRooms.length === 1 ? '' : 's'}</span><ArrowRight size={13} />
-            </button>
-            {mapOverflowExpanded && <div className="map-overflow-list" aria-label="Additional eligible exits">
-              {additionalMapRooms.map((target, index) => {
+          {additionalMapRooms.length > 0 && <div className="map-exit-preview" role="group" tabIndex={0} aria-label={`${additionalMapRooms.length} additional exits`} aria-live="polite"
+            onMouseEnter={() => setMapOverflowPreviewOpen(true)}
+            onMouseLeave={() => setMapOverflowPreviewOpen(false)}
+            onClick={event => {
+              if (window.matchMedia('(hover: none)').matches && (event.target as HTMLElement).closest('.map-more-label')) {
+                setMapOverflowPreviewOpen(true);
+              }
+            }}
+            onFocus={() => setMapOverflowPreviewOpen(true)}
+            onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMapOverflowPreviewOpen(false);
+            }}>
+            <span className="map-more-label" aria-hidden="true">+{additionalMapRooms.length} More</span>
+            {mapOverflowPreviewOpen && <div className="map-overflow-list">
+              {additionalMapRooms.map(target => {
                 const visited = game.visitedRooms.includes(target.id);
                 return <button key={target.id} disabled={!isExitAvailable(game, target.id)} onClick={() => moveTo(target.id)} title={visited ? target.title : 'Unexplored passage'}>
-                  <span>{String(index + 1).padStart(2, '0')}</span>{visited ? target.title : 'UNKNOWN'}<ArrowRight size={13} />
+                  {visited ? target.title : 'UNKNOWN'}<ArrowRight size={13} />
                 </button>;
               })}
             </div>}
-          </div>}
-          <p className="map-current"><span className="red-dot" /> {room.title.toUpperCase()}</p><button className="map-open" onClick={() => openPanel('map')}>Open full map <ArrowRight size={14} /></button></div></div>
+          </div>}</div>
+          <button className="map-open" onClick={() => openPanel('map')}>Open full map <ArrowRight size={14} /></button></div></div>
           <div className="side-section"><div className="side-heading"><span>POCKETS ({items.length})</span><button onClick={() => setPanel('inventory')}>VIEW</button></div>{items.length ? <ul className="pocket-list">{items.slice(0, 4).map(item => <li key={item.id}>{item.name}</li>)}</ul> : <p className="side-empty">Nothing but the name you came with.</p>}</div>
           <div className="side-section"><div className="side-heading"><span>FRAGMENTS ({game.clues.length})</span><button className={game.memorandaUnread ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => setPanel('clues')}>MEMORANDA</button></div>{game.clues.length ? game.clues.slice(0, 2).map(clue => <div className="clue-row" key={clue}><span className="clue-mark" /><span>{fragmentDetails(clue)?.title ?? pretty(clue)}</span></div>) : <p className="side-empty">The family story is still obscured.</p>}</div>
           <div className={`whisper-note ${whisperHighlighted ? 'whisper-note-highlighted' : ''}`} aria-live="polite"><span>THE HOUSE WHISPERS</span><p>“{game.whisper || 'The house is listening.'}”</p><span className="whisper-byline">— THE HOUSE</span></div>
