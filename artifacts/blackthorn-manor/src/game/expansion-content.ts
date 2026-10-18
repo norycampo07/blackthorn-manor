@@ -51,6 +51,8 @@ export const EXPANSION_ROOMS: Room[] = [
     choices: [
       { id: "garden-glass", label: "Examine the glass", description: "Condensation runs down the inside of the panes, collecting against the frames." },
       { id: "garden-path", label: "Inspect the path", description: "Fallen leaves have gathered along its edges. The paving remains passable." },
+      { id: "garden-pedestal", label: "Examine the Empty Pedestal", description: "A circular mark remains beneath the glass canopy." },
+      { id: "garden-roses", label: "Examine the Wild Roses", description: "Among the thorned branches, something metallic catches the light." },
     ],
   },
   {

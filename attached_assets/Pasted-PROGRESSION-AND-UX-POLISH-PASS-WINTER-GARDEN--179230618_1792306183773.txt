@@ -1,0 +1,294 @@
+PROGRESSION AND UX POLISH PASS
+
+==================================================
+WINTER GARDEN
+LANTERN RELOCATION
+==================================================
+
+Move the Lantern item from:
+
+Kitchen
+→ Open the dry-goods cupboard
+
+to:
+
+Winter Garden
+
+The Lantern must remain a normal inventory ITEM.
+
+Do not treat the Lantern as:
+
+- a Fragment
+- a Memoranda entry
+- an Investigation Note
+- a Discovery Note
+
+Store it using the normal inventory/item system.
+
+IMPORTANT:
+
+The Lantern may only be acquired from the Winter Garden.
+
+No other room should reward the Lantern.
+
+The Lantern must not be obtainable from any Test Your Luck event.
+
+The Lantern must not be generated from random rewards.
+
+==================================================
+WINTER GARDEN ACTION OPTIONS
+==================================================
+
+Keep existing options:
+
+1. Examine the Glass
+
+No changes.
+
+--------------------------------------------------
+
+2. Inspect the Path
+
+No changes.
+
+--------------------------------------------------
+
+Add:
+
+3. Examine the Empty Pedestal
+
+Discovery Text:
+
+The stone pedestal stands alone beneath the glass canopy.
+
+Only a circular mark remains on its surface.
+
+Something was displayed here once.
+
+No reward.
+
+No Memoranda entry.
+
+No Investigation Note.
+
+--------------------------------------------------
+
+Add:
+
+4. Examine the Wild Roses
+
+Discovery Text:
+
+Several wild rose vines have climbed the pedestal.
+
+Among the branches, something metallic catches the light.
+
+Reward:
+
+ITEM ACQUIRED
+
+Lantern
+
+==================================================
+DESIGN INTENT
+==================================================
+
+Do not explain:
+
+- who left the Lantern
+- why the Lantern is here
+- what stood on the pedestal
+
+The room should imply these mysteries without answering them.
+
+The Lantern should feel naturally discovered.
+
+The wild roses should help draw the player's attention toward the Lantern.
+
+==================================================
+KITCHEN UPDATE
+==================================================
+
+The Kitchen should no longer award the Lantern.
+
+Action:
+
+Open the dry-goods cupboard
+
+should become a Test Your Luck event.
+
+--------------------------------------------------
+TEST YOUR LUCK
+--------------------------------------------------
+
+Success:
+
+Award ONE random potion:
+
+- Clear Potion
+- Green Potion
+- Blue Potion
+- Purple Potion
+
+Choose randomly.
+
+Use existing item acquisition behavior.
+
+--------------------------------------------------
+
+Failure:
+
+The cupboard contains old supplies and spoiled preserves.
+
+Nothing useful remains.
+
+No item reward.
+
+--------------------------------------------------
+
+The random potion reward from the cupboard may only be awarded once.
+
+The action option itself should remain available and reusable as normal.
+
+Do not lock, remove, disable, or hide the cupboard action after the reward has been obtained.
+
+==================================================
+ANIMATION TIMING
+==================================================
+
+Reduce animation durations:
+
+Coin Animation
+
+Current:
+2.5 seconds
+
+New:
+2.0 seconds
+
+--------------------------------------------------
+
+Fear Animation
+
+Current:
+2.5 seconds
+
+New:
+2.0 seconds
+
+--------------------------------------------------
+
+Implementation Guidance:
+
+Do not cut the ending portion of the animation.
+
+Do not remove frames from the ending reveal.
+
+Do not truncate the final result state.
+
+Compress the timing of the animation slightly so the full animation still plays from beginning to end.
+
+The player's experience should feel faster while preserving the complete visual sequence.
+
+==================================================
+TEST YOUR LUCK COIN
+==================================================
+
+Please generate a replacement coin asset for the Test Your Luck animation.
+
+The current coin feels:
+
+- too bright
+- too gold
+- too clean
+- too modern
+
+--------------------------------------------------
+NEW COIN ART DIRECTION
+--------------------------------------------------
+
+Victorian Gothic style.
+
+Dark bronze.
+
+Weathered brass.
+
+Aged metal.
+
+Subtle wear.
+
+Muted highlights.
+
+Low saturation.
+
+Antique appearance.
+
+Believably old.
+
+The coin should feel like an object found within Blackthorn Manor.
+
+--------------------------------------------------
+VISUAL REQUIREMENTS
+--------------------------------------------------
+
+Keep:
+
+FORTUNA
+
+REMEMBERS
+
+and the central symbol.
+
+--------------------------------------------------
+
+Avoid:
+
+Bright gold
+
+Polished gold
+
+Modern casino aesthetics
+
+Shiny surfaces
+
+Jewelry-like appearance
+
+--------------------------------------------------
+TARGET FEELING
+--------------------------------------------------
+
+Less treasure.
+
+More relic.
+
+Less reward.
+
+More omen.
+
+The coin should feel tied to fate, memory, and Blackthorn Manor.
+
+==================================================
+NEW ROOMS
+TEST YOUR LUCK AND FEAR EVENTS
+==================================================
+
+Review the newly added rooms and apply the existing design philosophy already used throughout Blackthorn Manor.
+
+Use the current implementation of:
+
+- Test Your Luck events
+- FEAR events
+
+as the reference standard.
+
+Do not create a new system.
+
+Do not redesign these mechanics.
+
+Do not force a Test Your Luck event or FEAR event into every new room.
+
+Instead, identify places where these mechanics would naturally fit using the same design logic already present in the original manor rooms.
+
+Maintain the current balance, frequency, rarity, and atmosphere of these events.
+
+The goal is for the new rooms to feel fully integrated with the existing manor experience while preserving the established pacing and design of the game.

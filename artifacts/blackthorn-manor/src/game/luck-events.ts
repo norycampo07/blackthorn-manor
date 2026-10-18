@@ -1,6 +1,7 @@
 export type LuckEncounter = {
   id: string; room: string; title: string; story: string; success: string; failure: string;
   item?: string; clue?: string; damage?: number; fear?: number; secret?: boolean;
+  randomItems?: string[]; actionOnly?: boolean;
 };
 export const LUCK_ENCOUNTERS: LuckEncounter[] = [
   { id: "gate-hedge", room: "front-gate", title: "BENEATH THE THORNS", story: "Something pale catches between the hedge roots. The gate begins to swing toward your hand.", success: "You free a dry matchbox before the iron teeth close.", failure: "The gate catches your fingers.", item: "matchbox", damage: 1 },
@@ -21,8 +22,13 @@ export const LUCK_ENCOUNTERS: LuckEncounter[] = [
   { id: "tunnel-boulder", room: "secret-tunnel", title: "THE DISTANT RUMBLE", story: "Something is accelerating toward you through the passage.", success: "You dive into a narrow niche. A massive stone crashes past.", failure: "The boulder catches you before you can react.", damage: 2, fear: 1 },
   { id: "tunnel-name", room: "secret-tunnel", title: "THE HIDDEN ALCOVE", story: "A loose stone reveals a narrow alcove. A name has been scratched beneath it.", success: "You read the first heir's name. Beneath it is the same scar you carry.", failure: "The stone slides shut. The name is spoken from inside the wall.", clue: "first-heir-name", fear: 1, secret: true },
   { id: "tower-star", room: "tower-observatory", title: "THE FORGOTTEN CHART", story: "A trunk of star charts shifts beneath the observatory stair.", success: "A chart aligns the dead star with a concealed door. A hidden passage becomes clear.", failure: "The stair gives beneath your foot.", clue: "star-door", damage: 1, fear: 1, secret: true },
+  { id: "kitchen-cupboard", room: "kitchen", title: "THE DRY-GOODS CUPBOARD",
+    story: "You reach among the old supplies and sealed jars.",
+    success: "One intact potion survives among the spoiled preserves.",
+    failure: "The cupboard contains old supplies and spoiled preserves. Nothing useful remains.",
+    randomItems: ["clear-potion", "green-potion", "blue-potion", "purple-potion"], actionOnly: true },
 ];
 export function availableLuckEvents(room: string, seen: string[], inventory: string[], clues: string[]) {
-  return LUCK_ENCOUNTERS.filter(event => event.room === room && !seen.includes(event.id)
+  return LUCK_ENCOUNTERS.filter(event => !event.actionOnly && event.room === room && !seen.includes(event.id)
     && (!event.item || !inventory.includes(event.item)) && (!event.clue || !clues.includes(event.clue)));
 }

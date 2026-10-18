@@ -1,21 +1,21 @@
-.fc-root { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; cursor: wait; outline: none; overflow: hidden; background: transparent; animation: fc-shudder 2.5s linear both; }
-.fc-dim { position: absolute; inset: 0; background: #0d0b09; opacity: 0; animation: fc-dim 2.5s linear both; }
-.fc-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 40%, #070605cc 100%); opacity: 0; animation: fc-vig 2.5s linear both; }
-.fc-candle { position: relative; width: 120px; height: 220px; margin-top: -4vh; animation: fc-candle-out 2.5s linear both; }
-.fc-glow { position: absolute; left: 50%; bottom: 60px; width: 190px; height: 190px; margin-left: -95px; border-radius: 50%; background: radial-gradient(circle, #e0a75b40, transparent 68%); animation: fc-glow 2.5s linear both; }
+.fc-root { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; cursor: wait; outline: none; overflow: hidden; background: transparent; animation: fc-shudder 2s linear both; }
+.fc-dim { position: absolute; inset: 0; background: #0d0b09; opacity: 0; animation: fc-dim 2s linear both; }
+.fc-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 40%, #070605cc 100%); opacity: 0; animation: fc-vig 2s linear both; }
+.fc-candle { position: relative; width: 120px; height: 220px; margin-top: -4vh; animation: fc-candle-out 2s linear both; }
+.fc-glow { position: absolute; left: 50%; bottom: 60px; width: 190px; height: 190px; margin-left: -95px; border-radius: 50%; background: radial-gradient(circle, #e0a75b40, transparent 68%); animation: fc-glow 2s linear both; }
 .fc-wax { position: absolute; left: 50%; bottom: 20px; width: 30px; height: 62px; margin-left: -15px; background: linear-gradient(90deg, #8f8062, #d2c3a0 45%, #8c7a59); border-radius: 3px 4px 6px 6px / 5px 3px 6px 6px; clip-path: polygon(0 6%, 18% 0, 55% 4%, 100% 0, 100% 100%, 0 100%); }
 .fc-wax .drip { position: absolute; top: 4px; width: 5px; background: #d6c8a6; border-radius: 0 0 5px 5px; }
 .fc-wax .d1 { left: 4px; height: 24px; } .fc-wax .d2 { right: 6px; height: 14px; }
 .fc-dish { position: absolute; left: 50%; bottom: 14px; width: 62px; height: 9px; margin-left: -31px; background: #4b4235; border-radius: 50%; box-shadow: 0 4px 10px #0008; }
 .fc-wick { position: absolute; left: 50%; bottom: 81px; width: 2px; height: 10px; margin-left: -1px; background: #1e1814; transform: rotate(4deg); }
-.fc-flame { position: absolute; left: 50%; bottom: 88px; width: 16px; height: 30px; margin-left: -8px; transform-origin: 50% 100%; animation: fc-flame 2.5s linear both; }
+.fc-flame { position: absolute; left: 50%; bottom: 88px; width: 16px; height: 30px; margin-left: -8px; transform-origin: 50% 100%; animation: fc-flame 2s linear both; }
 .fc-flame i { display: block; width: 100%; height: 100%; border-radius: 55% 45% 50% 50% / 70% 70% 30% 30%; background: radial-gradient(ellipse at 50% 78%, #fff1b9 0 20%, #e3a14f 48%, #a7472b 74%, transparent 76%); filter: drop-shadow(0 0 7px #dd904b99); }
-.fc-ember { position: absolute; left: 50%; bottom: 89px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #e07a3a; opacity: 0; animation: fc-ember 2.5s linear both; }
-.fc-smoke { position: absolute; left: 50%; bottom: 92px; width: 0; height: 0; opacity: 0; animation: fc-smoke-wrap 2.5s linear both; }
-.fc-smoke i { position: absolute; left: -9px; bottom: 0; width: 18px; height: 70px; border-radius: 50%; background: radial-gradient(ellipse, #a79f92aa, transparent 70%); filter: blur(5px); opacity: 0; animation: fc-wisp 1.1s ease-out 1.1s both; }
-.fc-smoke i:nth-child(2) { animation-delay: 1.25s; left: -4px; width: 14px; }
-.fc-smoke i:nth-child(3) { animation-delay: 1.4s; left: -14px; width: 12px; }
-.fc-number { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: #e8dcc2; font: 500 clamp(96px, 22vw, 230px)/.9 var(--serif); letter-spacing: -.04em; text-align: center; white-space: nowrap; opacity: 0; text-shadow: 0 4px 30px #000c; animation: fc-num 2.5s linear both; }
+.fc-ember { position: absolute; left: 50%; bottom: 89px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #e07a3a; opacity: 0; animation: fc-ember 2s linear both; }
+.fc-smoke { position: absolute; left: 50%; bottom: 92px; width: 0; height: 0; opacity: 0; animation: fc-smoke-wrap 2s linear both; }
+.fc-smoke i { position: absolute; left: -9px; bottom: 0; width: 18px; height: 70px; border-radius: 50%; background: radial-gradient(ellipse, #a79f92aa, transparent 70%); filter: blur(5px); opacity: 0; animation: fc-wisp .88s ease-out .88s both; }
+.fc-smoke i:nth-child(2) { animation-delay: 1s; left: -4px; width: 14px; }
+.fc-smoke i:nth-child(3) { animation-delay: 1.12s; left: -14px; width: 12px; }
+.fc-number { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: #e8dcc2; font: 500 clamp(96px, 22vw, 230px)/.9 var(--serif); letter-spacing: -.04em; text-align: center; white-space: nowrap; opacity: 0; text-shadow: 0 4px 30px #000c; animation: fc-num 2s linear both; }
 .fc-number small { display: block; margin-top: 12px; color: #b0594b; font: clamp(14px, 3vw, 26px) var(--type); letter-spacing: .4em; }
 
 @keyframes fc-dim { 0%, 12% { opacity: 0; } 30% { opacity: .06; } 38%, 100% { opacity: .18; } }

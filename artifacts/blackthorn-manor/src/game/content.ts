@@ -104,7 +104,7 @@ export const ROOMS: Room[] = [
     description: "Copper pans sway above a cold range. A butcher's block is scored with deep, parallel cuts. Something bubbles in a pot though the stove is dark.\n\nA row of knives is missing from the wall. In their place, someone has scratched the words: HE IS STILL AT TABLE.",
     atmosphere: "Iron / Steam", exits: ["dining-room", "servant-corridor", "cellar"],
     choices: [
-      { id: "kitchen-cupboard", label: "Open the dry-goods cupboard", description: "The cupboard door has been nailed shut from the inside." },
+      { id: "kitchen-cupboard", label: "Open the dry-goods cupboard", description: "Old supplies and spoiled preserves crowd the shelves." },
       { id: "kitchen-range", label: "Rake through the cold range", description: "A faint orange glow answers from the ash." },
       { id: "kitchen-pot", label: "Look into the bubbling pot", description: "The surface reflects a face that is not yours." },
     ],

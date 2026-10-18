@@ -9,7 +9,7 @@ interface FearCinematicProps {
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(10, Math.round(Number.isFinite(n) ? n : 0)));
-const TOTAL = 2500;
+const TOTAL = 2000;
 
 export function FearCinematic({ fromFear, toFear, eventId, onComplete }: FearCinematicProps) {
   const rootRef = useRef<HTMLDivElement>(null);

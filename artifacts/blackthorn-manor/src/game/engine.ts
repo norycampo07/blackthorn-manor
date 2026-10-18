@@ -248,7 +248,7 @@ export function enterRoom(state: GameState, roomId: string): GameState {
   return maybeWhisper(next);
 }
 
-const choiceEffects: Record<string, { item?: string; clue?: string; fear?: number; monster?: string; guard?: string; introduction?: string; score?: number; stamina?: number; unlock?: string; text: string }> = {
+const choiceEffects: Record<string, { item?: string; clue?: string; fear?: number; monster?: string; guard?: string; introduction?: string; score?: number; stamina?: number; unlock?: string; luckEvent?: string; text: string }> = {
   "archives-key": { item: "butler-key", text: "A heavy brass key bearing the inventory mark of Blackthorn Manor's chief steward. The metal shows clear signs of frequent use." },
   "gate-footprints": { clue: "returning-footprints", fear: 1, text: "The departing tracks end at the gate. The approaching ones are yours." },
   "hall-portraits": { clue: "blackthorn-portrait", text: "The signet crest matches the shape of a scar in your palm." },
@@ -258,7 +258,7 @@ const choiceEffects: Record<string, { item?: string; clue?: string; fear?: numbe
   "dining-under": { item: "silver-crucifix", text: "A silver crucifix lies beneath the head of the table, wrapped in a napkin." },
   "dining-plate": { fear: 1, text: "The fruit collapses into a swarm of black flies. One spells your name." },
   "dining-seat": { monster: "butler", text: "A gloved hand settles on your shoulder. The Butler asks whether you are staying for supper." },
-  "kitchen-cupboard": { item: "lantern", text: "A green flame stirs inside an old lantern. It lights without a match." },
+  "kitchen-cupboard": { luckEvent: "kitchen-cupboard", text: "The cupboard holds only old supplies and spoiled preserves. Nothing useful remains." },
   "kitchen-range": { item: "matchbox", text: "Beneath the ash, the matches are dry and warm." },
   "kitchen-pot": { fear: 1, text: "The reflection smiles a moment after you stop." },
   "corridor-panel": { item: "brass-key", text: "A brass key is hidden inside the polished panelling." },
@@ -287,6 +287,8 @@ const choiceEffects: Record<string, { item?: string; clue?: string; fear?: numbe
   "tower-telescope": { clue: "star-door", unlock: "secret-tunnel", text: "The stars mark a hidden passage beneath the west wall." },
   "tower-chart": { clue: "thirteen-year-cycle", text: "Every thirteenth year, the same child returns to the house." },
   "tower-window": { fear: 1, clue: "manor-shadow", text: "The manor's shadow raises one hand in greeting." },
+  "garden-pedestal": { text: "The stone pedestal stands alone beneath the glass canopy.\n\nOnly a circular mark remains on its surface.\n\nSomething was displayed here once." },
+  "garden-roses": { item: "lantern", text: "Among the branches, something metallic catches the light. You free a lantern from the wild roses." },
 };
 
 export function getChoiceDiscoveryText(choiceId: string) {
@@ -324,6 +326,17 @@ export function interact(state: GameState, choiceId: string): GameState {
   if (investigation) return withEvent(state, "story", investigation.description);
   const effect = choiceEffects[choiceId];
   if (!effect) return withEvent({ ...state, discoveries: [...new Set([...state.discoveries, choiceId])] }, "story", choice.description);
+  if (effect.luckEvent) {
+    const event = LUCK_ENCOUNTERS.find(entry => entry.id === effect.luckEvent && entry.room === state.roomId);
+    if (!event || (state.luckEventsSeen ?? []).includes(effect.luckEvent)) {
+      return withEvent(state, "story", effect.text);
+    }
+    return maybeWhisper({
+      ...state,
+      pendingLuck: { id: event.id, title: event.title, story: event.story },
+      lastEvent: { type: "luck", message: event.story },
+    });
+  }
   if (state.discoveries.includes(choiceId)) {
     return withEvent(state, "story", "There is nothing more here. The house has already shown you this.");
   }
@@ -583,9 +596,13 @@ export function testLuck(state: GameState): GameState {
   if (success) {
     next.luckSuccesses += 1;
     next.score += 25 + (event.secret ? 1 : 0);
-    if (event.item && !next.inventory.includes(event.item)) {
-      next.inventory = [...next.inventory, event.item];
-      next.itemCharges = { ...next.itemCharges, [event.item]: event.item === "matchbox" ? 7 : event.item.endsWith("-potion") ? 1 : next.itemCharges[event.item] ?? 1 };
+    const randomItemPool = event.randomItems?.filter(itemId => !state.inventory.includes(itemId));
+    const rewardItem = event.item ?? (randomItemPool?.length
+      ? randomItemPool[Math.floor(Math.random() * randomItemPool.length)]
+      : undefined);
+    if (rewardItem && !next.inventory.includes(rewardItem)) {
+      next.inventory = [...next.inventory, rewardItem];
+      next.itemCharges = { ...next.itemCharges, [rewardItem]: rewardItem === "matchbox" ? 7 : rewardItem.endsWith("-potion") ? 1 : next.itemCharges[rewardItem] ?? 1 };
       next.score += 100;
     }
     if (event.clue) next.clues = [...new Set([...next.clues, event.clue])];

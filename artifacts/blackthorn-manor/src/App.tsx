@@ -377,7 +377,7 @@ function Game() {
       return;
     }
     if (scene) { openInvestigation(scene.id, launcher); return; }
-    if (game.discoveries.includes(choice.id)) {
+    if (game.discoveries.includes(choice.id) && choice.id !== 'kitchen-cupboard') {
       const reward = getChoiceReward(choice.id);
       setDiscoveryDialog({
         kind: 'review',
@@ -392,6 +392,10 @@ function Game() {
     let dialog: DiscoveryModal | undefined;
     if (next.pendingEncounter?.stage === 'intro') {
       dialog = newReward(game, next, next.lastEvent?.message || choice.description);
+    } else if (next.pendingLuck) {
+      dialog = newReward(game, next, next.pendingLuck.story);
+    } else if (choice.id === 'kitchen-cupboard') {
+      dialog = { kind: 'discovery', title: choice.label, story: next.lastEvent?.message || choice.description };
     } else if (next.phase !== 'dead' && next.discoveries.includes(choice.id)) {
       const story = getChoiceDiscoveryText(choice.id) || next.lastEvent?.message || choice.description;
       dialog = { ...(newReward(game, next, story) ?? { kind: 'discovery', title: 'DISCOVERY', story }), usedItemId: choice.requires };
