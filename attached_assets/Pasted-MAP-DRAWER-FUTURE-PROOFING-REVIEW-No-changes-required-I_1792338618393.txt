@@ -1,0 +1,101 @@
+MAP DRAWER FUTURE-PROOFING REVIEW
+
+No changes required.
+
+I am evaluating the long-term design of the Map Drawer as Blackthorn Manor expands.
+
+The current room roster already includes locations such as:
+
+- Secret Tunnel
+- Hidden Passage
+- Ritual Chamber
+- Barricaded Hall
+- Tower Observatory
+
+Future planned content includes areas such as:
+
+Original Manor
+- Ancient Entrance
+- Stone Halls
+- Crypts & Catacombs
+- Ancient Wells
+- Old Keep
+
+Decline Wing
+- Infirmary
+- Quarantine Chambers
+- Burned Hallways
+- Service Corridors
+- Family Quarters
+- Roof Access
+- Safe Room
+
+Estate
+- Conservatory
+- Clock Tower
+- Family Cemetery
+- Caretaker Cottage
+- Mausoleum
+- Courtyard
+- Black Lake
+- Moor Gate
+
+==================================================
+DESIGN CONCERN
+==================================================
+
+As more content is added, many room names become discoveries in themselves.
+
+Examples:
+
+- Secret Tunnel
+- Ritual Chamber
+- Crypts & Catacombs
+- Ancient Wells
+- Old Keep
+- Black Lake
+- Mausoleum
+
+Displaying these names early may unintentionally spoil exploration.
+
+==================================================
+QUESTIONS
+==================================================
+
+1. Is hiding only a few spoiler room names still a viable long-term strategy?
+
+2. At what point does the current Map Drawer become too spoiler-heavy as the manor expands?
+
+3. Would a region-based discovery model scale better?
+
+Example:
+
+Blackthorn Wing
+Below the Manor
+Decline Wing
+Estate Grounds
+
+4. In a region-based model:
+
+- When should a region become visible?
+- Should regions appear when first entered?
+- Should room names be revealed individually within that region?
+- How would hidden routes such as Secret Tunnel and Hidden Passage be handled?
+
+5. Based on the current room graph and planned future expansions, what approach would best preserve exploration while keeping the Map Drawer useful as a navigation tool?
+
+==================================================
+IMPORTANT
+==================================================
+
+Do not implement anything.
+
+Do not propose UI mockups yet.
+
+This is a design review only.
+
+The goal is to determine whether the future solution should be:
+
+- spoiler-room masking
+- region-based discovery
+- another approach entirely
