@@ -1,0 +1,139 @@
+INTERACTIVE MAP PRIORITY IMPROVEMENT
+
+Implement the previously reviewed map-priority proposal.
+
+==================================================
+CURRENT PROBLEM
+==================================================
+
+The local interactive map currently displays:
+
+Current Room
++
+up to four adjacent rooms
+
+When a room has more than four eligible exits, the map displays the first four exits found in the room's exit definition and silently hides the remaining exits.
+
+This causes architecturally important rooms to disappear from the map simply because they appear later in the exit list.
+
+Examples:
+
+Entrance Hall currently hides:
+
+- Grand Staircase
+
+Servant Corridor currently hides:
+
+- Butler's Office
+
+==================================================
+DESIGN PRINCIPLE
+==================================================
+
+Exit display priority should be based on gameplay and architectural importance rather than exit-array order.
+
+Exit-array order is an implementation detail and should not determine map visibility.
+
+==================================================
+PRIORITY ORDER
+==================================================
+
+Prioritize visible exits using the following hierarchy:
+
+1. Progression routes
+
+Examples:
+
+- Newly unlocked paths
+- Routes leading toward important discoveries
+- Routes influencing game progression
+
+--------------------------------------------------
+
+2. Hub and connector rooms
+
+Examples:
+
+- Grand Staircase
+- Servant Corridor
+- Archives
+
+Rooms that open access to multiple meaningful branches.
+
+--------------------------------------------------
+
+3. Rooms containing unfinished investigations, discoveries, important items, or important rewards.
+
+Examples:
+
+- Butler's Office
+- Trophy Room
+- Portrait Gallery
+
+--------------------------------------------------
+
+4. Other unexplored destinations.
+
+--------------------------------------------------
+
+5. Previously visited return routes.
+
+These should generally be the lowest-priority exits unless they are the only practical route available.
+
+==================================================
+OVERFLOW SUPPORT
+==================================================
+
+After priority sorting:
+
+Display the highest-priority exits.
+
+If additional eligible exits exist beyond the display limit:
+
+Display:
+
++N Additional Exits
+
+Examples:
+
++1 Additional Exit
+
++2 Additional Exits
+
+Selecting the control should reveal the remaining eligible exits.
+
+==================================================
+EXAMPLES
+==================================================
+
+Entrance Hall
+
+Grand Staircase should be prioritized over Front Gate.
+
+Front Gate is primarily a return path and should become overflow if necessary.
+
+--------------------------------------------------
+
+Servant Corridor
+
+Butler's Office should be prioritized over Entrance Hall when content remains in the expansion.
+
+Entrance Hall is primarily a return path and may become overflow if necessary.
+
+==================================================
+IMPORTANT
+==================================================
+
+Do not redesign the local map.
+
+Do not increase the number of visible room rectangles.
+
+Keep the existing UNKNOWN behavior for undiscovered adjacent rooms.
+
+The goal is:
+
+- Better architectural representation
+- Better progression visibility
+- Better expansion visibility
+- No silently hidden meaningful exits
+

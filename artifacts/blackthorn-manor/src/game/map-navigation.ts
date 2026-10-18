@@ -1,0 +1,170 @@
+import { ROOMS, type Room } from "./content";
+import {
+  getChoicePrimaryOutcome,
+  getChoiceReward,
+  isExitAvailable,
+  type GameState,
+} from "./engine";
+import { investigationsForRoom } from "./investigations";
+
+export type MapRoomGroup = {
+  id: string;
+  title: string;
+  rooms: Room[];
+};
+
+const MAP_ROOM_GROUPS: { id: string; title: string; roomIds: string[] }[] = [
+  {
+    id: "entry-halls",
+    title: "Entry & Halls",
+    roomIds: ["front-gate", "entrance-hall", "grand-staircase", "barricaded-hall"],
+  },
+  {
+    id: "public-rooms",
+    title: "Public & Performance",
+    roomIds: ["dining-room", "grand-ballroom", "music-room"],
+  },
+  {
+    id: "household-records",
+    title: "Household & Records",
+    roomIds: ["library", "kitchen", "servant-corridor", "butlers-office", "archives"],
+  },
+  {
+    id: "family-rooms",
+    title: "Family Rooms & Collections",
+    roomIds: ["master-bedroom", "nursery", "guest-suite", "portrait-gallery", "trophy-room", "tower-observatory"],
+  },
+  {
+    id: "estate-grounds",
+    title: "Estate Grounds",
+    roomIds: ["winter-garden", "boathouse"],
+  },
+  {
+    id: "sacred-depths",
+    title: "Sacred & Below",
+    roomIds: ["chapel", "cellar", "secret-tunnel", "hidden-passage", "ritual-chamber"],
+  },
+];
+
+/** Stable architectural group order, independent of room-registry order. */
+export function getMapRoomGroups(rooms: readonly Room[] = ROOMS): MapRoomGroup[] {
+  const byId = new Map(rooms.map(room => [room.id, room]));
+  const used = new Set<string>();
+  const groups = MAP_ROOM_GROUPS.flatMap(group => {
+    const groupedRooms = group.roomIds.flatMap(id => {
+      const room = byId.get(id);
+      if (!room) return [];
+      used.add(id);
+      return [room];
+    });
+    return groupedRooms.length ? [{ id: group.id, title: group.title, rooms: groupedRooms }] : [];
+  });
+  const ungrouped = rooms.filter(room => !used.has(room.id));
+  if (ungrouped.length) groups.push({ id: "other-rooms", title: "Other Rooms", rooms: [...ungrouped] });
+  return groups;
+}
+
+const PROGRESSION_ROUTES: Record<string, string[]> = {
+  "entrance-hall": ["grand-staircase"],
+  "servant-corridor": ["butlers-office"],
+  archives: ["trophy-room"],
+  library: ["secret-tunnel"],
+  chapel: ["ritual-chamber"],
+  cellar: ["secret-tunnel"],
+  "secret-tunnel": ["ritual-chamber"],
+  "trophy-room": ["hidden-passage"],
+};
+
+// These connections primarily lead back through an already explored area.
+// They remain available in overflow and are promoted automatically if no other
+// eligible exit exists.
+const RETURN_ROUTES: Record<string, string[]> = {
+  "entrance-hall": ["front-gate"],
+  "servant-corridor": ["entrance-hall"],
+};
+
+const HUB_ROOMS = new Set(["archives"]);
+
+function hasUnfinishedInvestigation(state: GameState, room: Room): boolean {
+  return investigationsForRoom(room.id).some(scene => {
+    const progress = state.investigationProgress?.[scene.id] ?? [];
+    return scene.hotspots.some(hotspot => {
+      if (progress.includes(hotspot.id)) return false;
+      if (hotspot.itemId && state.inventory.includes(hotspot.itemId)) return false;
+      if (hotspot.clueId && state.clues.includes(hotspot.clueId)) return false;
+      if (hotspot.discoveryId && state.discoveries.includes(hotspot.discoveryId)) return false;
+      return !hotspot.journal || !state.journalEntries?.[`${scene.id}:${hotspot.id}`];
+    });
+  });
+}
+
+function hasUnfinishedImportantChoice(state: GameState, room: Room): boolean {
+  return room.choices.some(choice => {
+    if (state.discoveries.includes(choice.id)) return false;
+    if (choice.requires && !state.inventory.includes(choice.requires)) return false;
+
+    const reward = getChoiceReward(choice.id);
+    if (reward.itemId && !state.inventory.includes(reward.itemId)) return true;
+    if (reward.clueId && !state.clues.includes(reward.clueId)) return true;
+
+    const outcome = getChoicePrimaryOutcome(choice.id);
+    if (outcome.kind === "encounter" && outcome.id && !state.defeatedMonsters.includes(outcome.id)) return true;
+    if (outcome.kind === "fragment" && outcome.id && !state.clues.includes(outcome.id)) return true;
+    return choice.once === true;
+  });
+}
+
+function isHubOrConnector(room: Room): boolean {
+  return HUB_ROOMS.has(room.id) || room.exits.length >= 4;
+}
+
+function isProgressionRoute(from: string, to: string): boolean {
+  return PROGRESSION_ROUTES[from]?.includes(to) ?? false;
+}
+
+function isReturnRoute(from: string, to: string): boolean {
+  return RETURN_ROUTES[from]?.includes(to) ?? false;
+}
+
+function roomOrderIndex(): Map<string, number> {
+  return new Map(getMapRoomGroups().flatMap(group => group.rooms).map((room, index) => [room.id, index]));
+}
+
+/** Sort eligible exits by gameplay value, then stable architectural order. */
+export function prioritizeMapExits(state: GameState, currentRoom: Room): Room[] {
+  const order = roomOrderIndex();
+  return currentRoom.exits
+    .map(id => ROOMS.find(room => room.id === id))
+    .filter((room): room is Room => Boolean(room)
+      && (isExitAvailable(state, room!.id) || state.visitedRooms.includes(room!.id)))
+    .sort((a, b) => {
+      const aVisited = state.visitedRooms.includes(a.id);
+      const bVisited = state.visitedRooms.includes(b.id);
+      const aReturn = isReturnRoute(currentRoom.id, a.id) && aVisited;
+      const bReturn = isReturnRoute(currentRoom.id, b.id) && bVisited;
+      const aUnfinished = hasUnfinishedInvestigation(state, a) || hasUnfinishedImportantChoice(state, a);
+      const bUnfinished = hasUnfinishedInvestigation(state, b) || hasUnfinishedImportantChoice(state, b);
+      const aPriority = aReturn ? 4
+        : !aVisited && isProgressionRoute(currentRoom.id, a.id) ? 0
+          : !aVisited && isHubOrConnector(a) ? 1
+            : aUnfinished ? 2
+              : aVisited ? 4 : 3;
+      const bPriority = bReturn ? 4
+        : !bVisited && isProgressionRoute(currentRoom.id, b.id) ? 0
+          : !bVisited && isHubOrConnector(b) ? 1
+            : bUnfinished ? 2
+              : bVisited ? 4 : 3;
+      return aPriority - bPriority
+        || (order.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.id) ?? Number.MAX_SAFE_INTEGER);
+    });
+}
+
+export const LOCAL_MAP_EXIT_LIMIT = 4;
+
+export function getLocalMapExits(state: GameState, currentRoom: Room) {
+  const ranked = prioritizeMapExits(state, currentRoom);
+  return {
+    visible: ranked.slice(0, LOCAL_MAP_EXIT_LIMIT),
+    additional: ranked.slice(LOCAL_MAP_EXIT_LIMIT),
+  };
+}

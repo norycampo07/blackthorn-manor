@@ -4,7 +4,7 @@ import {
   getRoom, interact, isExitAvailable, loadGame, restartGame, saveGame, submitScore, testLuck, getDisplayItem, usePotion,
   beginPendingEncounter, queueLuckEncounter, type CombatAction, type GameState,
 } from '@/game/engine';
-import { ITEM_LOCK_MESSAGES, ROOMS, type Room, type StoryChoice } from '@/game/content';
+import { ITEM_LOCK_MESSAGES, ROOMS, type StoryChoice } from '@/game/content';
 import { artForEnding, artForMonster, artForRoom } from '@/game/artwork';
 import { advanceGuidance, readGuidance, saveGuidance, type GuidanceState } from '@/game/guidance';
 import { acceptDiscovery, stageDiscoveries } from '@/game/discoveries';
@@ -23,6 +23,7 @@ import { INVESTIGATIONS, investigate, investigationsForRoom, type InvestigationH
 import { HoverTooltips } from '@/components/hover-tooltips';
 import { TOOLTIPS, tooltip } from '@/game/tooltips';
 import { knownLocks } from '@/game/map-state';
+import { getLocalMapExits, getMapRoomGroups } from '@/game/map-navigation';
 import { DEFEAT_TRANSITION_MS, defeatSnapshot, isFinalEnemyDefeat } from '@/game/encounter-transitions';
 import {
   ArrowLeft, ArrowRight, BadgeCheck, BookOpen, Compass, Eye, Heart, KeyRound, Map, Moon, Save,
@@ -70,14 +71,17 @@ function Game() {
   const [endingStage, setEndingStage] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [investigation, setInvestigation] = useState<string | null>(null);
+  const [mapOverflowExpanded, setMapOverflowExpanded] = useState(false);
   const investigationReturn = useRef<HTMLElement | null>(null);
   const investigationSceneReturn = useRef<string | null>(null);
   const submittedRun = useRef<number | null>(null);
   const audioContext = useRef<AudioContext | null>(null);
   const lastSoundEvent = useRef('');
   const room = useMemo(() => game ? getRoom(game.roomId) : undefined, [game?.roomId]);
+  const mapGroups = useMemo(() => getMapRoomGroups(ROOMS), []);
+  const mapDrawerRooms = useMemo(() => mapGroups.flatMap(group => group.rooms), [mapGroups]);
+  const mapRoomNumbers = useMemo(() => new globalThis.Map(mapDrawerRooms.map((entry, index) => [entry.id, index + 1])), [mapDrawerRooms]);
   const monster = game?.combat ? getMonster(game.combat.monsterId) : undefined;
-  const exits = room?.exits || [];
   const currentChoices = room?.choices || [];
 
   useEffect(() => {
@@ -85,6 +89,7 @@ function Game() {
   }, []);
 
   useEffect(() => saveGuidance(guidance), [guidance]);
+  useEffect(() => setMapOverflowExpanded(false), [game?.roomId]);
   useEffect(() => {
     if (panel === 'clues' && game?.memorandaUnread) {
       const next = { ...game, memorandaUnread: false };
@@ -649,8 +654,9 @@ function Game() {
 
   const items = game.inventory.map(id => getDisplayItem(game, id)).filter((item): item is NonNullable<typeof item> => Boolean(item));
   const locks = knownLocks(game);
-  const mapRooms = exits.map(id => getRoom(id)).filter((entry): entry is Room => Boolean(entry)
-    && (isExitAvailable(game, entry!.id) || game.visitedRooms.includes(entry!.id))).slice(0, 4);
+  const localMapExits = room ? getLocalMapExits(game, room) : { visible: [], additional: [] };
+  const mapRooms = localMapExits.visible;
+  const additionalMapRooms = localMapExits.additional;
   const activeScene = investigation && game.phase === 'playing' ? INVESTIGATIONS.find(scene => scene.id === investigation && scene.roomId === game.roomId) : undefined;
   const roomScenes = investigationsForRoom(room.id).filter(scene => !scene.replaceChoiceId);
   const journal = Object.entries(game.journalEntries ?? {});
@@ -700,7 +706,21 @@ function Game() {
             <div className="map-room map-room-main active" title={`${room.title} — you are here`}><span>{room.title.toUpperCase()}</span>{locks.some(lock => lock.roomId === room.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</div>
             {mapRooms.map((target, index) => <button key={target.id} disabled={!isExitAvailable(game, target.id)} className={`map-room map-node node-${index} ${game.visitedRooms.includes(target.id) ? 'visited' : 'unexplored'}`} onClick={() => moveTo(target.id)} title={game.visitedRooms.includes(target.id) ? target.title : 'Unexplored passage'}>{game.visitedRooms.includes(target.id) ? target.title.toUpperCase() : 'UNKNOWN'}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</button>)}
             {mapRooms.map((target, index) => <div key={`route-${target.id}`} className={`map-path dynamic-path path-${index} ${game.visitedRooms.includes(target.id) ? '' : 'unexplored'}`} />)}
-          </div></div><p className="map-current"><span className="red-dot" /> {room.title.toUpperCase()}</p>{locks.length > 0 && <div className="map-known-locks" aria-label="Known locked locations">{[...new Set(locks.map(lock => lock.roomId))].map(id => <span key={id} title={locks.filter(lock => lock.roomId === id).map(lock => lock.label).join(' · ')}><KeyRound size={11} />{getRoom(id)?.title}</span>)}</div>}<button className="map-open" onClick={() => openPanel('map')}>Open full map <ArrowRight size={14} /></button></div>
+          </div></div>
+          {additionalMapRooms.length > 0 && <div className="map-overflow">
+            <button className="map-overflow-toggle" aria-expanded={mapOverflowExpanded} onClick={() => setMapOverflowExpanded(value => !value)}>
+              <span>+{additionalMapRooms.length} Additional Exit{additionalMapRooms.length === 1 ? '' : 's'}</span><ArrowRight size={13} />
+            </button>
+            {mapOverflowExpanded && <div className="map-overflow-list" aria-label="Additional eligible exits">
+              {additionalMapRooms.map((target, index) => {
+                const visited = game.visitedRooms.includes(target.id);
+                return <button key={target.id} disabled={!isExitAvailable(game, target.id)} onClick={() => moveTo(target.id)} title={visited ? target.title : 'Unexplored passage'}>
+                  <span>{String(index + 1).padStart(2, '0')}</span>{visited ? target.title : 'UNKNOWN'}<ArrowRight size={13} />
+                </button>;
+              })}
+            </div>}
+          </div>}
+          <p className="map-current"><span className="red-dot" /> {room.title.toUpperCase()}</p>{locks.length > 0 && <div className="map-known-locks" aria-label="Known locked locations">{[...new Set(locks.map(lock => lock.roomId))].map(id => <span key={id} title={locks.filter(lock => lock.roomId === id).map(lock => lock.label).join(' · ')}><KeyRound size={11} />{getRoom(id)?.title}</span>)}</div>}<button className="map-open" onClick={() => openPanel('map')}>Open full map <ArrowRight size={14} /></button></div>
           <div className="side-section"><div className="side-heading"><span>POCKETS ({items.length})</span><button onClick={() => setPanel('inventory')}>VIEW</button></div>{items.length ? <ul className="pocket-list">{items.slice(0, 4).map(item => <li key={item.id}>{item.name}</li>)}</ul> : <p className="side-empty">Nothing but the name you came with.</p>}</div>
           <div className="side-section"><div className="side-heading"><span>FRAGMENTS ({game.clues.length})</span><button className={game.memorandaUnread ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => setPanel('clues')}>MEMORANDA</button></div>{game.clues.length ? game.clues.slice(0, 2).map(clue => <div className="clue-row" key={clue}><span className="clue-mark" /><span>{fragmentDetails(clue)?.title ?? pretty(clue)}</span></div>) : <p className="side-empty">The family story is still obscured.</p>}</div>
           <div className={`whisper-note ${whisperHighlighted ? 'whisper-note-highlighted' : ''}`} aria-live="polite"><span>THE HOUSE WHISPERS</span><p>“{game.whisper || 'The house is listening.'}”</p><span className="whisper-byline">— THE HOUSE</span></div>
@@ -708,13 +728,16 @@ function Game() {
       </div>
 
       <nav className="mobile-tools" aria-label="Game tools"><button className={!guidance.mapOpened ? 'guidance-glow' : ''} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map /><span>Map</span></button><button onClick={() => setPanel('inventory')}><KeyRound /><span>Items</span></button><button className={game.memorandaUnread ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => setPanel('clues')}><BookOpen /><span>Clues</span></button><button onClick={() => setPanel('achievements')}><BadgeCheck /><span>Deeds</span></button><button onClick={useLuck}><Sparkles /><span>Luck</span></button></nav>
-      {panel && <div className="panel-backdrop" onClick={() => setPanel(null)}><section className="side-panel" role="dialog" aria-modal="true" aria-label={panel === 'map' ? 'The manor map' : panel === 'inventory' ? 'Inventory' : panel === 'clues' ? 'Memoranda' : 'Achievements'} onClick={event => event.stopPropagation()}><header><span>{panel === 'map' ? 'THE MANOR MAP' : panel === 'inventory' ? 'WHAT YOU CARRY' : panel === 'clues' ? 'MEMORANDA' : 'DEEDS THE HOUSE REMEMBERS'}</span><button onClick={() => setPanel(null)} aria-label="Close panel"><X /></button></header>
-        {panel === 'map' ? <div className="full-map">{ROOMS.map((entry, index) => {
-          const available = isExitAvailable(game, entry.id);
-          const visited = game.visitedRooms.includes(entry.id);
-          const current = game.roomId === entry.id;
-          return <button key={entry.id} disabled={!available && !current} className={`full-map-room ${visited ? 'visited' : ''} ${current ? 'here' : ''}`} onClick={() => current ? setPanel(null) : moveTo(entry.id)}><span>{String(index + 1).padStart(2, '0')}</span><b>{entry.title}{locks.some(lock => lock.roomId === entry.id) && <KeyRound size={13} aria-label="Known locked interaction" style={{ marginLeft: 8 }} />}</b><small>{current ? 'YOU ARE HERE' : available ? 'PASSAGE OPEN' : visited ? 'NO OPEN PASSAGE' : 'UNREVEALED'}</small></button>;
-         })}</div> : panel === 'inventory' ? <div className="panel-items inventory-items">{items.length ? items.map(item => {
+       {panel && <div className="panel-backdrop" onClick={() => setPanel(null)}><section className="side-panel" role="dialog" aria-modal="true" aria-label={panel === 'map' ? 'The manor map' : panel === 'inventory' ? 'Inventory' : panel === 'clues' ? 'Memoranda' : 'Achievements'} onClick={event => event.stopPropagation()}><header><span>{panel === 'map' ? 'THE MANOR MAP' : panel === 'inventory' ? 'WHAT YOU CARRY' : panel === 'clues' ? 'MEMORANDA' : 'DEEDS THE HOUSE REMEMBERS'}</span><button onClick={() => setPanel(null)} aria-label="Close panel"><X /></button></header>
+         {panel === 'map' ? <div className="full-map">{mapGroups.map(group => <section className="full-map-group" key={group.id} aria-labelledby={`map-group-${group.id}`}>
+           <h2 id={`map-group-${group.id}`} className="full-map-group-title">{group.title}</h2>
+           {group.rooms.map(entry => {
+             const available = isExitAvailable(game, entry.id);
+             const visited = game.visitedRooms.includes(entry.id);
+             const current = game.roomId === entry.id;
+             return <button key={entry.id} disabled={!available && !current} className={`full-map-room ${visited ? 'visited' : ''} ${current ? 'here' : ''}`} onClick={() => current ? setPanel(null) : moveTo(entry.id)}><span>{String(mapRoomNumbers.get(entry.id) ?? 0).padStart(2, '0')}</span><b>{entry.title}{locks.some(lock => lock.roomId === entry.id) && <KeyRound size={13} aria-label="Known locked interaction" style={{ marginLeft: 8 }} />}</b><small>{current ? 'YOU ARE HERE' : available ? 'PASSAGE OPEN' : visited ? 'NO OPEN PASSAGE' : 'UNREVEALED'}</small></button>;
+           })}
+         </section>)}</div> : panel === 'inventory' ? <div className="panel-items inventory-items">{items.length ? items.map(item => {
            const legendary = ['blackthorn-dagger', 'red-gem', 'family-seal-ring', 'ancient-diary'].includes(item.id);
            const charges = game.itemCharges[item.id];
            const used = !legendary && (item.id === 'matchbox' || item.id === 'rusty-revolver'
