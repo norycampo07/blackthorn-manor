@@ -4,6 +4,17 @@
  */
 export const ARTWORK = {
   rooms: {
+    "grand-staircase": "/images/grand-staircase.webp",
+    "grand-ballroom": "/images/grand-ballroom.webp",
+    "music-room": "/images/music-room.webp",
+    "portrait-gallery": "/images/portrait-gallery.webp",
+    archives: "/images/archives.webp",
+    "winter-garden": "/images/winter-garden.webp",
+    "butlers-office": "/images/butlers-office.webp",
+    "trophy-room": "/images/trophy-room.webp",
+    "guest-suite": "/images/guest-suite.webp",
+    boathouse: "/images/boathouse.webp",
+    "barricaded-hall": "/images/barricaded-hall.webp",
     "front-gate": "/images/front-gate.webp",
     "entrance-hall": "/images/entrance-hall.webp",
     library: "/images/library.webp",
@@ -27,6 +38,7 @@ export const ARTWORK = {
     "lord-blackthorn-demon": "/images/lord-blackthorn-phase2.webp",
   } satisfies Record<string, string>,
   items: {
+    "butler-key": "/images/butler-key.webp",
     "brass-key": "/images/brass-key.webp",
     "silver-crucifix": "/images/silver-crucifix.webp",
     lantern: "/images/lantern.webp",

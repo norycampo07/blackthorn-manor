@@ -1,0 +1,177 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { ROOMS } from "./content";
+import { EXPANSION_ROOMS } from "./expansion-content";
+import { INVESTIGATIONS, investigate } from "./investigations";
+import { createGame, enterRoom, interact, isExitAvailable, loadGame, saveGame, type GameState } from "./engine";
+import { acceptDiscovery, stageDiscoveries } from "./discoveries";
+import { TORN_PAGES } from "./expansion-journal";
+
+const store = new Map<string, string>();
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
+  getItem: (key: string) => store.get(key) ?? null,
+  setItem: (key: string, value: string) => store.set(key, value),
+  removeItem: (key: string) => store.delete(key),
+} });
+function fresh(roomId: string): GameState {
+  store.clear();
+  return { ...createGame("Expansion Investigator"), roomId };
+}
+function reload(state: GameState): GameState { assert.ok(saveGame(state)); return loadGame()!; }
+function acceptAll(state: GameState): GameState {
+  let next = state;
+  for (let n = 0; n < 8 && next.pendingDiscovery; n++) next = acceptDiscovery(next);
+  assert.equal(next.pendingDiscovery, undefined);
+  return next;
+}
+function page(state: GameState, index: number): GameState {
+  const scene = INVESTIGATIONS.find(s => s.hotspots.some(h => h.itemId === TORN_PAGES[index][0]))!;
+  let next = { ...state, roomId: scene.roomId, inventory: [...new Set([...state.inventory, "butler-key"])] };
+  const chain = index === 0 ? ["lower-compartment"] : index === 1 ? ["cup", "rotate-cup"] : ["panel", "catch", "compartment"];
+  for (const hotspot of chain) next = investigate(next, scene.id, hotspot);
+  assert.equal(next.pendingDiscovery?.itemId, TORN_PAGES[index][0]);
+  assert.equal(next.inventory.includes(TORN_PAGES[index][0]), false);
+  assert.ok(!next[TORN_PAGES[index][1]]);
+  return next;
+}
+
+test("new rooms have reciprocal routes, all are reachable, and the hall is a dead end", () => {
+  assert.equal(EXPANSION_ROOMS.length, 12); // Eleven illustrated rooms plus the explicitly requested passage.
+  assert.equal(new Set(ROOMS.map(r => r.id)).size, ROOMS.length);
+  for (const room of EXPANSION_ROOMS) for (const exit of room.exits) {
+    assert.ok(ROOMS.find(r => r.id === exit)?.exits.includes(room.id), `${room.id} <-> ${exit}`);
+  }
+  const reached = new Set(["entrance-hall"]);
+  for (let n = 0; n < ROOMS.length; n++) for (const room of ROOMS) if (reached.has(room.id)) room.exits.forEach(id => reached.add(id));
+  EXPANSION_ROOMS.forEach(room => assert.ok(reached.has(room.id), room.id));
+  assert.deepEqual(ROOMS.find(r => r.id === "barricaded-hall")?.exits, ["hidden-passage"]);
+  assert.equal(ROOMS.some(r => r.id === "decline-wing"), false);
+});
+
+test("all eleven panel keys and all five visible record cards can be examined independently", () => {
+  const scene = INVESTIGATIONS.find(s => s.id === "butlers-office-key-panel")!;
+  assert.equal(scene.hotspots.filter(h => h.id.startsWith("key-")).length, 11);
+  assert.equal(scene.hotspots.filter(h => h.id.startsWith("card-")).length, 5);
+  let state = fresh(scene.roomId);
+  for (const hotspot of scene.hotspots.filter(h => h.id.startsWith("key-") || h.id.startsWith("card-"))) {
+    state = investigate(state, scene.id, hotspot.id);
+    assert.equal(state.pendingDiscovery, undefined);
+    assert.equal(state.phase, "playing");
+  }
+  assert.equal(Object.keys(state.journalEntries ?? {}).length, 16);
+  assert.deepEqual(state.clues, []);
+  assert.deepEqual(state.inventory, []);
+});
+
+test("the lower compartment uses a saved lock dialog, requires an accepted Butler Key, and is not consumed", () => {
+  let state = fresh("butlers-office");
+  state = investigate(state, "butlers-office-key-panel", "lower-compartment");
+  assert.equal(state.pendingDiscovery?.kind, "locked");
+  assert.deepEqual(state.investigationProgress?.["butlers-office-key-panel"], undefined);
+  state = acceptAll(reload(state));
+  state = { ...state, roomId: "archives" };
+  const next = interact(state, "archives-key");
+  state = stageDiscoveries(state, next, { kind: "item", title: "ITEM FOUND", story: "", itemId: "butler-key" });
+  assert.equal(state.inventory.includes("butler-key"), false);
+  state = { ...state, roomId: "butlers-office" };
+  assert.equal(investigate(state, "butlers-office-key-panel", "lower-compartment"), state);
+  assert.equal(investigate({ ...state, pendingDiscovery: undefined }, "butlers-office-key-panel", "lower-compartment").pendingDiscovery?.kind, "locked");
+  state = acceptAll(state);
+  state = investigate(state, "butlers-office-key-panel", "lower-compartment");
+  assert.equal(state.pendingDiscovery?.itemId, "torn-journal-page-i");
+  state = acceptAll(reload(state));
+  assert.equal(state.TornJournalPageICollected, true);
+  assert.equal(state.inventory.includes("butler-key"), true);
+  assert.ok(state.usedItems.includes("butler-key"));
+  assert.ok(state.discoveries.includes("office-key-panel"));
+});
+
+test("the frame needs both fittings; optional observations remain available after its page", () => {
+  let state = fresh("portrait-gallery");
+  assert.equal(investigate(state, "portrait-gallery-empty-frame", "compartment"), state);
+  state = investigate(state, "portrait-gallery-empty-frame", "panel");
+  assert.equal(investigate(state, "portrait-gallery-empty-frame", "compartment"), state);
+  state = investigate(state, "portrait-gallery-empty-frame", "catch");
+  state = investigate(state, "portrait-gallery-empty-frame", "compartment");
+  assert.ok(!state.discoveries.includes("gallery-frame"));
+  state = acceptAll(state);
+  assert.ok(state.discoveries.includes("gallery-frame"));
+  state = investigate(state, "portrait-gallery-empty-frame", "nameplate");
+  assert.ok(state.journalEntries?.["portrait-gallery-empty-frame:nameplate"]);
+});
+
+test("frame fittings keep separate touch targets after the compartment appears on narrow phones", () => {
+  const scene = INVESTIGATIONS.find(s => s.id === "portrait-gallery-empty-frame")!;
+  for (const width of [300, 370, 520]) {
+    const height = width * 1.5;
+    const boxes = scene.hotspots.filter(h => ["panel", "catch", "compartment"].includes(h.id)).map(h => {
+      const [x, y, w, hgt] = h.bounds;
+      return { id: h.id, x: width * x / 100, y: height * y / 100, w: Math.max(30, width * w / 100), h: Math.max(30, height * hgt / 100) };
+    });
+    for (const a of boxes) for (const b of boxes) if (a.id !== b.id) {
+      assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y,
+        `${a.id} and ${b.id} overlap at ${width}px`);
+    }
+  }
+});
+
+test("the trophy mechanism is the sole new route unlock and waits for reward acceptance", () => {
+  let state = fresh("trophy-room");
+  assert.equal(isExitAvailable(state, "hidden-passage"), false);
+  assert.equal(investigate(state, "trophy-room-centerpiece", "rotate-cup"), state);
+  state = page(state, 1);
+  assert.equal(isExitAvailable(state, "hidden-passage"), false);
+  state = acceptDiscovery(reload(state));
+  assert.equal(isExitAvailable(state, "hidden-passage"), true);
+  assert.equal(state.TornJournalPageIICollected, true);
+  state = acceptAll(state);
+  state = enterRoom(state, "hidden-passage");
+  assert.equal(state.roomId, "hidden-passage");
+  state = enterRoom(state, "barricaded-hall");
+  assert.equal(state.roomId, "barricaded-hall");
+  assert.equal(isExitAvailable(state, "decline-wing"), false);
+  state = enterRoom(state, "hidden-passage");
+  assert.equal(state.roomId, "hidden-passage");
+});
+
+for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
+  test(`journal reconstruction is acceptance-based, saved, and idempotent in order ${order.join(",")}`, () => {
+    let state = fresh("entrance-hall");
+    for (let n = 0; n < 3; n++) {
+      state = reload(page(state, order[n]));
+      assert.equal(state.journalEntries?.["adrian-blackthorn-journal"], undefined);
+      state = acceptAll(state);
+      if (n < 2) {
+        assert.equal(state.journalEntries?.["adrian-blackthorn-journal"], undefined);
+        assert.ok(!state.memorandaUnread);
+        assert.equal(state.inventory.filter(id => id.startsWith("torn-journal-page")).length, n + 1);
+      }
+    }
+    assert.equal(state.inventory.filter(id => id.startsWith("torn-journal-page")).length, 0);
+    assert.equal(state.memorandaUnread, true);
+    assert.equal(state.journalEntries?.["adrian-blackthorn-journal"]?.title, "Adrian Blackthorn's Journal");
+    assert.equal(state.journalEntries?.["adrian-blackthorn-journal"]?.subtitle, "Reconstructed from recovered journal pages.");
+    assert.equal(state.journalEntries?.["adrian-blackthorn-journal"]?.category, "Family Fragments");
+    assert.equal(state.clues.filter(id => id === "adrian-blackthorn-journal").length, 1);
+    TORN_PAGES.forEach(([, flag]) => assert.equal(state[flag], true));
+    const score = state.score;
+    state = reload({ ...state, memorandaUnread: false });
+    assert.equal(state.memorandaUnread, false);
+    assert.equal(state.score, score);
+    assert.equal(Object.keys(state.journalEntries ?? {}).filter(id => id === "adrian-blackthorn-journal").length, 1);
+    assert.equal(investigate({ ...state, roomId: "portrait-gallery" }, "portrait-gallery-empty-frame", "compartment").pendingDiscovery, undefined);
+  });
+}
+
+test("guest interactions have no fragment, item, or progression rewards", () => {
+  const room = ROOMS.find(r => r.id === "guest-suite")!;
+  assert.equal(room.choices.length, 5);
+  let state = fresh(room.id);
+  for (const choice of room.choices) state = interact(state, choice.id);
+  assert.deepEqual(state.inventory, []);
+  assert.deepEqual(state.clues, []);
+  assert.equal(state.pendingDiscovery, undefined);
+  assert.equal(state.phase, "playing");
+  assert.ok(!state.discoveries.includes("hidden-passage-unlocked"));
+  assert.deepEqual(state.journalEntries ?? {}, {});
+});

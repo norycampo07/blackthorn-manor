@@ -2,9 +2,12 @@ import type { GameState } from "./engine";
 import { stageDiscoveries } from "./discoveries";
 import { roomById } from "./content";
 import { RELIC_INVESTIGATIONS } from "./relic-investigations";
+import { EXPANSION_INVESTIGATIONS } from "./expansion-investigations";
+import { ITEM_LOCK_MESSAGES } from "./content";
 
 export type JournalEntry = {
   title: string;
+  subtitle?: string;
   text: string;
   category: "Investigation Notes" | "Family Fragments";
   clueId?: string;
@@ -17,6 +20,7 @@ export type InvestigationHotspot = {
   bounds: [number, number, number, number];
   requires?: string[];
   itemId?: string;
+  requiredItem?: string;
   itemScore?: number;
   completesChoiceId?: string;
   journal?: JournalEntry;
@@ -136,7 +140,7 @@ export const INVESTIGATIONS: InvestigationScene[] = [{
       message: "You ease the concealed lever forward.\n\nFor a moment, nothing happens.\n\nThen, somewhere beyond the Library walls, a single piano note rings out.\n\nOne key.\n\nOne note.\n\nSilence follows.",
     },
   ],
-}, ...RELIC_INVESTIGATIONS];
+}, ...RELIC_INVESTIGATIONS, ...EXPANSION_INVESTIGATIONS];
 
 export function investigationsForRoom(roomId: string): InvestigationScene[] {
   return INVESTIGATIONS.filter(scene => scene.roomId === roomId);
@@ -159,6 +163,13 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
   const scene = INVESTIGATIONS.find(entry => entry.id === sceneId);
   const hotspot = scene?.hotspots.find(entry => entry.id === hotspotId);
   if (!scene || !hotspot || !hotspotAvailable(state, scene, hotspot) || !interactionReady(state, scene, hotspot) || state.pendingDiscovery) return state;
+  if (hotspot.requiredItem && !state.inventory.includes(hotspot.requiredItem)) {
+    return { ...state, pendingDiscovery: {
+      kind: "locked", title: `THE ${hotspot.requiredItem.replace(/-/g, " ").toUpperCase()} IS NEEDED`,
+      story: ITEM_LOCK_MESSAGES[hotspot.requiredItem] ?? "The fitting is locked. Something is missing.",
+      investigationId: sceneId,
+    } };
+  }
   const progress = state.investigationProgress?.[sceneId] ?? [];
   if (progress.includes(hotspotId)) return state;
   const journalKey = `${sceneId}:${hotspotId}`;
@@ -189,6 +200,7 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
     rewardScore: hotspot.itemScore ?? 0,
     story: hotspot.itemStory ?? (fragment ? hotspot.journal!.text : `You discover the ${hotspot.tooltip}.`),
     investigationId: sceneId, completesChoiceId: hotspot.completesChoiceId,
+    usedItemId: hotspot.requiredItem,
   });
   if (newFragment) rewards.push({
     kind: "fragment", title: "FAMILY FRAGMENT DISCOVERED", clueId: hotspot.clueId,

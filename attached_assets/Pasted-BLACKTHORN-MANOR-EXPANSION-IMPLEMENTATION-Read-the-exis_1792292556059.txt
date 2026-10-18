@@ -1,0 +1,376 @@
+BLACKTHORN MANOR EXPANSION IMPLEMENTATION
+
+Read the existing project structure before making changes.
+
+Use existing room navigation, Memoranda, action-option, and investigation systems whenever possible.
+
+Do not redesign existing mechanics.
+
+==================================================
+NEW ROOM ILLUSTRATIONS
+==================================================
+
+music-room.png
+
+portrait-gallery.png
+
+grand-staircase.png
+
+archives.png
+
+winter-garden.png
+
+grand-ballroom.png
+
+butlers-office.png
+
+boathouse.png
+
+trophy-room.png
+
+guest-suite.png
+
+barricaded-hall.png
+
+==================================================
+NEW INVESTIGATION ASSETS
+==================================================
+
+Portrait Gallery:
+investigate-portrait-gallery-empty-frame.png
+
+Butler's Office:
+investigate-butlers-office-key-panel.png
+
+Trophy Room:
+investigate-trophy-room-centerpiece.png
+
+==================================================
+IMPLEMENT NEW ROOMS
+==================================================
+
+Add support for:
+
+- Grand Staircase
+- Grand Ballroom
+- Music Room
+- Portrait Gallery
+- Archives
+- Winter Garden
+- Butler's Office
+- Trophy Room
+- Guest Suite
+- Boathouse
+- Barricaded Hall
+
+Use the supplied illustrations as room backgrounds.
+
+Allow room connections to be generated using the existing manor navigation structure EXCEPT where explicitly specified below.
+
+==================================================
+REQUIRED ROOM CONNECTION
+==================================================
+
+This connection must be hardcoded:
+
+Trophy Room
+    ↓
+Hidden Passage
+    ↓
+Barricaded Hall
+
+The Hidden Passage is unlocked through the Trophy Room investigation.
+
+==================================================
+BARRICADED HALL RULE
+==================================================
+
+Barricaded Hall is currently a DEAD END.
+
+This room represents future content.
+
+Players may enter the room.
+
+Players may inspect environmental details.
+
+Players may NOT progress any further.
+
+No rooms beyond Barricaded Hall are accessible.
+
+No door in Barricaded Hall may currently be entered.
+
+No navigation exits beyond returning to previous areas.
+
+This room exists as a teaser for the future Decline Wing expansion.
+
+==================================================
+GUEST SUITE
+==================================================
+
+Exploration room.
+
+No investigation asset.
+
+Use normal room interaction options.
+
+Suggested interactions:
+
+- Inspect Trunk
+- Read Letter
+- Examine Flowers
+- Inspect Mirror
+- Look Through Window
+
+No journal page reward.
+
+No progression unlock.
+
+==================================================
+PORTRAIT GALLERY INVESTIGATION
+==================================================
+
+Investigation Asset:
+
+investigate-portrait-gallery-empty-frame.png
+
+Investigation Name:
+
+The Empty Frame
+
+Reward:
+
+Torn Journal Page III
+
+==================================================
+BUTLER'S OFFICE INVESTIGATION
+==================================================
+
+Investigation Asset:
+
+investigate-butlers-office-key-panel.png
+
+Investigation Name:
+
+The Butler's Key Panel
+
+Reward:
+
+Torn Journal Page I
+
+==================================================
+TROPHY ROOM INVESTIGATION
+==================================================
+
+Investigation Asset:
+
+investigate-trophy-room-centerpiece.png
+
+Investigation Name:
+
+The Blackthorn Challenge Cup
+
+Reward:
+
+Torn Journal Page II
+
+Additional Result:
+
+Unlock Hidden Passage
+
+The Trophy Room investigation is the only investigation that affects room progression.
+
+==================================================
+TORN JOURNAL PAGE SYSTEM
+==================================================
+
+Three collectible journal fragments exist:
+
+- Torn Journal Page I
+- Torn Journal Page II
+- Torn Journal Page III
+
+Pages may be collected in ANY ORDER.
+
+Room order must not matter.
+
+Track page ownership separately.
+
+==================================================
+PAGE COLLECTION FLAGS
+==================================================
+
+Track the following:
+
+TornJournalPageICollected
+
+TornJournalPageIICollected
+
+TornJournalPageIIICollected
+
+==================================================
+MERGE LOGIC
+==================================================
+
+After obtaining any Torn Journal Page:
+
+Check whether all three pages have been collected.
+
+IF:
+
+TornJournalPageICollected == TRUE
+
+AND
+
+TornJournalPageIICollected == TRUE
+
+AND
+
+TornJournalPageIIICollected == TRUE
+
+THEN:
+
+Trigger Journal Reconstruction Event.
+
+==================================================
+JOURNAL RECONSTRUCTION EVENT
+==================================================
+
+When all three Torn Journal Pages have been acquired:
+
+1. Remove Torn Journal Page I.
+2. Remove Torn Journal Page II.
+3. Remove Torn Journal Page III.
+
+4. Create a new Memoranda entry.
+
+5. Mark the entry as unread.
+
+6. Trigger Memoranda glow effect.
+
+==================================================
+MEMORANDA GLOW
+==================================================
+
+When the journal is reconstructed:
+
+The Memoranda button/icon should glow.
+
+Purpose:
+
+The player should understand that new information has been added.
+
+The glow remains active until the player opens Memoranda.
+
+Once viewed:
+
+Remove glow effect.
+
+==================================================
+NEW MEMORANDA ENTRY
+==================================================
+
+Title:
+
+Adrian Blackthorn's Journal
+
+Subtitle:
+
+Reconstructed from recovered journal pages.
+
+Body:
+
+"It's not even a door.
+
+Why do I even call it a door?"
+
+— Adrian Blackthorn
+
+==================================================
+IMPORTANT STORY RULE
+==================================================
+
+This journal entry is the ONLY reference to:
+
+The Door
+
+Do NOT create:
+
+- additional lore
+- additional journal entries
+- codex entries
+- quest objectives
+- story explanations
+- journal analysis
+- hints
+- dialogue explaining the quote
+
+The quote must stand completely on its own.
+
+==================================================
+PLAYER EXPERIENCE EXAMPLES
+==================================================
+
+Example A
+
+Player finds:
+Torn Journal Page I
+
+Nothing happens.
+
+Player finds:
+Torn Journal Page II
+
+Nothing happens.
+
+Player finds:
+Torn Journal Page III
+
+Journal Reconstruction Event triggers.
+
+--------------------------------------------------
+
+Example B
+
+Player finds:
+Torn Journal Page III
+
+Nothing happens.
+
+Player finds:
+Torn Journal Page I
+
+Nothing happens.
+
+Player finds:
+Torn Journal Page II
+
+Journal Reconstruction Event triggers.
+
+--------------------------------------------------
+
+The LAST page collected always triggers the reconstruction event regardless of collection order.
+
+==================================================
+IMPLEMENTATION PHILOSOPHY
+==================================================
+
+Focus on:
+
+- Exploration
+- Investigation
+- Atmosphere
+- Environmental Storytelling
+
+Do not introduce combat.
+
+Do not create new lore.
+
+Do not create additional rooms.
+
+Do not expand the Decline Wing.
+
+Do not expand the Original Manor.
+
+Use supplied artwork as the visual source of truth.
+
+Barricaded Hall is the current end of available content.

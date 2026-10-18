@@ -1,0 +1,465 @@
+==================================================
+INVESTIGATION DESIGN DOCUMENT
+BLACKTHORN MANOR
+==================================================
+
+Reminder:
+
+Integrate the existing room's locked-action option system when key discovery/acquisition is not yet taken.
+
+==================================================
+ADDITIONAL ITEM
+==================================================
+
+Item Name:
+
+Butler Key
+
+Location:
+
+Archives
+
+Description:
+
+A heavy brass key bearing the inventory mark of Blackthorn Manor's chief steward.
+
+The metal shows clear signs of frequent use.
+
+Purpose:
+
+Used to unlock the Lower Compartment in the Butler's Key Panel investigation.
+
+==================================================
+INVESTIGATION 1
+PORTRAIT GALLERY
+THE EMPTY FRAME
+==================================================
+
+Investigation Asset:
+
+investigate-portrait-gallery-empty-frame.png
+
+Reward:
+
+Torn Journal Page III
+
+--------------------------------------------------
+HOTSPOTS
+--------------------------------------------------
+
+1. Portrait Impression
+
+A faded rectangular shadow remains where a portrait once hung.
+
+Discovery:
+
+The portrait was displayed here for many years before being removed.
+
+--------------------------------------------------
+
+2. Hidden Panel
+
+Subtle seams reveal a concealed panel built into the backing board.
+
+Discovery:
+
+The frame contains a hidden compartment.
+
+--------------------------------------------------
+
+3. Brass Catch
+
+A small brass catch used to open the concealed panel.
+
+Discovery:
+
+The compartment was intentionally constructed as a hiding place.
+
+--------------------------------------------------
+
+4. Missing Nameplate
+
+The identification plaque has been removed.
+
+Visible screw holes remain.
+
+Discovery:
+
+Not only was the portrait removed.
+
+Its identity was removed as well.
+
+--------------------------------------------------
+
+5. Hanging Hardware
+
+The frame has been removed and rehung multiple times.
+
+Discovery:
+
+The frame appears to have been accessed repeatedly.
+
+--------------------------------------------------
+REWARD ACQUISITION
+--------------------------------------------------
+
+After examining the Hidden Panel and Brass Catch:
+
+The player discovers the concealed compartment.
+
+The compartment has already been searched.
+
+Its contents have been removed.
+
+Only Torn Journal Page III remains.
+
+Award:
+
+Torn Journal Page III
+
+==================================================
+INVESTIGATION 2
+BUTLER'S OFFICE
+THE BUTLER'S KEY PANEL
+==================================================
+
+Investigation Asset:
+
+investigate-butlers-office-key-panel.png
+
+Reward:
+
+Torn Journal Page I
+
+--------------------------------------------------
+KEY HOTSPOTS
+--------------------------------------------------
+
+All eleven keys are individually examinable.
+
+Library Key
+
+A brass key assigned to the Manor Library.
+
+--------------------------------------------------
+
+Dining Room Key
+
+A brass key assigned to the Dining Room.
+
+--------------------------------------------------
+
+Kitchen Key
+
+A brass key assigned to the Kitchen.
+
+--------------------------------------------------
+
+Master Bedroom Key
+
+A brass key assigned to the Master Bedroom.
+
+--------------------------------------------------
+
+Nursery Key
+
+A brass key assigned to the Nursery.
+
+--------------------------------------------------
+
+Cellar Key
+
+A brass key assigned to the Cellar.
+
+--------------------------------------------------
+
+Music Room Key
+
+A brass key assigned to the Music Room.
+
+--------------------------------------------------
+
+Grand Ballroom Key
+
+A brass key assigned to the Grand Ballroom.
+
+--------------------------------------------------
+
+Winter Garden Key
+
+A brass key assigned to the Winter Garden.
+
+--------------------------------------------------
+
+Guest Suite Key
+
+A brass key assigned to the Guest Suite.
+
+--------------------------------------------------
+
+Archives Key
+
+A brass key assigned to the Archives.
+
+--------------------------------------------------
+RECORD CARD HOTSPOTS
+--------------------------------------------------
+
+All visible record cards are individually examinable.
+
+Use ordinary administrative descriptions such as:
+
+- Staff Access Record
+- Room Access Record
+- Maintenance Schedule
+- Inventory Ledger
+- Heating System Report
+- Guest Registry
+- Supply Register
+- Boathouse Maintenance Entry
+- Valve Inspection Log
+- Repair Log
+- Housekeeping Record
+
+These entries provide atmosphere only.
+
+No clues.
+
+No story rewards.
+
+--------------------------------------------------
+EMPTY KEY HOOK
+--------------------------------------------------
+
+Description:
+
+One hook remains empty.
+
+The surrounding brass is polished from years of use.
+
+Whatever key belonged here was handled often.
+
+--------------------------------------------------
+MISSING RECORD CARD
+--------------------------------------------------
+
+Description:
+
+A corresponding record slot is empty.
+
+The documentation appears to have been intentionally removed.
+
+--------------------------------------------------
+LOWER COMPARTMENT
+--------------------------------------------------
+
+Description:
+
+A small compartment built into the lower section of the panel.
+
+It appears to be locked.
+
+Uses the existing locked-action system.
+
+Requires:
+
+Butler Key
+
+--------------------------------------------------
+REWARD ACQUISITION
+--------------------------------------------------
+
+After acquiring:
+
+Butler Key
+
+The Lower Compartment becomes accessible.
+
+Selecting:
+
+Take Item
+
+reveals:
+
+A single torn journal page.
+
+Most of the original contents are gone.
+
+ITEM ACQUIRED
+
+Torn Journal Page I
+
+==================================================
+INVESTIGATION 3
+TROPHY ROOM
+THE BLACKTHORN CHALLENGE CUP
+==================================================
+
+Investigation Asset:
+
+investigate-trophy-room-centerpiece.png
+
+Reward:
+
+Torn Journal Page II
+
+Additional Reward:
+
+Hidden Passage Unlocked
+
+--------------------------------------------------
+HOTSPOTS
+--------------------------------------------------
+
+1. Great Blackthorn Challenge Cup
+
+Description:
+
+The centerpiece trophy of the display.
+
+Something about its orientation feels slightly wrong.
+
+Additional Discovery:
+
+A faint wear mark beneath the base suggests the cup once faced another direction.
+
+Interaction:
+
+Rotate Cup
+
+--------------------------------------------------
+
+2. Blackthorn Tree Crest
+
+Description:
+
+The official Blackthorn family crest.
+
+A leafless tree spreads its roots and branches across the shield.
+
+Age has darkened the metal.
+
+--------------------------------------------------
+
+3. Fireplace
+
+Description:
+
+Only faint embers remain among the ash.
+
+The fireplace appears undisturbed.
+
+--------------------------------------------------
+
+4. Left Stag
+
+Description:
+
+A bronze stag watches over the display.
+
+The craftsmanship is exceptional.
+
+--------------------------------------------------
+
+5. Right Stag
+
+Description:
+
+A matching bronze stag.
+
+Its posture mirrors the opposing figure.
+
+--------------------------------------------------
+REWARD ACQUISITION
+--------------------------------------------------
+
+The player examines the Challenge Cup.
+
+The player notices the cup has been rotated from its intended position.
+
+The player selects:
+
+Rotate Cup
+
+The cup is returned to its proper orientation.
+
+Result:
+
+A hidden mechanism activates.
+
+ITEM ACQUIRED
+
+Torn Journal Page II
+
+Additional Result:
+
+Hidden Passage Unlocked
+
+New Route:
+
+Trophy Room
+    ↓
+Hidden Passage
+    ↓
+Barricaded Hall
+
+==================================================
+JOURNAL RECONSTRUCTION SYSTEM
+==================================================
+
+Required Items:
+
+Torn Journal Page I
+
+Torn Journal Page II
+
+Torn Journal Page III
+
+Pages may be obtained in any order.
+
+When all three pages have been collected:
+
+1. Remove all three pages.
+
+2. Create a new Memoranda entry.
+
+3. Trigger Memoranda glow effect.
+
+--------------------------------------------------
+NEW MEMORANDA ENTRY
+--------------------------------------------------
+
+Title:
+
+Adrian Blackthorn's Journal
+
+Subtitle:
+
+Reconstructed from recovered journal pages.
+
+Body:
+
+"It's not even a door.
+
+Why do I even call it a door?"
+
+— Adrian Blackthorn
+
+--------------------------------------------------
+IMPORTANT
+--------------------------------------------------
+
+This is the first and only reference to:
+
+The Door
+
+Do not add:
+
+- explanations
+- codex entries
+- additional journals
+- objectives
+- quest updates
+- lore analysis
+
+The quote must remain unexplained.

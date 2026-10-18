@@ -1,0 +1,16 @@
+---
+name: Expansion scope and story boundary
+description: The current expansion's limits and the unexplained journal's narrative constraint.
+---
+
+Treat the supplied chapter structure as reference only. The user explicitly prohibited implementing future chapters, rooms, NPCs, investigations, placeholders, locked future content, quests, and objectives from that outline.
+
+**Why:** The expansion is an exploration and environmental-storytelling addition, not permission to implement the larger narrative plan.
+
+**How to apply:** New expansion content currently ends at Barricaded Hall. It is enterable and inspectable, but every onward route remains unavailable; navigation only returns through the required Trophy Room → Hidden Passage → Barricaded Hall connection. Do not expand the Decline Wing or Original Manor without a new request. Preserve existing playable content and endings.
+
+Adrian Blackthorn's reconstructed journal is the sole reference to the mysterious Door. Its supplied quote must stand unexplained, without supplementary lore, hints, analysis, dialogue, objectives, or codex entries.
+
+**Why:** The user explicitly requires this mystery to remain unresolved.
+
+**How to apply:** The three torn pages can be accepted in any order. Their reconstruction must not explain the quote or unlock further content. The Trophy Room mechanism is the only new investigation that changes room progression.

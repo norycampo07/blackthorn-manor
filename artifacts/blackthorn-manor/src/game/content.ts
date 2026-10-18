@@ -1,3 +1,5 @@
+import { EXPANSION_LINKS, EXPANSION_ROOMS } from "./expansion-content";
+
 export type StoryChoice = {
   id: string;
   label: string;
@@ -27,6 +29,10 @@ export type Monster = {
 };
 
 export const ITEMS = [
+  { id: "butler-key", name: "Butler Key", description: "A heavy brass key bearing the inventory mark of Blackthorn Manor's chief steward. The metal shows clear signs of frequent use." },
+  { id: "torn-journal-page-i", name: "Torn Journal Page I", description: "A single torn journal page. Most of the original contents are gone." },
+  { id: "torn-journal-page-ii", name: "Torn Journal Page II", description: "A torn page recovered from the trophy display." },
+  { id: "torn-journal-page-iii", name: "Torn Journal Page III", description: "A torn page left inside the searched frame." },
   { id: "brass-key", name: "Brass Key", description: "Warm to the touch, though it has lain in the dark." },
   { id: "silver-crucifix", name: "Silver Crucifix", description: "The figure upon it has no face." },
   { id: "lantern", name: "Lantern", description: "A greenish flame burns without oil." },
@@ -44,6 +50,7 @@ export const ITEMS = [
 ] as const;
 
 export const ITEM_LOCK_MESSAGES: Record<string, string> = {
+  "butler-key": "The lower compartment is locked.\n\nA steward's key may fit this lock.",
   "brass-key": "The lock refuses to yield.\n\nA small key could still persuade it to reveal its secret.",
   rope: "The distance is greater than it first appeared.\n\nWithout something to secure your descent, the risk is too great.",
   matchbox: "Darkness gathers beyond this point.\n\nA little light might reveal what the shadows are hiding.",
@@ -183,6 +190,9 @@ export const ROOMS: Room[] = [
     ],
   },
 ];
+
+for (const room of ROOMS) room.exits.push(...(EXPANSION_LINKS[room.id] ?? []));
+ROOMS.push(...EXPANSION_ROOMS);
 
 export const MONSTERS: Monster[] = [
   { id: "butler", name: "The Butler", skill: 7, stamina: 8, description: "His white gloves are spotless. His face is not.", fearAttack: 1, special: "Confusion: a lost round may make you strike at a memory instead." },

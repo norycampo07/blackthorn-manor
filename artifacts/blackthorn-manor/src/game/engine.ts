@@ -2,6 +2,7 @@ import {
   DEATH_WHISPERS,
   ITEMS,
   MONSTERS,
+  ROOMS,
   WHISPERS,
   itemById,
   monsterById,
@@ -11,6 +12,7 @@ import {
 import { COMBAT_ATMOSPHERE, combatDialogue, weaknessBonus } from "./combat-lore";
 import { availableLuckEvents, LUCK_ENCOUNTERS } from "./luck-events";
 import { INVESTIGATIONS, migrateInvestigationJournal, type JournalEntry } from "./investigations";
+import { reconcileExpansionJournal } from "./expansion-journal";
 
 export type GamePhase = "playing" | "combat" | "dead" | "ending";
 export type Ending = "bad" | "good" | "true";
@@ -75,6 +77,10 @@ export type GameState = {
   knownLockedChoices?: string[];
   investigationProgress?: Record<string, string[]>;
   journalEntries?: Record<string, JournalEntry>;
+  TornJournalPageICollected?: boolean;
+  TornJournalPageIICollected?: boolean;
+  TornJournalPageIIICollected?: boolean;
+  memorandaUnread?: boolean;
   pendingEncounter?: { choiceId: string; monsterId: string; stage: "intro" | "combat" };
   defeatedMonsters: string[];
   achievements: string[];
@@ -109,11 +115,7 @@ export type LeaderboardEntry = {
 const SAVE_KEY = "blackthorn-manor-save-v1";
 const LEADERBOARD_KEY = "blackthorn-manor-leaderboard-v1";
 const META_KEY = "blackthorn-manor-progress-v1";
-const ALL_ROOMS = [
-  "front-gate", "entrance-hall", "library", "dining-room", "kitchen",
-  "servant-corridor", "chapel", "master-bedroom", "nursery", "cellar",
-  "secret-tunnel", "ritual-chamber", "tower-observatory",
-];
+const ALL_ROOMS = ROOMS.map(room => room.id);
 
 function readMeta(): { achievements: string[]; endingsUnlocked: Ending[]; identifiedPotions: string[] } {
   try {
@@ -216,6 +218,7 @@ export function getRoom(roomId: string): Room | undefined {
 export function isExitAvailable(state: GameState, roomId: string): boolean {
   const current = roomById(state.roomId);
   if (!current?.exits.includes(roomId)) return false;
+  if (roomId === "hidden-passage" && state.roomId === "trophy-room" && !state.discoveries.includes("hidden-passage-unlocked")) return false;
   if (state.roomId === "cellar" && roomId === "secret-tunnel" && !state.inventory.includes("lantern")) return false;
   if (state.roomId === "secret-tunnel" && roomId === "ritual-chamber" && !state.inventory.includes("rope")) return false;
   if (roomId === "ritual-chamber" && state.roomId === "chapel" && !state.clues.includes("chapel-burial")) return false;
@@ -246,6 +249,7 @@ export function enterRoom(state: GameState, roomId: string): GameState {
 }
 
 const choiceEffects: Record<string, { item?: string; clue?: string; fear?: number; monster?: string; guard?: string; introduction?: string; score?: number; stamina?: number; unlock?: string; text: string }> = {
+  "archives-key": { item: "butler-key", text: "A heavy brass key bearing the inventory mark of Blackthorn Manor's chief steward. The metal shows clear signs of frequent use." },
   "gate-footprints": { clue: "returning-footprints", fear: 1, text: "The departing tracks end at the gate. The approaching ones are yours." },
   "hall-portraits": { clue: "blackthorn-portrait", text: "The signet crest matches the shape of a scar in your palm." },
   "hall-drawer": { item: "matchbox", text: "You find a matchbox wrapped in a child's drawing." },
@@ -319,7 +323,7 @@ export function interact(state: GameState, choiceId: string): GameState {
   const investigation = INVESTIGATIONS.find(scene => scene.roomId === state.roomId && scene.replaceChoiceId === choiceId);
   if (investigation) return withEvent(state, "story", investigation.description);
   const effect = choiceEffects[choiceId];
-  if (!effect) return withEvent(state, "story", choice.description);
+  if (!effect) return withEvent({ ...state, discoveries: [...new Set([...state.discoveries, choiceId])] }, "story", choice.description);
   if (state.discoveries.includes(choiceId)) {
     return withEvent(state, "story", "There is nothing more here. The house has already shown you this.");
   }
@@ -719,7 +723,7 @@ export function loadGame(): GameState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as GameState;
     if (!parsed || typeof parsed.username !== "string" || !roomById(parsed.roomId) || !Array.isArray(parsed.inventory)) return null;
-    return migrateInvestigationJournal({
+    return reconcileExpansionJournal(migrateInvestigationJournal({
       ...parsed,
       usedItems: Array.isArray(parsed.usedItems) ? parsed.usedItems : [],
       itemCharges: { matchbox: 7, "rusty-revolver": 1, ...(parsed.itemCharges ?? {}) },
@@ -731,7 +735,7 @@ export function loadGame(): GameState | null {
       journalEntries: parsed.journalEntries ?? {},
       combat: parsed.combat ? { ...parsed.combat, enemyMaxStamina: parsed.combat.enemyMaxStamina ?? (parsed.combat.enemyPhase === "demon" ? 10 : parsed.combat.monsterId === "lord-blackthorn" ? 6 : getMonster(parsed.combat.monsterId)?.stamina ?? parsed.combat.enemyStamina),
         dialogueMilestones: parsed.combat.dialogueMilestones ?? [], dialogue: parsed.combat.dialogue ?? combatDialogue(parsed.combat.monsterId, parsed.combat.enemyPhase, "start") } : undefined,
-    });
+    }));
   } catch {
     return null;
   }

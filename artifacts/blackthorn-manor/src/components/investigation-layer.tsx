@@ -1,5 +1,5 @@
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, KeyRound, X } from 'lucide-react';
 import type { GameState } from '@/game/engine';
 import { hotspotAvailable, interactionReady, type InvestigationHotspot, type InvestigationScene } from '@/game/investigations';
 import './investigation-layer.css';
@@ -144,12 +144,14 @@ export function InvestigationLayer({ game, scene, onInvestigate, onExited, block
             const [x, y, w, h] = hotspot.bounds;
             const done = progress.includes(hotspot.id);
             const fresh = hotspot.requires?.length && !done;
+            const locked = hotspot.requiredItem && !game.inventory.includes(hotspot.requiredItem);
             return <button key={hotspot.id} className={`hotspot ${done ? 'examined' : ''} ${fresh ? 'emerging' : ''} ${hover === hotspot.id ? 'hovered' : ''}`}
               style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}
-              aria-label={`${hotspot.tooltip}${done ? ' (examined)' : ''}`}
+              aria-label={`${hotspot.tooltip}${locked ? ' (locked)' : done ? ' (examined)' : ''}`}
               onMouseEnter={() => setHover(hotspot.id)} onMouseLeave={() => setHover(c => c === hotspot.id ? null : c)}
               onFocus={() => setHover(hotspot.id)} onBlur={() => setHover(c => c === hotspot.id ? null : c)}
               onClick={event => touch(hotspot, event.currentTarget)} data-testid={`hotspot-${hotspot.id}`}>
+              {locked && <KeyRound size={16} aria-hidden="true" />}
               <span className={`hotspot-tip ${y < 14 ? 'below' : ''}`} aria-hidden="true">{hotspot.tooltip}</span>
             </button>;
           })}

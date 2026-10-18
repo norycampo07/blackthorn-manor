@@ -1,3 +1,15 @@
+.memoranda-unread {
+  color: #eed49b !important;
+  box-shadow: 0 0 15px #bf914e88, inset 0 0 10px #bf914e22;
+  animation: memoranda-glow 2s ease-in-out infinite alternate;
+}
+.memoranda-subtitle { color: #b5a88e; font-style: italic; font-size: 12px; }
+@keyframes memoranda-glow {
+  to { box-shadow: 0 0 25px #e0ba6faa, inset 0 0 13px #bf914e44; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memoranda-unread { animation: none; }
+}
 .memoranda-section { border-bottom: 1px solid var(--line); }
 .memoranda-section > summary {
   display: flex; align-items: center; gap: 10px; min-height: 52px;

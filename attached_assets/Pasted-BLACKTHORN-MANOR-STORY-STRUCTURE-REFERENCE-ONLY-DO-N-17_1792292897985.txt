@@ -1,0 +1,427 @@
+BLACKTHORN MANOR STORY STRUCTURE
+
+==========================================
+REFERENCE ONLY
+DO NOT IMPLEMENT
+==========================================
+ 
+The following chapter structure is narrative documentation only.
+ 
+This section exists to provide story context.
+ 
+Do NOT create content from this section.
+ 
+Do NOT implement future chapters.
+ 
+Do NOT create future rooms.
+ 
+Do NOT create future NPCs.
+ 
+Do NOT create future investigations.
+ 
+Do NOT create future journal entries.
+ 
+Do NOT add placeholders.
+ 
+Do NOT add locked content.
+ 
+Do NOT generate quests or objectives.
+ 
+Only use this information to understand the intended narrative direction of the estate.
+ 
+Implement ONLY the features described in the Expansion Implementation document.
+
+Then paste the chapter structure.
+
+Even better, I'd add one final note afterward:
+
+Plain Text
+CURRENT IMPLEMENTATION BOUNDARY
+ 
+Current playable content ends at:
+ 
+Barricaded Hall
+ 
+The following are NOT part of this implementation:
+ 
+- Original Manor expansion
+- Ancient Entrance
+- Stone Halls
+- Crypts & Catacombs
+- Ancient Wells
+- Old Keep
+- Decline Wing
+- Infirmary
+- Quarantine Chambers
+- Family Quarters
+- Estate Grounds
+- Moor Gate
+ 
+These are future chapters and should remain unimplemented
+
+==================================================
+CHAPTER I
+ARRIVAL
+==================================================
+
+Areas:
+
+Front Door
+Entrance Hall
+Library
+Dining Room
+Kitchen
+Master Bedroom
+Nursery
+
+Residents:
+
+The Butler
+Bat Swarm
+Hanging Lady
+
+Story:
+
+The player arrives at Blackthorn Manor after receiving a mysterious invitation.
+
+The Manor appears abandoned.
+
+Yet signs of occupancy remain:
+
+- meals half prepared
+- books left open
+- toys abandoned mid-play
+
+The player learns:
+
+Something terrible happened here.
+
+But not what.
+
+Boss:
+
+The Butler
+
+The Butler is not evil.
+
+The Butler refuses to accept that the guests have stopped arriving.
+
+==================================================
+CHAPTER II
+BEHIND CLOSED DOORS
+==================================================
+
+Areas:
+
+Servant Corridor
+Cellar
+Secret Tunnel
+Butler's Office
+Guest Suite
+
+Residents:
+
+Shadow Hound
+
+Story:
+
+The player leaves the public face of the Manor.
+
+The illusion begins to break.
+
+Behind every grand room lies:
+
+- hidden passages
+- staff records
+- servant routes
+- secret observations
+
+Boss:
+
+The Shadow Hound
+
+The first Resident that actively hunts the player.
+
+==================================================
+CHAPTER III
+ECHOES OF GLORY
+==================================================
+
+Areas:
+
+Grand Staircase
+Grand Ballroom
+Music Room
+Portrait Gallery
+
+Residents:
+
+Hanging Lady
+Ballroom Residents
+
+Story:
+
+The Manor comes alive.
+
+Echoes of the past reveal:
+
+- parties
+- music
+- celebrations
+- prestige
+
+The Blackthorns were once admired.
+
+Respected.
+
+Powerful.
+
+The player encounters:
+
+Lady Eleanor Blackthorn
+
+Or what remains of her memory.
+
+==================================================
+CHAPTER IV
+THE FORGOTTEN RECORDS
+==================================================
+
+Areas:
+
+Archives
+Winter Garden
+Butler's Office
+Trophy Room
+
+Story:
+
+The truth begins emerging.
+
+Property records reveal:
+
+The Blackthorns did not build the Manor.
+
+They merely inherited it.
+
+Ancient maps reveal structures beneath the estate.
+
+Structures older than recorded history.
+
+Recovered fragments reveal pages from a journal written by:
+
+Adrian Blackthorn
+
+The player encounters, for the first time:
+
+The Door
+
+Journal Entry:
+
+"It's not even a door.
+
+Why do I even call it a door?"
+
+— Adrian Blackthorn
+
+==================================================
+CHAPTER V
+ORIGINAL MANOR
+==================================================
+
+Areas:
+
+Ancient Entrance
+Stone Halls
+Crypts & Catacombs
+Ancient Wells
+
+Residents:
+
+Crypt Warden
+Bell Ringer
+
+Story:
+
+The player enters the Original Manor.
+
+The architecture changes completely.
+
+No wallpaper.
+
+No luxury.
+
+Only stone.
+
+The player discovers:
+
+Something existed here before the Blackthorns.
+
+Something the family never fully understood.
+
+==================================================
+CHAPTER VI
+THE RITUAL
+==================================================
+
+Areas:
+
+Chapel
+Ritual Chamber
+Old Keep
+
+Residents:
+
+Lord Blackthorn
+
+Story:
+
+The great revelation.
+
+Lord Blackthorn did not create the curse.
+
+He found it.
+
+Then attempted to control it.
+
+The Ritual Chamber becomes the center of the mystery.
+
+The player finally learns why the family collapsed.
+
+Boss:
+
+Lord Blackthorn
+
+The Manor's most famous Resident.
+
+And one of its many victims.
+
+==================================================
+CHAPTER VII
+THE LAST DAYS
+(LOCKED FOR FUTURE EXPANSION)
+==================================================
+
+Areas:
+
+Infirmary
+Quarantine Chambers
+Barricaded Hall
+Burned Hallways
+Service Corridors
+Family Quarters
+Roof Access
+Safe Room
+
+Residents:
+
+The Nurse
+The Housebound
+
+Story:
+
+The player witnesses the final years.
+
+The family knew they were losing.
+
+Barricades.
+
+Medical records.
+
+Emergency plans.
+
+Nothing worked.
+
+The Manor remained.
+
+The family vanished.
+
+==================================================
+CHAPTER VIII
+BEYOND THE HOUSE
+(LOCKED FOR FUTURE EXPANSION)
+==================================================
+
+Areas:
+
+Courtyard
+Family Cemetery
+Mausoleum
+Caretaker Cottage
+
+Characters:
+
+The Caretaker
+The Widow
+
+Story:
+
+The mystery expands beyond the Manor itself.
+
+The Caretaker's journals reveal:
+
+The Manor is older than anyone believes.
+
+And may be larger than its walls suggest.
+
+==================================================
+CHAPTER IX
+THE EDGE OF THE ESTATE
+(LOCKED FOR FUTURE EXPANSION)
+==================================================
+
+Areas:
+
+Black Lake
+Boathouse
+Clock Tower
+Conservatory
+
+Story:
+
+The player searches for escape.
+
+Evidence suggests many others tried first.
+
+The lake reflects things that are not there.
+
+The Conservatory contains flowers that should be extinct.
+
+The Clock Tower remains stopped at:
+
+2:17
+
+==================================================
+CHAPTER X
+THE MOOR GATE
+(LOCKED FOR FUTURE EXPANSION)
+==================================================
+
+Areas:
+
+Tower Observatory
+Moor Gate
+
+Story:
+
+The final chapter.
+
+The player reaches the boundary of Blackthorn Estate.
+
+The gate stands before them.
+
+Beyond it:
+
+- fog
+- wilderness
+- standing stones
+
+The wider world.
+
+The Manor behind.
+
+The unknown ahead.
+
+Final implication:
+
+Escaping the Manor does not mean understanding it.

@@ -1,4 +1,5 @@
 import { getItem, getRoom, getChoicePrimaryOutcome, type GameState, type PendingDiscovery } from "./engine";
+import { reconcileExpansionJournal } from "./expansion-journal";
 
 /** Keep discovered rewards in the saved confirmation queue, not in pockets. */
 export function stageDiscoveries(previous: GameState, next: GameState, dialog?: PendingDiscovery): GameState {
@@ -70,7 +71,7 @@ export function acceptDiscovery(state: GameState): GameState {
       : undefined;
   const requiredItem = dialog.completesChoiceId
     ? getRoom(state.roomId)?.choices.find(choice => choice.id === dialog.completesChoiceId)?.requires : undefined;
-  return {
+  return reconcileExpansionJournal({
     ...state,
     inventory: newItem ? [...state.inventory, newItem] : state.inventory,
     clues: newClue ? [...state.clues, newClue] : state.clues,
@@ -87,6 +88,6 @@ export function acceptDiscovery(state: GameState): GameState {
       ...state.discoveries, ...(dialog.discoveryId ? [dialog.discoveryId] : []),
       ...(dialog.completesChoiceId ? [dialog.completesChoiceId] : []),
     ])],
-    usedItems: requiredItem ? [...new Set([...state.usedItems, requiredItem])] : state.usedItems,
-  };
+    usedItems: requiredItem || dialog.usedItemId ? [...new Set([...state.usedItems, ...[requiredItem, dialog.usedItemId].filter((id): id is string => Boolean(id))])] : state.usedItems,
+  });
 }

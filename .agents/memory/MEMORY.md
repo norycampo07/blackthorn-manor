@@ -9,3 +9,4 @@
 - [Promotional video intent](promotional-video-intent.md) — reuse game assets, keep effects restrained, and sell the mystery without revealing story secrets.
 - [Investigation intent](investigation-intent.md) — replace instant discoveries, preserve their relic rewards, and never name hidden mechanisms before discovery.
 - [Test runner access](test-runner-access.md) — an installed runner can be present in the pnpm store without being available through pnpm exec.
+- [Expansion boundary](expansion-boundary.md) — chapter outline is reference-only; expansion ends at Barricaded Hall; the reconstructed journal stays unexplained.
