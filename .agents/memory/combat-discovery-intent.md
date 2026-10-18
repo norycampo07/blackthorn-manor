@@ -21,7 +21,7 @@ Fast victories reveal less dialogue. Half- and quarter-health dialogue belongs o
 
 **How to apply:** Keep dialogue thresholds separate from terminal outcomes when adding weapons, weaknesses, or boss phases.
 
-Exploration Luck has its own coin identity: a 2.5-second coin sequence completes before any Fear candle sequence, and both finish before the Luck result appears. Narrative and stat consequences are separate.
+Exploration Luck has its own coin identity: a 2-second coin sequence completes before any 2-second Fear candle sequence, and both finish before the Luck result appears. Compress complete timelines; never truncate their final reveal. Narrative and stat consequences are separate.
 
 **Why:** The user wants suspense and explicitly forbids overlapping Luck and Fear animations.
 

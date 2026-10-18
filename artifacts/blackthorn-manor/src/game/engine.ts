@@ -258,7 +258,7 @@ const choiceEffects: Record<string, { item?: string; clue?: string; fear?: numbe
   "dining-under": { item: "silver-crucifix", text: "A silver crucifix lies beneath the head of the table, wrapped in a napkin." },
   "dining-plate": { fear: 1, text: "The fruit collapses into a swarm of black flies. One spells your name." },
   "dining-seat": { monster: "butler", text: "A gloved hand settles on your shoulder. The Butler asks whether you are staying for supper." },
-  "kitchen-cupboard": { luckEvent: "kitchen-cupboard", text: "The cupboard holds only old supplies and spoiled preserves. Nothing useful remains." },
+  "kitchen-cupboard": { luckEvent: "kitchen-cupboard", text: "The cupboard contains old supplies and spoiled preserves.\n\nNothing useful remains." },
   "kitchen-range": { item: "matchbox", text: "Beneath the ash, the matches are dry and warm." },
   "kitchen-pot": { fear: 1, text: "The reflection smiles a moment after you stop." },
   "corridor-panel": { item: "brass-key", text: "A brass key is hidden inside the polished panelling." },
@@ -288,7 +288,9 @@ const choiceEffects: Record<string, { item?: string; clue?: string; fear?: numbe
   "tower-chart": { clue: "thirteen-year-cycle", text: "Every thirteenth year, the same child returns to the house." },
   "tower-window": { fear: 1, clue: "manor-shadow", text: "The manor's shadow raises one hand in greeting." },
   "garden-pedestal": { text: "The stone pedestal stands alone beneath the glass canopy.\n\nOnly a circular mark remains on its surface.\n\nSomething was displayed here once." },
-  "garden-roses": { item: "lantern", text: "Among the branches, something metallic catches the light. You free a lantern from the wild roses." },
+  "garden-roses": { item: "lantern", text: "Several wild rose vines have climbed the pedestal.\n\nAmong the branches, something metallic catches the light." },
+  "ballroom-floor": { fear: 1, text: "The scrape of shoes crosses the floor beside you. Dust stirs in an empty place, then settles." },
+  "music-stand": { fear: 1, text: "A single note sounds behind you. The instrument remains still. You wait for another note. It does not come." },
 };
 
 export function getChoiceDiscoveryText(choiceId: string) {
@@ -330,6 +332,9 @@ export function interact(state: GameState, choiceId: string): GameState {
     const event = LUCK_ENCOUNTERS.find(entry => entry.id === effect.luckEvent && entry.room === state.roomId);
     if (!event || (state.luckEventsSeen ?? []).includes(effect.luckEvent)) {
       return withEvent(state, "story", effect.text);
+    }
+    if (event.randomItems?.length && event.randomItems.every(id => state.inventory.includes(id))) {
+      return withEvent(state, "story", "Your pockets already hold each kind of intact vial found here. You leave the supplies undisturbed.");
     }
     return maybeWhisper({
       ...state,

@@ -9,6 +9,12 @@ Treat the supplied chapter structure as reference only. The user explicitly proh
 
 **How to apply:** New expansion content currently ends at Barricaded Hall. It is enterable and inspectable, but every onward route remains unavailable; navigation only returns through the required Trophy Room → Hidden Passage → Barricaded Hall connection. Do not expand the Decline Wing or Original Manor without a new request. Preserve existing playable content and endings.
 
+The user identifies Tower Observatory as future content, not part of the currently accessible expansion.
+
+**Why:** The user explicitly clarified its intended scope.
+
+**How to apply:** Do not add or expand Observatory access as part of unrelated room work; address its existing availability only when requested.
+
 Adrian Blackthorn's reconstructed journal is the sole reference to the mysterious Door. Its supplied quote must stand unexplained, without supplementary lore, hints, analysis, dialogue, objectives, or codex entries.
 
 **Why:** The user explicitly requires this mystery to remain unresolved.

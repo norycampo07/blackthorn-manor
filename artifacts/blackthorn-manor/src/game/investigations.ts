@@ -206,6 +206,7 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
     kind: "fragment", title: "FAMILY FRAGMENT DISCOVERED", clueId: hotspot.clueId,
     story: hotspot.journal?.text ?? "", journalKey, journalEntry,
     investigationId: sceneId, completesChoiceId: !hotspot.itemId ? hotspot.completesChoiceId : undefined,
+    usedItemId: hotspot.requiredItem,
   });
   if (hotspot.message) rewards.push({
     kind: "discovery", title: hotspot.discoveryTitle ?? "DISCOVERY", story: hotspot.message,

@@ -30,9 +30,6 @@ export type Monster = {
 
 export const ITEMS = [
   { id: "butler-key", name: "Butler Key", description: "A heavy brass key bearing the inventory mark of Blackthorn Manor's chief steward. The metal shows clear signs of frequent use." },
-  { id: "torn-journal-page-i", name: "Torn Journal Page I", description: "A single torn journal page. Most of the original contents are gone." },
-  { id: "torn-journal-page-ii", name: "Torn Journal Page II", description: "A torn page recovered from the trophy display." },
-  { id: "torn-journal-page-iii", name: "Torn Journal Page III", description: "A torn page left inside the searched frame." },
   { id: "brass-key", name: "Brass Key", description: "Warm to the touch, though it has lain in the dark." },
   { id: "silver-crucifix", name: "Silver Crucifix", description: "The figure upon it has no face." },
   { id: "lantern", name: "Lantern", description: "A greenish flame burns without oil." },

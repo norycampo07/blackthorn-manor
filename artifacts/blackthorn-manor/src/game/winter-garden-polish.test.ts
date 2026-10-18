@@ -80,7 +80,7 @@ test("the Kitchen cupboard starts one action-only Luck event and never awards a 
   const repeated = withRandom(0.99, () => interact(result, "kitchen-cupboard"));
   assert.equal(repeated.pendingLuck, undefined);
   assert.deepEqual(repeated.inventory, result.inventory);
-  assert.equal(repeated.lastEvent?.message, "The cupboard holds only old supplies and spoiled preserves. Nothing useful remains.");
+  assert.equal(repeated.lastEvent?.message, "The cupboard contains old supplies and spoiled preserves.\n\nNothing useful remains.");
 });
 
 test("a failed cupboard Luck event awards no item and uses the specified failure text", () => {
@@ -89,6 +89,37 @@ test("a failed cupboard Luck event awards no item and uses the specified failure
   const result = withRandom(0.99, () => testLuck(offered));
 
   assert.equal(result.lastLuck?.success, false);
-  assert.match(result.lastLuck?.message ?? "", /The cupboard contains old supplies and spoiled preserves\. Nothing useful remains\./);
+  assert.match(result.lastLuck?.message ?? "", /The cupboard contains old supplies and spoiled preserves\.\s+Nothing useful remains\./);
   assert.deepEqual(result.inventory, []);
+});
+
+test("the cupboard remains reusable in legacy saves and waits if all four potion types are carried", () => {
+  const oldSave = { ...inRoom("kitchen"), discoveries: ["kitchen-cupboard"] };
+  assert.equal(withRandom(0.99, () => interact(oldSave, "kitchen-cupboard")).pendingLuck?.id, "kitchen-cupboard");
+  const full = { ...oldSave, inventory: ["clear-potion", "green-potion", "blue-potion", "purple-potion"] };
+  const waiting = withRandom(0.99, () => interact(full, "kitchen-cupboard"));
+  assert.equal(waiting.pendingLuck, undefined);
+  assert.equal(waiting.luck, full.luck);
+  assert.deepEqual(waiting.luckEventsSeen, full.luckEventsSeen);
+  const space = { ...waiting, inventory: full.inventory.filter(id => id !== "blue-potion"), luck: 12 };
+  const offered = withRandom(0.99, () => interact(space, "kitchen-cupboard"));
+  const rewarded = withRandom(0.99, () => testLuck(offered));
+  assert.equal(rewarded.inventory.length, 4);
+  assert.ok(rewarded.inventory.includes("blue-potion"));
+});
+
+test("expansion Luck hazards are sparse, contextual, and use the existing one-time pool", () => {
+  for (const [room, id] of [["grand-staircase", "staircase-runner"], ["boathouse", "boathouse-plank"]]) {
+    assert.ok(availableLuckEvents(room, [], [], []).some(event => event.id === id));
+    assert.ok(!availableLuckEvents(room, [id], [], []).some(event => event.id === id));
+  }
+  assert.equal(availableLuckEvents("guest-suite", [], [], []).length, 0);
+  for (const [room, choice] of [["grand-ballroom", "ballroom-floor"], ["music-room", "music-stand"]]) {
+    const before = inRoom(room);
+    const next = withRandom(0.99, () => interact(before, choice));
+    assert.equal(next.fear, before.fear + 1);
+    const repeat = withRandom(0.99, () => interact(next, choice));
+    assert.equal(repeat.fear, next.fear);
+    assert.deepEqual(next.clues, []);
+  }
 });

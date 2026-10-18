@@ -55,7 +55,7 @@ test("Chaos can cause death by fear or stamina without forgetting its identity",
 });
 test("Luck outcomes remain room-specific, one-time and save-compatible", () => {
   for (const event of LUCK_ENCOUNTERS) {
-    assert.ok(availableLuckEvents(event.room, [], [], []).includes(event));
+    assert.equal(availableLuckEvents(event.room, [], [], []).includes(event), !event.actionOnly);
     assert.ok(!availableLuckEvents(event.room, [event.id], [], []).includes(event));
   }
   const before = { ...createGame("Test Heir"), roomId: "library", pendingLuck: { id: "library-latch", title: "", story: "" } };

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ROOMS } from "./content";
+import { ITEMS, ROOMS } from "./content";
 import { EXPANSION_ROOMS } from "./expansion-content";
 import { INVESTIGATIONS, investigate } from "./investigations";
 import { createGame, enterRoom, interact, isExitAvailable, loadGame, saveGame, type GameState } from "./engine";
@@ -25,11 +25,12 @@ function acceptAll(state: GameState): GameState {
   return next;
 }
 function page(state: GameState, index: number): GameState {
-  const scene = INVESTIGATIONS.find(s => s.hotspots.some(h => h.itemId === TORN_PAGES[index][0]))!;
+  const scene = INVESTIGATIONS.find(s => s.hotspots.some(h => h.clueId === TORN_PAGES[index][0]))!;
   let next = { ...state, roomId: scene.roomId, inventory: [...new Set([...state.inventory, "butler-key"])] };
   const chain = index === 0 ? ["lower-compartment"] : index === 1 ? ["cup", "rotate-cup"] : ["panel", "catch", "compartment"];
   for (const hotspot of chain) next = investigate(next, scene.id, hotspot);
-  assert.equal(next.pendingDiscovery?.itemId, TORN_PAGES[index][0]);
+  assert.equal(next.pendingDiscovery?.kind, "fragment");
+  assert.equal(next.pendingDiscovery?.clueId, TORN_PAGES[index][0]);
   assert.equal(next.inventory.includes(TORN_PAGES[index][0]), false);
   assert.ok(!next[TORN_PAGES[index][1]]);
   return next;
@@ -78,7 +79,7 @@ test("the lower compartment uses a saved lock dialog, requires an accepted Butle
   assert.equal(investigate({ ...state, pendingDiscovery: undefined }, "butlers-office-key-panel", "lower-compartment").pendingDiscovery?.kind, "locked");
   state = acceptAll(state);
   state = investigate(state, "butlers-office-key-panel", "lower-compartment");
-  assert.equal(state.pendingDiscovery?.itemId, "torn-journal-page-i");
+  assert.equal(state.pendingDiscovery?.clueId, "torn-journal-page-i");
   state = acceptAll(reload(state));
   assert.equal(state.TornJournalPageICollected, true);
   assert.equal(state.inventory.includes("butler-key"), true);
@@ -140,14 +141,27 @@ for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 
     for (let n = 0; n < 3; n++) {
       state = reload(page(state, order[n]));
       assert.equal(state.journalEntries?.["adrian-blackthorn-journal"], undefined);
+      state = acceptDiscovery(state);
+      if (n === 2) {
+        assert.equal(state.pendingDiscovery?.kind, "fragment");
+        assert.equal(state.pendingDiscovery?.clueId, "adrian-blackthorn-journal");
+        assert.equal(state.pendingDiscovery?.journalEntry?.title, "Adrian Blackthorn's Journal");
+        assert.equal(state.pendingDiscovery?.story, "Three damaged journal pages have been reconstructed into a recovered journal entry written by Adrian Blackthorn.");
+        state = reload(state);
+        assert.equal(state.pendingDiscovery?.clueId, "adrian-blackthorn-journal");
+      }
       state = acceptAll(state);
       if (n < 2) {
         assert.equal(state.journalEntries?.["adrian-blackthorn-journal"], undefined);
         assert.ok(!state.memorandaUnread);
-        assert.equal(state.inventory.filter(id => id.startsWith("torn-journal-page")).length, n + 1);
+        assert.equal(state.clues.filter(id => id.startsWith("torn-journal-page")).length, n + 1);
+        assert.equal(state.inventory.filter(id => id.startsWith("torn-journal-page")).length, 0);
+        assert.equal(Object.values(state.journalEntries ?? {}).filter(entry => entry.clueId?.startsWith("torn-journal-page")).length, n + 1);
       }
     }
     assert.equal(state.inventory.filter(id => id.startsWith("torn-journal-page")).length, 0);
+    assert.equal(state.clues.filter(id => id.startsWith("torn-journal-page")).length, 0);
+    assert.equal(Object.values(state.journalEntries ?? {}).filter(entry => entry.clueId?.startsWith("torn-journal-page")).length, 0);
     assert.equal(state.memorandaUnread, true);
     assert.equal(state.journalEntries?.["adrian-blackthorn-journal"]?.title, "Adrian Blackthorn's Journal");
     assert.equal(state.journalEntries?.["adrian-blackthorn-journal"]?.subtitle, "Reconstructed from recovered journal pages.");
@@ -162,6 +176,31 @@ for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 
     assert.equal(investigate({ ...state, roomId: "portrait-gallery" }, "portrait-gallery-empty-frame", "compartment").pendingDiscovery, undefined);
   });
 }
+
+test("legacy page items and pending cards migrate to knowledge without premature acceptance", () => {
+  assert.ok(!ITEMS.some(item => item.id.startsWith("torn-journal-page")));
+  let state = fresh("butlers-office");
+  state = reload({ ...state, inventory: ["torn-journal-page-i"] });
+  assert.deepEqual(state.inventory, []);
+  assert.ok(state.clues.includes("torn-journal-page-i"));
+  assert.equal(state.journalEntries?.["torn-journal-page-i"]?.category, "Family Fragments");
+  assert.ok(state.discoveries.includes("office-key-panel"));
+  assert.equal(state.journalEntries?.["adrian-blackthorn-journal"], undefined);
+
+  state = reload({
+    ...state,
+    pendingDiscovery: { kind: "item", itemId: "torn-journal-page-iii", title: "ITEM FOUND",
+      story: "A torn page.", completesChoiceId: "gallery-frame" },
+  });
+  assert.equal(state.pendingDiscovery?.kind, "fragment");
+  assert.equal(state.pendingDiscovery?.clueId, "torn-journal-page-iii");
+  assert.ok(!state.clues.includes("torn-journal-page-iii"));
+  assert.ok(!state.TornJournalPageIIICollected);
+  state = acceptDiscovery(state);
+  assert.ok(state.clues.includes("torn-journal-page-iii"));
+  assert.equal(state.inventory.length, 0);
+  assert.equal(state.TornJournalPageIIICollected, true);
+});
 
 test("guest interactions have no fragment, item, or progression rewards", () => {
   const room = ROOMS.find(r => r.id === "guest-suite")!;

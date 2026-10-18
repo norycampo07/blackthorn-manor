@@ -37,7 +37,7 @@ export function DiscoveryOverlay({ dialog, onClose, guided = false, game, fading
         <span className="eyebrow">{dialog.kind === 'locked' ? 'THE HOUSE WITHHOLDS' : dialog.kind === 'review' ? 'OPTION MEMORY' : legendary ? 'THE HOUSE WHISPERS' : dialog.title}</span>
         {legendary && <p className="discovery-whisper">“{itemWhispers[dialog.itemId!]}”</p>}
         {dialog.itemId && <ItemArt id={dialog.itemId} className="discovery-art" />}
-        <h2 id="discovery-title">{dialog.kind === 'item' || dialog.kind === 'examine' ? item?.name ?? dialog.title : dialog.kind === 'fragment' ? pretty(dialog.clueId ?? 'family-fragment') : dialog.title}</h2>
+        <h2 id="discovery-title">{dialog.kind === 'item' || dialog.kind === 'examine' ? item?.name ?? dialog.title : dialog.kind === 'fragment' ? dialog.journalEntry?.title ?? pretty(dialog.clueId ?? 'family-fragment') : dialog.title}</h2>
         {dialog.kind === 'item' && item && <p className="discovery-description">{item.description}</p>}
         <p className="discovery-story">{dialog.story}</p>
         {dialog.effects?.length ? <ul className="discovery-effects">{dialog.effects.map(effect => <li key={effect}>{effect}</li>)}</ul> : null}

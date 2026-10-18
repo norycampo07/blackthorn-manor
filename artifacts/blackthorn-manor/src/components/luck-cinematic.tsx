@@ -15,8 +15,8 @@ export function LuckCinematic({ onComplete }: { onComplete: () => void }) {
   }}>
     <span className="fortune-heading">FORTUNE TURNS</span>
     <div className="fortune-perspective" aria-hidden="true"><div className="fortune-coin">
-      <div className="coin-face coin-front"><img className="coin-art" src="/images/fortune-coin.webp" alt="" /><span>BLACKTHORN</span><b>B</b><small>1847</small></div>
-      <div className="coin-face coin-back"><img className="coin-art" src="/images/fortune-coin.webp" alt="" /><span>FORTUNA</span><b>✦</b><small>REMEMBERS</small></div>
+      <div className="coin-face coin-front"><img className="coin-art" src={`${import.meta.env.BASE_URL}images/fortune-coin.webp`} alt="" /><span>BLACKTHORN</span><b>B</b><small>1847</small></div>
+      <div className="coin-face coin-back"><img className="coin-art" src={`${import.meta.env.BASE_URL}images/fortune-coin.webp`} alt="" /><span>FORTUNA</span><b>✦</b><small>REMEMBERS</small></div>
     </div></div>
     <p>The Manor waits.</p>
   </div>;

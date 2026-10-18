@@ -25,8 +25,16 @@ export const LUCK_ENCOUNTERS: LuckEncounter[] = [
   { id: "kitchen-cupboard", room: "kitchen", title: "THE DRY-GOODS CUPBOARD",
     story: "You reach among the old supplies and sealed jars.",
     success: "One intact potion survives among the spoiled preserves.",
-    failure: "The cupboard contains old supplies and spoiled preserves. Nothing useful remains.",
+    failure: "The cupboard contains old supplies and spoiled preserves.\n\nNothing useful remains.",
     randomItems: ["clear-potion", "green-potion", "blue-potion", "purple-potion"], actionOnly: true },
+  { id: "staircase-runner", room: "grand-staircase", title: "THE SLIPPING RUNNER",
+    story: "The worn stair runner slides beneath your foot. Your hand reaches for the balustrade.",
+    success: "You catch the rail before your footing gives way.",
+    failure: "Your knee strikes the edge of a step before you regain your balance.", damage: 1 },
+  { id: "boathouse-plank", room: "boathouse", title: "THE GIVING BOARD",
+    story: "A damp board bends beneath your weight. Black water moves below the gap.",
+    success: "You step onto a sound beam before the board breaks.",
+    failure: "The board gives way. Cold water closes around your ankle before you pull yourself free.", damage: 1, fear: 1 },
 ];
 export function availableLuckEvents(room: string, seen: string[], inventory: string[], clues: string[]) {
   return LUCK_ENCOUNTERS.filter(event => !event.actionOnly && event.room === room && !seen.includes(event.id)
