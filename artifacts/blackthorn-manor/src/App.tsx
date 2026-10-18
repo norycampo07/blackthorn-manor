@@ -23,7 +23,7 @@ import { INVESTIGATIONS, investigate, investigationsForRoom, type InvestigationH
 import { HoverTooltips } from '@/components/hover-tooltips';
 import { TOOLTIPS, tooltip } from '@/game/tooltips';
 import { knownLocks } from '@/game/map-state';
-import { getLocalMapExits, getMapRoomGroups } from '@/game/map-navigation';
+import { getLocalMapExits, getProgressiveMapDrawer, isMapDrawerRoomDiscovered } from '@/game/map-navigation';
 import { DEFEAT_TRANSITION_MS, defeatSnapshot, isFinalEnemyDefeat } from '@/game/encounter-transitions';
 import {
   ArrowLeft, ArrowRight, BadgeCheck, BookOpen, Compass, Eye, Heart, KeyRound, Map, Moon, Save,
@@ -85,7 +85,10 @@ function Game() {
   const audioContext = useRef<AudioContext | null>(null);
   const lastSoundEvent = useRef('');
   const room = useMemo(() => game ? getRoom(game.roomId) : undefined, [game?.roomId]);
-  const mapGroups = useMemo(() => getMapRoomGroups(ROOMS), []);
+  const mapDrawer = useMemo(
+    () => game ? getProgressiveMapDrawer(game) : { regions: [], unmappedExits: [], unmappedCurrentRoom: false },
+    [game],
+  );
   const monster = game?.combat ? getMonster(game.combat.monsterId) : undefined;
   const currentChoices = room?.choices || [];
 
@@ -746,15 +749,20 @@ function Game() {
 
       <nav className="mobile-tools" aria-label="Game tools"><button className={!guidance.mapOpened ? 'guidance-glow' : ''} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map /><span>Map</span></button><button onClick={() => setPanel('inventory')}><KeyRound /><span>Items</span></button><button className={game.memorandaUnread ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => setPanel('clues')}><BookOpen /><span>Clues</span></button><button onClick={() => setPanel('achievements')}><BadgeCheck /><span>Deeds</span></button><button onClick={useLuck}><Sparkles /><span>Luck</span></button></nav>
        {panel && <div className="panel-backdrop" onClick={() => setPanel(null)}><section className="side-panel" role="dialog" aria-modal="true" aria-label={panel === 'map' ? 'The manor map' : panel === 'inventory' ? 'Inventory' : panel === 'clues' ? 'Memoranda' : 'Achievements'} onClick={event => event.stopPropagation()}><header><span>{panel === 'map' ? 'THE MANOR MAP' : panel === 'inventory' ? 'WHAT YOU CARRY' : panel === 'clues' ? 'MEMORANDA' : 'DEEDS THE HOUSE REMEMBERS'}</span><button onClick={() => setPanel(null)} aria-label="Close panel"><X /></button></header>
-         {panel === 'map' ? <div className="full-map">{mapGroups.map(group => <section className="full-map-group" key={group.id} aria-labelledby={`map-group-${group.id}`}>
+          {panel === 'map' ? <div className="full-map">{mapDrawer.regions.map(group => <section className="full-map-group" key={group.id} aria-labelledby={`map-group-${group.id}`}>
            <h2 id={`map-group-${group.id}`} className="full-map-group-title">{group.title}</h2>
            {group.rooms.map(entry => {
              const available = isExitAvailable(game, entry.id);
              const visited = game.visitedRooms.includes(entry.id);
              const current = game.roomId === entry.id;
-             return <button key={entry.id} disabled={!available && !current} className={`full-map-room ${visited ? 'visited' : ''} ${current ? 'here' : ''}`} onClick={() => current ? setPanel(null) : moveTo(entry.id)}><b>{entry.title}{locks.some(lock => lock.roomId === entry.id) && <KeyRound size={13} aria-label="Known locked interaction" style={{ marginLeft: 8 }} />}</b><small>{current ? 'YOU ARE HERE' : available ? 'PASSAGE OPEN' : visited ? 'NO OPEN PASSAGE' : 'UNREVEALED'}</small></button>;
+              const discovered = isMapDrawerRoomDiscovered(game, entry.id);
+              return <button key={entry.id} disabled={!available && !current} className={`full-map-room ${visited ? 'visited' : ''} ${current ? 'here' : ''}`} onClick={() => current ? setPanel(null) : moveTo(entry.id)}><b>{entry.title}{locks.some(lock => lock.roomId === entry.id) && <KeyRound size={13} aria-label="Known locked interaction" style={{ marginLeft: 8 }} />}</b><small>{current ? 'YOU ARE HERE' : available ? 'PASSAGE OPEN' : visited ? 'NO OPEN PASSAGE' : discovered ? 'PASSAGE FOUND' : 'UNREVEALED'}</small></button>;
            })}
-         </section>)}</div> : panel === 'inventory' ? <div className="panel-items inventory-items">{items.length ? items.map(item => {
+          </section>)}{(mapDrawer.unmappedExits.length > 0 || mapDrawer.unmappedCurrentRoom) && <section className="full-map-group full-map-unmapped" aria-labelledby="map-unmapped-title">
+            <h2 id="map-unmapped-title" className="full-map-group-title">Unmapped passages</h2>
+            {mapDrawer.unmappedCurrentRoom && <div className="full-map-room here"><b>Unmapped location</b><small>YOU ARE HERE</small></div>}
+            {mapDrawer.unmappedExits.map((exit, index) => <button key={exit.id} className="full-map-room" aria-label={`Enter unmapped passage ${index + 1}`} onClick={() => moveTo(exit.id)}><b>Unmapped passage</b><small>PASSAGE OPEN</small></button>)}
+          </section>}</div> : panel === 'inventory' ? <div className="panel-items inventory-items">{items.length ? items.map(item => {
            const legendary = ['blackthorn-dagger', 'red-gem', 'family-seal-ring', 'ancient-diary'].includes(item.id);
            const charges = game.itemCharges[item.id];
            const used = !legendary && (item.id === 'matchbox' || item.id === 'rusty-revolver'

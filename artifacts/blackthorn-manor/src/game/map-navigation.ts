@@ -16,8 +16,10 @@ export type MapRoomGroup = {
 export type ProgressiveMapDrawer = {
   regions: MapRoomGroup[];
   unmappedExits: Room[];
+  unmappedCurrentRoom: boolean;
 };
 
+// Preserve the existing room order used to break ties on the local Interactive Map.
 const MAP_ROOM_GROUPS: { id: string; title: string; roomIds: string[] }[] = [
   {
     id: "entry-halls",
@@ -73,6 +75,7 @@ const MAP_DRAWER_REGIONS: { id: string; title: string; roomIds: string[] }[] = [
   },
 ];
 
+// Keep future-only rooms out of the full drawer even if older saves visited them.
 const MAP_DRAWER_EXCLUDED_ROOMS = new Set(["tower-observatory"]);
 
 /** Keep the Map Drawer tied to what this save has learned, not the full room registry. */
@@ -111,10 +114,14 @@ export function getProgressiveMapDrawer(state: GameState, rooms: readonly Room[]
       && !isMapDrawerRoomDiscovered(state, room!.id)
       && isExitAvailable(state, room!.id));
 
-  return { regions, unmappedExits };
+  return {
+    regions,
+    unmappedExits,
+    unmappedCurrentRoom: MAP_DRAWER_EXCLUDED_ROOMS.has(state.roomId),
+  };
 }
 
-/** Stable architectural group order, independent of room-registry order. */
+/** Stable architectural order for local-map exit prioritization, independent of registry order. */
 export function getMapRoomGroups(rooms: readonly Room[] = ROOMS): MapRoomGroup[] {
   const byId = new Map(rooms.map(room => [room.id, room]));
   const used = new Set<string>();

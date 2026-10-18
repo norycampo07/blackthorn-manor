@@ -8,8 +8,8 @@ The Interactive Map is the primary visual representation of room connections, ac
 
 **How to apply:** Keep map controls within the same zoomed visual unit and retain node-based lock/key indicators when refining map layout. Reserve the full overflow area independently of preview state so the map controls stay fixed across rooms.
 
-The Map Drawer should feel like an exploration journal rather than a checklist. Do not prefix rooms with numbers.
+The Map Drawer should feel like an exploration journal rather than a checklist. Do not prefix rooms with numbers. Reveal region names only after a room in that region is discovered, and reveal room names individually after a visit or explicit in-world discovery. Keep currently reachable unknown exits navigable with neutral labels, and exclude future-only rooms such as Tower Observatory until intentionally released.
 
-**Why:** The user says room numbering provides unnecessary meta-information and implies the total scope of the manor.
+**Why:** The user wants exploration and discovery preserved, with the Map Drawer useful for navigation but not a spoiler catalogue.
 
-**How to apply:** Use unnumbered room names under the architectural groups; avoid adding scope-revealing numbering in future drawer changes.
+**How to apply:** Derive progressive visibility from saved visits, clues, and discoveries where possible; preserve legacy saves and keep this filtering separate from local Interactive Map behavior. Use unnumbered names and never expose unvisited room or region names.
