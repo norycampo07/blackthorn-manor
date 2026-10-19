@@ -1,0 +1,83 @@
+INVESTIGATION NOTES PRESERVATION REVIEW
+
+No changes required.
+
+I would like to review the Investigation Notes section from the perspective of long-term player value.
+
+My concern is that some Investigation Notes may be preserving information that players are unlikely to revisit, while other entries preserve meaningful lore, evidence, or discoveries.
+
+==================================================
+REVIEW CRITERIA
+==================================================
+
+For each Investigation Note, classify it as:
+
+1. Worth Preserving
+   - Contains meaningful lore
+   - Preserves important evidence
+   - Preserves family history
+   - Rewards rereading
+
+2. Useful Short-Term Reference
+   - Helpful when first discovered
+   - May be useful briefly for progression
+   - Limited long-term value
+
+3. Administrative Noise
+   - Preserves information already obvious elsewhere
+   - Adds little lore or mystery
+   - Unlikely to be reread
+
+4. Better Represented Elsewhere
+   - Might be better tracked through inventory, room state, progression, or another system
+   - Does not necessarily belong in Memoranda
+
+==================================================
+EXAMPLES
+==================================================
+
+Entries such as:
+
+- Family Ledger
+- Blackthorn Genealogy
+- Portrait Impression
+
+feel like they have lasting value.
+
+Entries such as:
+
+- Library Key
+- Kitchen Key
+- Archives Key
+- Maintenance Schedule
+- Heating System Report
+
+may not provide the same long-term value once discovered.
+
+Please evaluate all Investigation Notes using the same criteria.
+
+==================================================
+QUESTIONS
+==================================================
+
+1. Which Investigation Notes most clearly earn a permanent place in Memoranda?
+
+2. Which Investigation Notes are primarily administrative records?
+
+3. Which Investigation Notes are creating volume without adding meaningful value?
+
+4. Which Investigation Notes would players realistically revisit later?
+
+5. What are the smallest improvements that would reduce Memoranda bloat without redesigning the overall system?
+
+==================================================
+IMPORTANT
+==================================================
+
+Do not propose new tabs or categories yet.
+
+Do not implement changes.
+
+This is a preservation review only.
+
+The goal is to determine which Investigation Notes truly deserve permanent preservation in Memoranda.
