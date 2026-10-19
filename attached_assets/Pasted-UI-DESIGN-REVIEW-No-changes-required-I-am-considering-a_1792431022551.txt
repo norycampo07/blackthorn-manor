@@ -1,0 +1,79 @@
+UI DESIGN REVIEW
+
+No changes required.
+
+I am considering a significant simplification of the main game UI.
+
+==================================================
+DIRECTION
+==================================================
+
+The game has evolved into a storytelling, exploration, and mystery experience.
+
+I want the player to focus on:
+
+- Room illustration
+- Story narrative
+- Action choices
+- Navigation tools
+- Memoranda
+
+rather than system buttons.
+
+==================================================
+PROPOSED CHANGES
+==================================================
+
+Remove:
+
+- Find Another Room
+- Listen to the Walls
+- Test Your Luck
+
+Move Sound control out of the gameplay area if appropriate.
+
+Reduce the visual prominence of:
+
+- Stamina
+- Fear
+- Luck
+
+These should function more like small status indicators than RPG-style health bars.
+
+==================================================
+CURRENT LEAD
+==================================================
+
+Replace the retired lower-panel functions with a small "Current Lead" card.
+
+The Current Lead is NOT:
+
+- a side quest
+- a checklist
+- a collectible tracker
+
+The Current Lead should represent the main active investigation thread pushing the player toward progression and eventually toward the ending.
+
+Examples:
+
+- Search for a way below the Chapel.
+- Investigate the missing heir.
+- Learn what was imprisoned beneath the estate.
+
+It should function more like an investigator's notebook than a quest log.
+
+==================================================
+QUESTIONS
+==================================================
+
+1. Do you see any gameplay systems that would break or become confusing if these buttons were removed?
+
+2. Are there any existing systems that still depend on those buttons?
+
+3. Does Current Lead appear sufficient as the primary player guidance system?
+
+4. Are there any risks to simplifying the interface this aggressively?
+
+Review only.
+
+Do not implement.
