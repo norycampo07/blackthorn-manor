@@ -1,0 +1,77 @@
+MEMORANDA CONTENT REALIGNMENT REVIEW
+
+No changes required.
+
+You previously proposed the following Memoranda philosophy:
+
+- Evidence & Leads
+- Blackthorn Papers
+- The House's Signs
+
+You also noted that the current system is largely organized by implementation history rather than a consistent content philosophy.
+
+==================================================
+QUESTIONS
+==================================================
+
+Using your proposed philosophy:
+
+1. Reclassify all current Memoranda entries.
+
+For each entry, identify which category it would belong to:
+
+- Evidence & Leads
+- Blackthorn Papers
+- The House's Signs
+
+==================================================
+RETIREMENT REVIEW
+==================================================
+
+For each current entry, indicate whether it should be:
+
+- Keep
+- Rewrite
+- Retire
+
+Definitions:
+
+Keep
+- Already provides meaningful long-term value.
+
+Rewrite
+- Concept is valuable, but current text is weak, generic, or fails to preserve the important discovery.
+
+Retire
+- Better represented elsewhere.
+- Adds little long-term value.
+- Primarily administrative, inventory-related, route-state, or puzzle-state information.
+
+==================================================
+AUTHORED VS GENERATED
+==================================================
+
+For each entry, also indicate whether it is:
+
+- Authored
+- Generated
+
+By authored, I mean a deliberate Memoranda entry written to preserve the discovery.
+
+By generated, I mean an entry that exists because a clue was collected and the system created the title and/or fallback text automatically.
+
+==================================================
+FOCUS
+==================================================
+
+I am not looking for implementation recommendations yet.
+
+I want to understand:
+
+- Which entries truly deserve preservation.
+- Which entries deserve stronger writing.
+- Which entries are currently adding noise.
+- What the Memoranda would look like if it followed a consistent philosophy.
+
+Review only.
+Do not implement anything.
