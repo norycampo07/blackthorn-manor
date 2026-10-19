@@ -1,0 +1,81 @@
+MEMORANDA CLASSIFICATION REVIEW
+
+No changes required.
+
+I would like to understand the actual design rule currently being used to decide whether something becomes:
+
+- Investigation Notes
+- Family Fragments
+
+==================================================
+QUESTIONS
+==================================================
+
+For each of the following, please explain why it was classified the way it was:
+
+Examples from Investigation Notes:
+
+- Family Ledger
+- Blackthorn Genealogy
+- Letter to a Brother
+- Portrait Impression
+- A Name Worn Away
+- Library Key
+- Maintenance Schedule
+
+Examples from Family Fragments:
+
+- Family Fragment I
+- Oath Under Stone
+- Burned Journal
+- Torn Journal Pages
+- Adrian Blackthorn's Journal
+- Hidden Architecture
+- Tunnel Map
+- Hidden Heir Page
+- Crimson Eye Opened
+
+==================================================
+DESIGN RULE
+==================================================
+
+Please explain:
+
+1. What criteria currently determine whether something becomes an Investigation Note?
+
+2. What criteria currently determine whether something becomes a Family Fragment?
+
+3. Are these classifications based on:
+   - content type
+   - discovery method
+   - implementation history
+   - technical convenience
+   - narrative purpose
+   - another rule?
+
+4. Looking at the current game as a whole, what distinction do you believe the player is supposed to perceive between:
+
+- Investigation Notes
+and
+- Family Fragments
+
+==================================================
+CONSISTENCY REVIEW
+==================================================
+
+Please identify any entries that appear inconsistent with the current classification rule.
+
+Examples:
+
+- entries that feel like Family Fragments but are stored as Investigation Notes
+- entries that feel like Investigation Notes but are stored as Family Fragments
+
+==================================================
+IMPORTANT
+==================================================
+
+Do not recommend changes yet.
+
+Do not implement anything.
+
+I first want to understand the classification philosophy currently being used before evaluating whether it should be changed.
