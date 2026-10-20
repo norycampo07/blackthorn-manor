@@ -1,0 +1,96 @@
+CURRENT LEAD SYSTEM PREPARATION REVIEW
+
+No changes required.
+
+I am considering implementing a Current Lead system for Blackthorn Manor.
+
+Before discussing implementation, I want to understand what design and content preparation work needs to be completed first based on the game's current state.
+
+==================================================
+CURRENT VISION
+==================================================
+
+Current Lead
+
+- One Primary Lead shown in the UI.
+- Represents the most important unresolved implication currently known to the player.
+- Not a quest.
+- Not an objective.
+- Not a checklist.
+- Not a chapter tracker.
+
+Supporting Threads
+
+- Unresolved mysteries.
+- Up to three visible when the Lead panel is expanded.
+- Not tasks or objectives.
+- Preserve important unanswered questions.
+
+Memoranda
+
+- Preserves knowledge.
+- Supporting Threads preserve questions.
+- Current Lead provides narrative focus.
+
+==================================================
+NON-LINEAR DESIGN GOAL
+==================================================
+
+The game should remain non-linear.
+
+Players may:
+
+- discover major clues out of order
+- sequence break
+- reach deeper chapters early
+- reach different endings depending on discoveries
+
+Chapter order represents narrative significance, not mandatory progression.
+
+==================================================
+QUESTIONS
+==================================================
+
+Based on the current game:
+
+1. What preparation work must be completed before a Lead system can be implemented well?
+
+2. What information does the game currently NOT have that such a system would require?
+
+3. Should Primary Leads be defined first?
+
+4. Should Supporting Threads be defined first?
+
+5. Should Memoranda be finalized before designing Leads?
+
+6. Which existing Memoranda entries appear likely to become:
+   - Primary Lead triggers
+   - Supporting Thread triggers
+   - Memoranda-only entries
+
+7. Are there existing discoveries that currently lack enough narrative meaning to support a Lead?
+
+8. Which game systems would need to be reviewed before implementing a Lead system?
+   Examples:
+   - Memoranda
+   - Clues
+   - Chapters
+   - Region progression
+   - Endings
+   - Save data
+
+9. What design documents would you recommend creating before implementation?
+
+10. If you were planning this feature from the current state of the project, what sequence of preparation tasks would you perform before writing any code?
+
+==================================================
+IMPORTANT
+==================================================
+
+Do not propose implementation details yet.
+
+Do not write code.
+
+Do not make changes.
+
+I want a preparation roadmap based on the current state of the game so that the Lead system is built on a solid foundation rather than added on top of unfinished content.
