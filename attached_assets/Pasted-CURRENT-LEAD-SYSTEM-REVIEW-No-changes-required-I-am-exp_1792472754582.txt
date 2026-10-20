@@ -1,0 +1,165 @@
+CURRENT LEAD SYSTEM REVIEW
+
+No changes required.
+
+I am exploring a narrative guidance system for Blackthorn Manor and would like a design review before implementation.
+
+==================================================
+GOAL
+==================================================
+
+Blackthorn Manor is intentionally non-linear.
+
+Players should be free to wander, discover rooms in unusual orders, and occasionally uncover major revelations earlier than expected.
+
+However, I also want the game to maintain a narrative backbone so that players always feel they are progressing toward an ending rather than simply accumulating discoveries.
+
+==================================================
+PRIMARY LEADS
+==================================================
+
+I am considering using the existing chapter structure as the foundation for the lead system.
+
+CHAPTER I
+ARRIVAL
+
+CHAPTER II
+BEHIND CLOSED DOORS
+
+CHAPTER III
+ECHOES OF GLORY
+
+CHAPTER IV
+THE FORGOTTEN RECORDS
+
+CHAPTER V
+ORIGINAL MANOR
+
+CHAPTER VI
+THE RITUAL
+
+CHAPTER VII
+THE LAST DAYS
+
+CHAPTER VIII
+BEYOND THE HOUSE
+
+CHAPTER IX
+THE EDGE OF THE ESTATE
+
+CHAPTER X
+THE MOOR GATE
+
+Each chapter would have:
+
+- one Primary Lead
+- one Supporting Thread
+
+The UI would only show the Primary Lead.
+
+Supporting Threads may be accessible through hover, expansion, or another secondary view.
+
+==================================================
+PRIMARY LEAD RULE
+==================================================
+
+A Primary Lead represents the most significant unresolved discovery currently known to the player.
+
+The Current Lead panel should always display the highest-ranking unresolved Primary Lead discovered so far.
+
+Example:
+
+Player discovers:
+- Behind Closed Doors Lead
+
+Current Lead:
+Behind Closed Doors
+
+Later discovers:
+- The Ritual Lead
+
+Current Lead:
+The Ritual
+
+even if earlier leads remain unresolved.
+
+==================================================
+IMPORTANT
+==================================================
+
+The system should NOT require strict chapter order.
+
+For example:
+
+A player may discover a Chapter VI lead before fully resolving Chapter IV or Chapter V.
+
+That should be allowed.
+
+The game may support multiple endings based on how far the player progresses into the deeper chapter leads.
+
+The chapter order represents narrative significance, not mandatory prerequisites.
+
+==================================================
+DISCOVERY PLACEMENT
+==================================================
+
+The game can influence progression naturally through:
+
+- room placement
+- key placement
+- memoranda placement
+- investigation placement
+- region placement
+
+without hard-locking chapter progression.
+
+My intention is that players are generally guided toward discoveries in a sensible order, but sequence-breaking and early discoveries remain possible.
+
+==================================================
+SUPPORTING THREADS
+==================================================
+
+Supporting Threads represent unresolved mysteries.
+
+Examples:
+
+- The Child
+- A.B.
+- The Missing Portrait
+- Returning Footprints
+
+These are not objectives.
+
+They are questions that remain unresolved.
+
+They may persist across multiple chapters.
+
+They do not necessarily determine progression.
+
+==================================================
+QUESTIONS
+==================================================
+
+1. Does this structure fit the non-linear exploration style of Blackthorn Manor?
+
+2. Does using chapter-ranking as lead-ranking create any design risks?
+
+3. Is it a problem if a player discovers a higher-ranked lead before fully understanding lower-ranked ones?
+
+4. How many Primary Leads do you believe should exist throughout the game?
+
+5. How many Supporting Threads should be visible at one time?
+
+6. Would this system help provide direction without becoming a traditional quest log?
+
+7. What edge cases or player-behavior scenarios should I consider before implementing it?
+
+==================================================
+IMPORTANT
+==================================================
+
+Review only.
+
+Do not implement.
+
+I want feedback on the philosophy and progression model before deciding how the Current Lead system should work.
