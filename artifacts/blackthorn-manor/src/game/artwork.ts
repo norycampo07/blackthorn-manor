@@ -12,6 +12,7 @@ export const ARTWORK = {
     "winter-garden": "/images/winter-garden.webp",
     "butlers-office": "/images/butlers-office.webp",
     "trophy-room": "/images/trophy-room.webp",
+    "hidden-passage": "/images/hidden-passage.webp",
     "guest-suite": "/images/guest-suite.webp",
     boathouse: "/images/boathouse.webp",
     "barricaded-hall": "/images/barricaded-hall.webp",

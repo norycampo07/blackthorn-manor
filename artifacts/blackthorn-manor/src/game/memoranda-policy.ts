@@ -22,6 +22,11 @@ export const RETIRED_MEMORANDA_TITLES = new Set([
   "Left Stag",
   "Right Stag",
   "Hidden Panel",
+  "Portrait Impression",
+  "Missing Nameplate",
+  "Hanging Hardware",
+  "A London Commission",
+  "An Empty Place in Velvet",
 ]);
 
 export const RETIRED_MEMORANDA_CLUES = new Set(["red-bottle", "narrow-way"]);

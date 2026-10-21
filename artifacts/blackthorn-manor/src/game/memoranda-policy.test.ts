@@ -3,7 +3,7 @@ import test from "node:test";
 import { isRetiredMemorandaEntry, RETIRED_MEMORANDA_CLUES, RETIRED_MEMORANDA_TITLES } from "./memoranda-policy";
 
 test("the agreed note-only Memoranda retirements are filtered by title", () => {
-  assert.equal(RETIRED_MEMORANDA_TITLES.size, 21);
+  assert.equal(RETIRED_MEMORANDA_TITLES.size, 26);
   for (const title of RETIRED_MEMORANDA_TITLES) {
     assert.equal(isRetiredMemorandaEntry({ title }), true, title);
   }

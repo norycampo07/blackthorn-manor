@@ -7,6 +7,7 @@ import { createGame, enterRoom, interact, isExitAvailable, loadGame, saveGame, t
 import { acceptDiscovery, stageDiscoveries } from "./discoveries";
 import { TORN_PAGES } from "./expansion-journal";
 import { isRetiredMemorandaEntry } from "./memoranda-policy";
+import { artForRoom } from "./artwork";
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
@@ -83,6 +84,10 @@ test("legacy retired records remain in older saves but are identifiable for pres
   assert.equal(isRetiredMemorandaEntry(loaded.journalEntries!["portrait-gallery-empty-frame:panel"]), true);
 });
 
+test("Hidden Passage resolves to its new room illustration", () => {
+  assert.equal(artForRoom("hidden-passage"), "/images/hidden-passage.webp");
+});
+
 test("the lower compartment uses a saved lock dialog, requires an accepted Butler Key, and is not consumed", () => {
   let state = fresh("butlers-office");
   state = investigate(state, "butlers-office-key-panel", "lower-compartment");
@@ -117,7 +122,9 @@ test("the frame needs both fittings; optional observations remain available afte
   state = acceptAll(state);
   assert.ok(state.discoveries.includes("gallery-frame"));
   state = investigate(state, "portrait-gallery-empty-frame", "nameplate");
-  assert.ok(state.journalEntries?.["portrait-gallery-empty-frame:nameplate"]);
+  assert.equal(state.journalEntries?.["portrait-gallery-empty-frame:nameplate"], undefined);
+  assert.ok(state.investigationProgress?.["portrait-gallery-empty-frame"]?.includes("nameplate"));
+  assert.equal(INVESTIGATIONS.find(scene => scene.id === "portrait-gallery-empty-frame")?.hotspots.find(h => h.id === "nameplate")?.journal?.text.includes("The identification plaque has been removed"), true);
   assert.ok(state.investigationProgress?.["portrait-gallery-empty-frame"]?.includes("panel"));
   assert.equal(state.journalEntries?.["portrait-gallery-empty-frame:panel"], undefined);
 });
