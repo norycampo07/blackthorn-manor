@@ -1,0 +1,97 @@
+POST-RETIREMENT REVIEW
+DISCOVERY FLOW + MAP ACCESS
+
+No changes required.
+
+I have observed two issues after the Memoranda retirement work and would like an investigation before any further changes.
+
+==================================================
+ISSUE 1
+RETIRED ENTRIES STILL USE FAMILY FRAGMENT FLOW
+==================================================
+
+Example:
+
+Red Bottle was retired from Memoranda.
+
+However, when discovered, it still displays:
+
+"FAMILY FRAGMENT DISCOVERED"
+
+with the Family Fragment presentation.
+
+My expectation is:
+
+Retired Memoranda entries should behave like normal discoveries rather than Family Fragments.
+
+Question:
+
+1. How is the current discovery pipeline deciding between:
+
+   - Discovery popup
+   - Family Fragment popup
+   - Investigation Note
+
+2. Are retired entries such as:
+
+   - Red Bottle
+   - Narrow Way
+
+still going through a clue → Family Fragment pathway?
+
+3. Is the Family Fragment popup currently tied to clue acquisition rather than Memoranda inclusion?
+
+4. What changes would be required to allow:
+
+   Discovery
+   → Standard Discovery popup
+
+   while preventing:
+
+   Discovery
+   → Family Fragment classification
+
+without affecting gameplay state?
+
+Review only.
+
+==================================================
+ISSUE 2
+INTERACTIVE MAP ACCESS
+==================================================
+
+I encountered rooms that:
+
+- have already been discovered
+- have already been entered previously
+
+but cannot be entered again from the Interactive Map.
+
+Questions:
+
+1. Please investigate how room accessibility is currently determined from the Interactive Map.
+
+2. What conditions must be true for a discovered room to remain clickable and enterable?
+
+3. Are there any conditions that could accidentally disable access after a Memoranda retirement pass?
+
+4. Are room discovery state, clue state, investigation state, or journal state linked anywhere in the map-access logic?
+
+5. Can you identify any recently affected rooms or likely causes?
+
+==================================================
+IMPORTANT
+==================================================
+
+This review is focused on progression safety.
+
+Do not implement fixes yet.
+
+Do not make content changes.
+
+I want to understand whether:
+
+- retired Family Fragments are still using the wrong discovery flow
+- any progression or map-access systems may have been unintentionally affected
+
+before proceeding further.
