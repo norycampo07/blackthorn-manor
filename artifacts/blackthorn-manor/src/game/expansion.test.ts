@@ -6,6 +6,7 @@ import { INVESTIGATIONS, investigate } from "./investigations";
 import { createGame, enterRoom, interact, isExitAvailable, loadGame, saveGame, type GameState } from "./engine";
 import { acceptDiscovery, stageDiscoveries } from "./discoveries";
 import { TORN_PAGES } from "./expansion-journal";
+import { isRetiredMemorandaEntry } from "./memoranda-policy";
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
@@ -49,7 +50,7 @@ test("new rooms have reciprocal routes, all are reachable, and the hall is a dea
   assert.equal(ROOMS.some(r => r.id === "decline-wing"), false);
 });
 
-test("all eleven panel keys and all five visible record cards can be examined independently", () => {
+test("all eleven panel keys and five record cards remain examinable without creating Memoranda entries", () => {
   const scene = INVESTIGATIONS.find(s => s.id === "butlers-office-key-panel")!;
   assert.equal(scene.hotspots.filter(h => h.id.startsWith("key-")).length, 11);
   assert.equal(scene.hotspots.filter(h => h.id.startsWith("card-")).length, 5);
@@ -59,9 +60,27 @@ test("all eleven panel keys and all five visible record cards can be examined in
     assert.equal(state.pendingDiscovery, undefined);
     assert.equal(state.phase, "playing");
   }
-  assert.equal(Object.keys(state.journalEntries ?? {}).length, 16);
+  assert.equal(Object.keys(state.journalEntries ?? {}).length, 0);
+  assert.equal(state.investigationProgress?.[scene.id]?.length, 16);
+  assert.ok(scene.hotspots.some(h => h.tooltip === "Library Key" && h.journal?.text === "A brass key assigned to the Library."));
   assert.deepEqual(state.clues, []);
   assert.deepEqual(state.inventory, []);
+});
+
+test("legacy retired records remain in older saves but are identifiable for presentation filtering", () => {
+  const state = fresh("portrait-gallery");
+  state.investigationProgress = { "portrait-gallery-empty-frame": ["panel"] };
+  state.journalEntries = {
+    "portrait-gallery-empty-frame:panel": {
+      title: "Hidden Panel",
+      text: "Legacy record retained in the saved state.",
+      category: "Investigation Notes",
+    },
+  };
+  const loaded = reload(state);
+  assert.equal(loaded.journalEntries?.["portrait-gallery-empty-frame:panel"]?.text, "Legacy record retained in the saved state.");
+  assert.ok(loaded.investigationProgress?.["portrait-gallery-empty-frame"]?.includes("panel"));
+  assert.equal(isRetiredMemorandaEntry(loaded.journalEntries!["portrait-gallery-empty-frame:panel"]), true);
 });
 
 test("the lower compartment uses a saved lock dialog, requires an accepted Butler Key, and is not consumed", () => {
@@ -99,6 +118,8 @@ test("the frame needs both fittings; optional observations remain available afte
   assert.ok(state.discoveries.includes("gallery-frame"));
   state = investigate(state, "portrait-gallery-empty-frame", "nameplate");
   assert.ok(state.journalEntries?.["portrait-gallery-empty-frame:nameplate"]);
+  assert.ok(state.investigationProgress?.["portrait-gallery-empty-frame"]?.includes("panel"));
+  assert.equal(state.journalEntries?.["portrait-gallery-empty-frame:panel"], undefined);
 });
 
 test("frame fittings keep separate touch targets after the compartment appears on narrow phones", () => {

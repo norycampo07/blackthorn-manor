@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { beginPendingEncounter, combatTurn, createGame, interact, loadGame, saveGame, type GameState } from './engine';
 import { acceptDiscovery, stageDiscoveries } from './discoveries';
 import { defeatSnapshot, isFinalEnemyDefeat } from './encounter-transitions';
+import { isRetiredMemorandaEntry } from './memoranda-policy';
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
@@ -79,10 +80,30 @@ test('victory awards the original Narrow Way outcome and the existing score exac
   saveGame(staged);
   const claimed = acceptDiscovery(loadGame()!);
   assert.ok(claimed.clues.includes('narrow-way'));
+  assert.equal(isRetiredMemorandaEntry({ title: 'Narrow Way', clueId: 'narrow-way' }), true);
   assert.equal(acceptDiscovery(claimed).score, claimed.score);
   const revisit = interact(claimed, 'tunnel-crack');
   assert.equal(revisit.phase, 'playing');
   assert.equal(revisit.score, claimed.score);
+});
+
+test('Red Bottle still grants its clue, fear, popup, and saved reward while remaining retired from Memoranda', () => {
+  store.clear();
+  const previous = { ...createGame('Bottle Heir'), roomId: 'cellar', inventory: ['matchbox'] };
+  const found = fixed(() => interact(previous, 'cellar-rack'));
+  assert.ok(found.clues.includes('red-bottle'));
+  assert.equal(found.fear, previous.fear + 1);
+  assert.equal(found.lastEvent?.message, 'The red light in the bottle dims when you look directly at it. +1 FEAR');
+  const staged = stageDiscoveries(previous, found, {
+    kind: 'fragment', clueId: 'red-bottle', title: 'FAMILY FRAGMENT DISCOVERED', story: found.lastEvent!.message,
+  });
+  assert.equal(staged.pendingDiscovery?.clueId, 'red-bottle');
+  assert.ok(!staged.clues.includes('red-bottle'));
+  saveGame(staged);
+  const claimed = acceptDiscovery(loadGame()!);
+  assert.ok(claimed.clues.includes('red-bottle'));
+  assert.equal(claimed.fear, previous.fear + 1);
+  assert.equal(isRetiredMemorandaEntry({ title: 'Red Bottle', clueId: 'red-bottle' }), true);
 });
 
 test('fleeing grants no fragment and leaves the guard encounter retryable', () => {

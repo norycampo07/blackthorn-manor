@@ -1,0 +1,191 @@
+MEMORANDA RETIREMENT PASS (GUARDED)
+
+Please perform a retirement review and implementation pass for the agreed Memoranda entries.
+
+==================================================
+GOAL
+==================================================
+
+Reduce Memoranda clutter by removing entries that
+do not preserve meaningful knowledge, mystery,
+history, or revelation.
+
+This is a Memoranda cleanup pass only.
+
+==================================================
+IMPORTANT SAFETY RULE
+==================================================
+
+Retire Memoranda entries ONLY.
+
+Do NOT remove:
+
+- room interactions
+- hotspot interactions
+- investigation progression
+- clue acquisition
+- discovery popups
+- fear/luck effects
+- encounters
+- inventory items
+- region progression
+- unlock requirements
+- ending requirements
+- save compatibility
+
+If a gameplay mechanic depends on a retired entry,
+preserve the mechanic and retire only the
+Memoranda presentation.
+
+==================================================
+RETIRE LIST
+==================================================
+
+Key Assignment Records
+
+- Library Key
+- Dining Room Key
+- Kitchen Key
+- Master Bedroom Key
+- Nursery Key
+- Cellar Key
+- Music Room Key
+- Grand Ballroom Key
+- Winter Garden Key
+- Guest Suite Key
+- Archives Key
+
+Administrative Records
+
+- Staff Access Record
+- Room Access Record
+- Maintenance Schedule
+- Inventory Ledger
+- Heating System Report
+
+Minor Observations
+
+- Blackthorn Tree Crest
+- Fireplace
+- Left Stag
+- Right Stag
+
+Gameplay Discoveries
+(Retire from Memoranda only)
+
+- Red Bottle
+- Narrow Way
+
+Progression Investigation
+(Retire from Memoranda only)
+
+- Hidden Panel
+
+==================================================
+SPECIAL HANDLING
+==================================================
+
+Hidden Panel
+
+The Hidden Panel investigation currently supports:
+
+Hidden Panel
+→ Brass Catch
+→ Secret Compartment progression
+
+Retire only the Memoranda record.
+
+Do NOT remove:
+
+- investigation hotspot
+- investigation progress
+- progression dependencies
+- related discoveries
+
+--------------------------------------------------
+
+Red Bottle
+
+Retire only from Memoranda.
+
+Keep:
+
+- clue acquisition
+- discovery popup
+- fear increase
+- save state
+
+--------------------------------------------------
+
+Narrow Way
+
+Retire only from Memoranda.
+
+Keep:
+
+- Bat Swarm encounter
+- encounter resolution
+- clue acquisition
+- discovery popup
+- save state
+
+==================================================
+EXPECTED RESULT
+==================================================
+
+After retirement:
+
+The player may still:
+
+- inspect hotspots
+- trigger discoveries
+- receive popups
+- gain clues
+- progress investigations
+
+However, these discoveries should no longer
+appear as permanent Memoranda entries.
+
+==================================================
+SAVE COMPATIBILITY
+==================================================
+
+Review existing save behavior.
+
+If retired entries already exist in older saves:
+
+- identify how they are currently stored
+- recommend whether they should be hidden,
+  migrated, or preserved
+
+Do not perform destructive save changes
+without explicit review.
+
+==================================================
+DELIVERABLE
+==================================================
+
+1. List every retired entry implemented.
+
+2. Identify any entry that could not be safely retired.
+
+3. Identify any gameplay dependency discovered
+   during implementation.
+
+4. Confirm that all Keep and Rewrite entries
+   remain untouched.
+
+==================================================
+IMPORTANT
+==================================================
+
+This is NOT the rewrite pass.
+
+Do NOT rewrite surviving entries.
+
+Do NOT create new entries.
+
+Do NOT modify Current Leads, Threads,
+or future Memoranda structures.
+
+This pass is strictly retirement cleanup.

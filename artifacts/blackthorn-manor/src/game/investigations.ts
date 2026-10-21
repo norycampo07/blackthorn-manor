@@ -4,6 +4,7 @@ import { roomById } from "./content";
 import { RELIC_INVESTIGATIONS } from "./relic-investigations";
 import { EXPANSION_INVESTIGATIONS } from "./expansion-investigations";
 import { ITEM_LOCK_MESSAGES } from "./content";
+import { isRetiredMemorandaEntry } from "./memoranda-policy";
 
 export type JournalEntry = {
   title: string;
@@ -175,6 +176,8 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
   const journalKey = `${sceneId}:${hotspotId}`;
   const fragment = hotspot.journal?.category === "Family Fragments";
   const journalEntry = fragment ? { ...hotspot.journal!, clueId: hotspot.clueId } : hotspot.journal;
+  // Retired evidence still appears in the live investigation reading; it is not saved as a permanent Memoranda entry.
+  const savedJournalEntry = journalEntry && !isRetiredMemorandaEntry(journalEntry) ? journalEntry : undefined;
   const newItem = hotspot.itemId && !state.inventory.includes(hotspot.itemId);
   const newFragment = hotspot.clueId && !state.clues.includes(hotspot.clueId);
   const next: GameState = {
@@ -189,8 +192,8 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
     score: state.score + (hotspot.itemId && !state.inventory.includes(hotspot.itemId) ? hotspot.itemScore ?? 0 : 0),
     discoveries: hotspot.completesChoiceId && hotspot.itemId && !newItem
       ? [...new Set([...state.discoveries, hotspot.completesChoiceId])] : state.discoveries,
-    journalEntries: journalEntry
-      ? { ...(state.journalEntries ?? {}), [journalKey]: journalEntry }
+    journalEntries: savedJournalEntry
+      ? { ...(state.journalEntries ?? {}), [journalKey]: savedJournalEntry }
       : state.journalEntries,
     lastEvent: undefined,
   };
@@ -204,7 +207,7 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
   });
   if (newFragment) rewards.push({
     kind: "fragment", title: "FAMILY FRAGMENT DISCOVERED", clueId: hotspot.clueId,
-    story: hotspot.journal?.text ?? "", journalKey, journalEntry,
+    story: hotspot.journal?.text ?? "", journalKey, journalEntry: savedJournalEntry,
     investigationId: sceneId, completesChoiceId: !hotspot.itemId ? hotspot.completesChoiceId : undefined,
     usedItemId: hotspot.requiredItem,
   });
