@@ -1,0 +1,114 @@
+DISCOVERY CLASSIFICATION REVIEW
+
+No changes required.
+
+We previously retired several entries from Memoranda.
+
+Examples:
+
+- Red Bottle
+- Narrow Way
+
+These entries no longer appear in Memoranda.
+
+However, they still use the Family Fragment discovery flow:
+
+"FAMILY FRAGMENT DISCOVERED"
+
+with the button:
+
+"Take Family Fragment"
+
+==================================================
+DESIGN ISSUE
+==================================================
+
+The current presentation implies that these
+discoveries belong in Family Fragments /
+Memoranda.
+
+However, these entries have already been
+retired from Memoranda.
+
+As a result:
+
+- discovery classification
+- Memoranda classification
+
+are now inconsistent.
+
+==================================================
+QUESTIONS
+==================================================
+
+1. Which discoveries currently trigger the
+   Family Fragment popup solely because they
+   are clues?
+
+2. Which retired entries still use the
+   Family Fragment popup presentation?
+
+3. Can the discovery system support:
+
+   Family Fragment
+   → saved to Memoranda
+
+   Discovery
+   → one-time popup only
+
+   without changing clue acquisition,
+   progression, save state, or rewards?
+
+4. What changes would be required to separate:
+
+   clue acquisition
+
+   from
+
+   Family Fragment presentation?
+
+5. Can a retired clue continue to:
+   - grant clue state
+   - trigger encounters
+   - affect fear/luck
+   - affect progression
+
+   while using a standard Discovery popup
+   instead of a Family Fragment popup?
+
+==================================================
+DESIGN INTENT
+==================================================
+
+Future behavior should distinguish:
+
+Family Fragment
+= meaningful historical record
+= preserved in Memoranda
+
+Discovery
+= noteworthy observation
+= not preserved in Memoranda
+
+Investigation Note
+= investigation lore
+
+Whisper
+= House-related phenomenon
+
+The goal is for retired entries to stop
+presenting themselves as Family Fragments.
+
+==================================================
+IMPORTANT
+==================================================
+
+Review only.
+
+Do not implement yet.
+
+First identify all discoveries that would
+be affected by this change and explain how
+the existing discovery pipeline would need
+to be separated from the Family Fragment
+presentation layer.
