@@ -13,6 +13,7 @@ import { COMBAT_ATMOSPHERE, combatDialogue, weaknessBonus } from "./combat-lore"
 import { availableLuckEvents, LUCK_ENCOUNTERS } from "./luck-events";
 import { INVESTIGATIONS, migrateInvestigationJournal, type JournalEntry } from "./investigations";
 import { reconcileExpansionJournal } from "./expansion-journal";
+import { DISCOVERY_ONLY_CLUES } from "./memoranda-policy";
 
 export type GamePhase = "playing" | "combat" | "dead" | "ending";
 export type Ending = "bad" | "good" | "true";
@@ -111,6 +112,16 @@ export type LeaderboardEntry = {
   fear: number;
   monstersDefeated: number;
 };
+
+function migratePendingDiscoveryPresentation(reward: PendingDiscovery | undefined): PendingDiscovery | undefined {
+  if (!reward) return undefined;
+  const following = reward.following?.map(entry => migratePendingDiscoveryPresentation(entry)!).filter(Boolean);
+  if (reward.kind === "fragment" && DISCOVERY_ONLY_CLUES.has(reward.clueId ?? "")) {
+    const title = (reward.clueId ?? "").split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+    return { ...reward, kind: "discovery", title, following: following?.length ? following : undefined };
+  }
+  return { ...reward, following: following?.length ? following : undefined };
+}
 
 const SAVE_KEY = "blackthorn-manor-save-v1";
 const LEADERBOARD_KEY = "blackthorn-manor-leaderboard-v1";
@@ -745,7 +756,7 @@ export function loadGame(): GameState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as GameState;
     if (!parsed || typeof parsed.username !== "string" || !roomById(parsed.roomId) || !Array.isArray(parsed.inventory)) return null;
-    return reconcileExpansionJournal(migrateInvestigationJournal({
+    const migrated = migrateInvestigationJournal({
       ...parsed,
       usedItems: Array.isArray(parsed.usedItems) ? parsed.usedItems : [],
       itemCharges: { matchbox: 7, "rusty-revolver": 1, ...(parsed.itemCharges ?? {}) },
@@ -757,7 +768,11 @@ export function loadGame(): GameState | null {
       journalEntries: parsed.journalEntries ?? {},
       combat: parsed.combat ? { ...parsed.combat, enemyMaxStamina: parsed.combat.enemyMaxStamina ?? (parsed.combat.enemyPhase === "demon" ? 10 : parsed.combat.monsterId === "lord-blackthorn" ? 6 : getMonster(parsed.combat.monsterId)?.stamina ?? parsed.combat.enemyStamina),
         dialogueMilestones: parsed.combat.dialogueMilestones ?? [], dialogue: parsed.combat.dialogue ?? combatDialogue(parsed.combat.monsterId, parsed.combat.enemyPhase, "start") } : undefined,
-    }));
+    });
+    return reconcileExpansionJournal({
+      ...migrated,
+      pendingDiscovery: migratePendingDiscoveryPresentation(migrated.pendingDiscovery),
+    });
   } catch {
     return null;
   }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isRetiredMemorandaEntry, RETIRED_MEMORANDA_CLUES, RETIRED_MEMORANDA_TITLES } from "./memoranda-policy";
+import { cluePresentationKind, isRetiredMemorandaEntry, RETIRED_MEMORANDA_CLUES, RETIRED_MEMORANDA_TITLES } from "./memoranda-policy";
 
 test("the agreed note-only Memoranda retirements are filtered by title", () => {
   assert.equal(RETIRED_MEMORANDA_TITLES.size, 26);
@@ -11,9 +11,15 @@ test("the agreed note-only Memoranda retirements are filtered by title", () => {
   assert.equal(isRetiredMemorandaEntry({ title: "Adrian Blackthorn's Journal" }), false);
 });
 
-test("Red Bottle and Narrow Way remain clue state but are hidden from Memoranda", () => {
-  assert.deepEqual([...RETIRED_MEMORANDA_CLUES].sort(), ["narrow-way", "red-bottle"]);
+test("Red Bottle, Narrow Way, and Tunnel Map are clue state but hidden from Memoranda", () => {
+  assert.deepEqual([...RETIRED_MEMORANDA_CLUES].sort(), ["narrow-way", "red-bottle", "tunnel-map"]);
   for (const clueId of RETIRED_MEMORANDA_CLUES) {
     assert.equal(isRetiredMemorandaEntry({ title: clueId, clueId }), true, clueId);
+    assert.equal(cluePresentationKind(clueId), "discovery", clueId);
+  }
+  for (const clueId of ["returning-footprints", "blackthorn-portrait", "mirror-memory", "hidden-heir-page",
+    "first-heir-name", "ritual-memory", "counting-child", "warm-cradle", "hidden-architecture",
+    "music-box-tune", "chapel-burial", "crimson-eye-opened"]) {
+    assert.equal(cluePresentationKind(clueId), "fragment", clueId);
   }
 });

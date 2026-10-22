@@ -1,5 +1,6 @@
 import { getItem, getRoom, getChoicePrimaryOutcome, type GameState, type PendingDiscovery } from "./engine";
 import { reconcileExpansionJournal } from "./expansion-journal";
+import { cluePresentationKind } from "./memoranda-policy";
 
 /** Keep discovered rewards in the saved confirmation queue, not in pockets. */
 export function stageDiscoveries(previous: GameState, next: GameState, dialog?: PendingDiscovery): GameState {
@@ -16,7 +17,7 @@ export function stageDiscoveries(previous: GameState, next: GameState, dialog?: 
       reward.rewardScore = entry.rewardScore ?? (entry.itemId === "blackthorn-dagger" ? 150 : 100);
       deferredScore += reward.rewardScore;
     }
-    if (entry.kind === "fragment" && entry.clueId && !previous.clues.includes(entry.clueId)) {
+    if ((entry.kind === "fragment" || entry.kind === "discovery") && entry.clueId && !previous.clues.includes(entry.clueId)) {
       deferredClues.add(entry.clueId);
       if (entry.journalKey && !previous.journalEntries?.[entry.journalKey]) deferredJournal.add(entry.journalKey);
     }
@@ -29,7 +30,8 @@ export function stageDiscoveries(previous: GameState, next: GameState, dialog?: 
     if (!getRoom(next.roomId)?.choices.some(choice => choice.id === choiceId)) continue;
     const primary = getChoicePrimaryOutcome(choiceId);
     if (primary.kind === "encounter") continue;
-    const reward = queue.find(entry => entry.kind === primary.kind
+    const reward = queue.find(entry =>
+      (entry.kind === primary.kind || primary.kind === "fragment" && entry.kind === "discovery")
       && (primary.kind === "item" ? entry.itemId === primary.id
         : primary.kind === "fragment" ? entry.clueId === primary.id : true));
     if (reward) {
@@ -61,13 +63,19 @@ export function acceptDiscovery(state: GameState): GameState {
   if (!dialog) return state;
   const newItem = dialog.kind === "item" && dialog.itemId && !state.inventory.includes(dialog.itemId)
     ? dialog.itemId : undefined;
-  const newClue = dialog.kind === "fragment" && dialog.clueId && !state.clues.includes(dialog.clueId)
+  const newClue = (dialog.kind === "fragment" || dialog.kind === "discovery") && dialog.clueId && !state.clues.includes(dialog.clueId)
     ? dialog.clueId : undefined;
   const [following, ...rest] = dialog.following ?? [];
   const pendingDiscovery: PendingDiscovery | undefined = following
     ? { ...following, following: rest.length ? rest : undefined }
     : dialog.kind === "item" && dialog.clueId
-      ? { kind: "fragment", title: "FAMILY FRAGMENT DISCOVERED", clueId: dialog.clueId, story: dialog.story }
+      ? {
+        kind: cluePresentationKind(dialog.clueId),
+        title: cluePresentationKind(dialog.clueId) === "fragment"
+          ? "FAMILY FRAGMENT DISCOVERED"
+          : dialog.clueId.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" "),
+        clueId: dialog.clueId, story: dialog.story,
+      }
       : undefined;
   const requiredItem = dialog.completesChoiceId
     ? getRoom(state.roomId)?.choices.find(choice => choice.id === dialog.completesChoiceId)?.requires : undefined;
@@ -81,7 +89,7 @@ export function acceptDiscovery(state: GameState): GameState {
     lastEvent: newItem
       ? { type: "item", message: `Taken ${getItem(newItem)?.name ?? newItem}.${dialog.rewardScore ? ` +${dialog.rewardScore} SECRET ITEM` : ""}`, amount: dialog.rewardScore }
       : newClue
-        ? { type: "story", message: "A family fragment is preserved." }
+        ? { type: "story", message: dialog.kind === "fragment" ? "A family fragment is preserved." : "The discovery is recorded." }
         : state.lastEvent,
     pendingDiscovery,
     discoveries: [...new Set([

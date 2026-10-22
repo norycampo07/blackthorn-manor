@@ -20,7 +20,7 @@ import { SurvivalRecord } from '@/components/survival-record';
 import { InvestigationLayer } from '@/components/investigation-layer';
 import { Memoranda } from '@/components/memoranda';
 import { INVESTIGATIONS, investigate, investigationsForRoom, type InvestigationHotspot } from '@/game/investigations';
-import { isRetiredMemorandaEntry, RETIRED_MEMORANDA_CLUES } from '@/game/memoranda-policy';
+import { cluePresentationKind, isRetiredMemorandaEntry, RETIRED_MEMORANDA_CLUES } from '@/game/memoranda-policy';
 import { HoverTooltips } from '@/components/hover-tooltips';
 import { TOOLTIPS, tooltip } from '@/game/tooltips';
 import { knownLocks } from '@/game/map-state';
@@ -457,7 +457,9 @@ function Game() {
         kind: 'item' as const, title: 'ITEM FOUND', story, itemId,
       })),
       ...next.clues.filter(id => !previous.clues.includes(id)).map(clueId => ({
-        kind: 'fragment' as const, title: 'FAMILY FRAGMENT DISCOVERED', story, clueId,
+        kind: cluePresentationKind(clueId),
+        title: cluePresentationKind(clueId) === 'fragment' ? 'FAMILY FRAGMENT DISCOVERED' : pretty(clueId),
+        story, clueId,
       })),
       ...(next.pendingLuck ? [{ kind: 'luck' as const, title: next.pendingLuck.title, story: next.pendingLuck.story }] : []),
     ];
@@ -669,6 +671,7 @@ function Game() {
   const activeScene = investigation && game.phase === 'playing' ? INVESTIGATIONS.find(scene => scene.id === investigation && scene.roomId === game.roomId) : undefined;
   const roomScenes = investigationsForRoom(room.id).filter(scene => !scene.replaceChoiceId);
   const journal = Object.entries(game.journalEntries ?? {});
+  const familyClues = game.clues.filter(id => !RETIRED_MEMORANDA_CLUES.has(id));
   const fragmentDetails = (id: string) => journal.find(([, entry]) => entry.category === 'Family Fragments' && (entry.clueId === id || entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === id))?.[1];
   return (<>
     <main inert={Boolean(activeScene)} aria-hidden={activeScene ? true : undefined} aria-busy={Boolean(fearTransition || luckTransition)} className={`game-screen fear-level-${game.fear}`}>
@@ -743,7 +746,7 @@ function Game() {
           </div>}</div>
           <button className="map-open" onClick={() => openPanel('map')}><span className="map-open-label">Open full map</span><ArrowRight size={14} /></button></div></div>
           <div className="side-section"><div className="side-heading"><span>POCKETS ({items.length})</span><button onClick={() => setPanel('inventory')}>VIEW</button></div>{items.length ? <ul className="pocket-list">{items.slice(0, 4).map(item => <li key={item.id}>{item.name}</li>)}</ul> : <p className="side-empty">Nothing but the name you came with.</p>}</div>
-          <div className="side-section"><div className="side-heading"><span>FRAGMENTS ({game.clues.length})</span><button className={game.memorandaUnread ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => setPanel('clues')}>MEMORANDA</button></div>{game.clues.length ? game.clues.slice(0, 2).map(clue => <div className="clue-row" key={clue}><span className="clue-mark" /><span>{fragmentDetails(clue)?.title ?? pretty(clue)}</span></div>) : <p className="side-empty">The family story is still obscured.</p>}</div>
+          <div className="side-section"><div className="side-heading"><span>FRAGMENTS ({familyClues.length})</span><button className={game.memorandaUnread ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => setPanel('clues')}>MEMORANDA</button></div>{familyClues.length ? familyClues.slice(0, 2).map(clue => <div className="clue-row" key={clue}><span className="clue-mark" /><span>{fragmentDetails(clue)?.title ?? pretty(clue)}</span></div>) : <p className="side-empty">The family story is still obscured.</p>}</div>
           <div className={`whisper-note ${whisperHighlighted ? 'whisper-note-highlighted' : ''}`} aria-live="polite"><span>THE HOUSE WHISPERS</span><p>“{game.whisper || 'The house is listening.'}”</p><span className="whisper-byline">— THE HOUSE</span></div>
         </aside>
       </div>

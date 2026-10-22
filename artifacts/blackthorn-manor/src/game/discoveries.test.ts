@@ -34,7 +34,7 @@ test("multi-reward discoveries claim each item and fragment in order", () => {
     kind: "item", title: "ITEM FOUND", itemId: "rope", story: "Beneath the roots.",
     following: [
       { kind: "item", title: "ITEM FOUND", itemId: "blackthorn-dagger", story: "A sleeping blade." },
-      { kind: "fragment", title: "FRAGMENT", clueId: "tunnel-map", story: "A scratched map." },
+      { kind: "discovery", title: "Tunnel Map", clueId: "tunnel-map", story: "A scratched map." },
     ],
   };
   const staged = stageDiscoveries(previous, next, dialog);
@@ -47,10 +47,46 @@ test("multi-reward discoveries claim each item and fragment in order", () => {
   const dagger = acceptDiscovery(rope);
   assert.deepEqual(dagger.inventory, ["rope", "blackthorn-dagger"]);
   assert.equal(dagger.score, next.score);
-  const fragment = acceptDiscovery(dagger);
-  assert.deepEqual(fragment.clues, ["tunnel-map"]);
-  assert.equal(fragment.pendingDiscovery, undefined);
-  assert.equal(fragment.score, next.score);
+  const discovery = acceptDiscovery(dagger);
+  assert.deepEqual(discovery.clues, ["tunnel-map"]);
+  assert.equal(discovery.pendingDiscovery, undefined);
+  assert.equal(discovery.score, next.score);
+  assert.deepEqual(discovery.journalEntries, {});
+});
+
+test("discovery-only clue acceptance preserves progression across reload without creating Memoranda", () => {
+  const previous = createGame("Test Heir");
+  const next = { ...previous, clues: ["red-bottle"], discoveries: ["cellar-rack"] };
+  const staged = stageDiscoveries(previous, next, {
+    kind: "discovery", title: "Red Bottle", clueId: "red-bottle",
+    completesChoiceId: "cellar-rack", story: "The red light dims.",
+  });
+  assert.deepEqual(staged.clues, []);
+  assert.deepEqual(staged.discoveries, []);
+  assert.equal(staged.pendingDiscovery?.kind, "discovery");
+  assert.equal(saveGame(staged), true);
+
+  const loaded = loadGame()!;
+  assert.equal(loaded.pendingDiscovery?.kind, "discovery");
+  const accepted = acceptDiscovery(loaded);
+  assert.deepEqual(accepted.clues, ["red-bottle"]);
+  assert.deepEqual(accepted.discoveries, ["cellar-rack"]);
+  assert.deepEqual(accepted.journalEntries, {});
+});
+
+test("legacy saved Family Fragment popups for converted clues migrate to Discovery", () => {
+  const state = {
+    ...createGame("Returning Heir"),
+    pendingDiscovery: {
+      kind: "fragment" as const, title: "FAMILY FRAGMENT DISCOVERED",
+      clueId: "tunnel-map", story: "The map shows a passage.",
+    },
+  };
+  assert.equal(saveGame(state), true);
+  const restored = loadGame()!;
+  assert.equal(restored.pendingDiscovery?.kind, "discovery");
+  assert.equal(restored.pendingDiscovery?.title, "Tunnel Map");
+  assert.deepEqual(acceptDiscovery(restored).clues, ["tunnel-map"]);
 });
 
 test("already-awarded legacy pending discoveries never duplicate score", () => {

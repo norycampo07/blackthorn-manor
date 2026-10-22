@@ -74,12 +74,16 @@ test('victory awards the original Narrow Way outcome and the existing score exac
   assert.equal(next.score - previous.score, 100);
   assert.equal(next.lastEvent?.message, 'The passage opens into a chamber that has no door above.');
   const staged = stageDiscoveries(previous, next, {
-    kind: 'fragment', clueId: 'narrow-way', title: 'FAMILY FRAGMENT DISCOVERED', story: next.lastEvent!.message,
+    kind: 'discovery', clueId: 'narrow-way', title: 'Narrow Way',
+    story: next.lastEvent!.message,
   });
+  assert.equal(staged.pendingDiscovery?.kind, 'discovery');
   assert.ok(!staged.clues.includes('narrow-way'));
+  assert.ok(!staged.discoveries.includes('tunnel-crack'));
   saveGame(staged);
   const claimed = acceptDiscovery(loadGame()!);
   assert.ok(claimed.clues.includes('narrow-way'));
+  assert.ok(claimed.discoveries.includes('tunnel-crack'));
   assert.equal(isRetiredMemorandaEntry({ title: 'Narrow Way', clueId: 'narrow-way' }), true);
   assert.equal(acceptDiscovery(claimed).score, claimed.score);
   const revisit = interact(claimed, 'tunnel-crack');
@@ -95,10 +99,13 @@ test('Red Bottle still grants its clue, fear, popup, and saved reward while rema
   assert.equal(found.fear, previous.fear + 1);
   assert.equal(found.lastEvent?.message, 'The red light in the bottle dims when you look directly at it. +1 FEAR');
   const staged = stageDiscoveries(previous, found, {
-    kind: 'fragment', clueId: 'red-bottle', title: 'FAMILY FRAGMENT DISCOVERED', story: found.lastEvent!.message,
+    kind: 'discovery', clueId: 'red-bottle', title: 'Red Bottle',
+    story: found.lastEvent!.message,
   });
   assert.equal(staged.pendingDiscovery?.clueId, 'red-bottle');
+  assert.equal(staged.pendingDiscovery?.kind, 'discovery');
   assert.ok(!staged.clues.includes('red-bottle'));
+  assert.ok(!staged.discoveries.includes('cellar-rack'));
   saveGame(staged);
   const claimed = acceptDiscovery(loadGame()!);
   assert.ok(claimed.clues.includes('red-bottle'));

@@ -74,3 +74,9 @@ Relic investigations should differ in complexity: the Nursery has a small discov
 **Why:** The user wants distinct childhood, inheritance, and sacrifice experiences, not repeated nested hidden compartments. The shrine's obscured weapon need not match the final dagger artwork exactly.
 
 **How to apply:** Avoid secret-compartment-within-secret-compartment puzzles for the Wardrobe. Treat the shrine's roots, restraints, and symbols as release conditions rather than hiding the dagger.
+
+Clue state does not by itself determine presentation or Memoranda inclusion. Discovery-only clues retain their acceptance, progression, and gameplay effects without being presented or stored as Family Fragments.
+
+**Why:** The user wants Memoranda to preserve meaningful authored records rather than every noteworthy observation, while keeping clue-driven gameplay intact.
+
+**How to apply:** Assign clue presentation explicitly. Keep Family Fragment wording and Memoranda records for meaningful preserved material; use the standard Discovery presentation for observations retired from Memoranda.
