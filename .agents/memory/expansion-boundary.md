@@ -13,7 +13,7 @@ The user identifies Tower Observatory as future content, not part of the current
 
 **Why:** The user explicitly clarified its intended scope.
 
-**How to apply:** Do not add or expand Observatory access as part of unrelated room work; address its existing availability only when requested.
+**How to apply:** Do not add or expand Observatory access as part of unrelated room work. Leave its current in-game implementation as-is for now; do not remove it unless the user explicitly requests that change.
 
 Adrian Blackthorn's reconstructed journal is the sole reference to the mysterious Door. Its supplied quote must stand unexplained, without supplementary lore, hints, analysis, dialogue, objectives, or codex entries.
 
