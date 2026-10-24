@@ -17,7 +17,7 @@ export const RELIC_INVESTIGATIONS: InvestigationScene[] = [
       {
         id: "saddle", tooltip: "Frayed Saddle", bounds: [42, 28, 26, 15],
         journal: { title: "The Last Small Rider", category: "Investigation Notes",
-          text: "A narrow hollow in the saddle still holds the shape of its rider. Beneath a torn strap, a child's stitch keeps two layers of cloth together.\n\nThis was repaired with care, not discarded." },
+          text: "The worn saddle shows signs of frequent use despite its small size.\n\nSeveral scattered references throughout the Manor suggest it may have once belonged to a child whose identity has long since been forgotten." },
       },
       {
         id: "underside", tooltip: "Inspect the Underside", bounds: [36, 63, 29, 10],

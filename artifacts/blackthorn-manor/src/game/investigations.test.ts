@@ -184,6 +184,53 @@ test("bookshelf notes persist separately from desk evidence with distinct titles
   assert.deepEqual(loadGame()!.journalEntries, state.journalEntries);
 });
 
+test("authored note migration updates only the five selected existing notes", () => {
+  const state = library();
+  const noteKeys = [
+    "library-desk:ledger",
+    "library-desk:atlas",
+    "library-bookshelf:genealogy",
+    "library-bookshelf:correspondence",
+    "nursery-wooden-horse:saddle",
+  ];
+  state.journalEntries = Object.fromEntries(noteKeys.map(key => {
+    const [sceneId, hotspotId] = key.split(":");
+    const hotspot = INVESTIGATIONS.find(entry => entry.id === sceneId)?.hotspots.find(entry => entry.id === hotspotId);
+    return [key, {
+      title: hotspot?.journal?.title ?? key,
+      text: "Previously saved note text.",
+      category: "Investigation Notes" as const,
+    }];
+  }));
+  state.journalEntries["library-bookshelf:missing-volume"] = {
+    title: "Missing Volume", text: "Keep this unrelated note unchanged.", category: "Investigation Notes",
+  };
+  state.investigationProgress = {
+    "library-desk": ["ledger", "atlas"],
+    "library-bookshelf": ["genealogy", "correspondence"],
+    "nursery-wooden-horse": ["saddle"],
+  };
+  state.clues = ["chapel-burial", "blackthorn-portrait"];
+  state.discoveries = ["library-diary"];
+  state.score = 417;
+  assert.equal(saveGame(state), true);
+
+  const restored = loadGame()!;
+  for (const key of noteKeys) {
+    const [sceneId, hotspotId] = key.split(":");
+    const configured = INVESTIGATIONS.find(entry => entry.id === sceneId)?.hotspots.find(entry => entry.id === hotspotId)?.journal;
+    assert.ok(configured, key);
+    assert.equal(restored.journalEntries?.[key]?.text, configured.text, key);
+    assert.equal(restored.journalEntries?.[key]?.category, "Investigation Notes", key);
+  }
+  assert.equal(restored.journalEntries?.["library-bookshelf:missing-volume"]?.text, "Keep this unrelated note unchanged.");
+  assert.deepEqual(restored.investigationProgress, state.investigationProgress);
+  assert.deepEqual(restored.clues, state.clues);
+  assert.deepEqual(restored.discoveries, state.discoveries);
+  assert.equal(restored.score, state.score);
+  assert.equal(restored.pendingDiscovery, undefined);
+});
+
 test("Burned Journal uses the shared acceptance queue and cannot duplicate on revisit or reload", () => {
   const before = library();
   const found = investigate(before, bookshelf.id, "burned-journal");

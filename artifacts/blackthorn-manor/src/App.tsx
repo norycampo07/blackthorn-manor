@@ -21,6 +21,7 @@ import { InvestigationLayer } from '@/components/investigation-layer';
 import { Memoranda } from '@/components/memoranda';
 import { INVESTIGATIONS, investigate, investigationsForRoom, type InvestigationHotspot } from '@/game/investigations';
 import { cluePresentationKind, isRetiredMemorandaEntry, RETIRED_MEMORANDA_CLUES } from '@/game/memoranda-policy';
+import { getAuthoredFamilyFragmentMemoranda } from '@/game/memoranda-content';
 import { HoverTooltips } from '@/components/hover-tooltips';
 import { TOOLTIPS, tooltip } from '@/game/tooltips';
 import { knownLocks } from '@/game/map-state';
@@ -672,7 +673,8 @@ function Game() {
   const roomScenes = investigationsForRoom(room.id).filter(scene => !scene.replaceChoiceId);
   const journal = Object.entries(game.journalEntries ?? {});
   const familyClues = game.clues.filter(id => !RETIRED_MEMORANDA_CLUES.has(id));
-  const fragmentDetails = (id: string) => journal.find(([, entry]) => entry.category === 'Family Fragments' && (entry.clueId === id || entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === id))?.[1];
+  const fragmentDetails = (id: string) => getAuthoredFamilyFragmentMemoranda(id)
+    ?? journal.find(([, entry]) => entry.category === 'Family Fragments' && (entry.clueId === id || entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === id))?.[1];
   return (<>
     <main inert={Boolean(activeScene)} aria-hidden={activeScene ? true : undefined} aria-busy={Boolean(fearTransition || luckTransition)} className={`game-screen fear-level-${game.fear}`}>
       <header className="game-top">

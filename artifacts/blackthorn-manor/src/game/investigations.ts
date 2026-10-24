@@ -60,14 +60,14 @@ export const INVESTIGATIONS: InvestigationScene[] = [{
       id: "ledger", tooltip: "Family Ledger", bounds: [33, 24, 38, 33],
       journal: {
         title: "Family Ledger", category: "Investigation Notes",
-        text: "Several entries have been removed.\nThe remaining entries suggest portions of Estate history have been deliberately concealed.",
+        text: "A surviving ledger records births, deaths, inheritances, and transfers across generations of the Blackthorn family.\n\nSeveral entries appear amended or overwritten, while a number of names cannot be found elsewhere in surviving family records.",
       },
     },
     {
       id: "atlas", tooltip: "Blackthorn Estate Atlas", bounds: [7, 15, 24, 32],
       journal: {
         title: "Estate Atlas", category: "Investigation Notes",
-        text: "Several locations have been circled repeatedly.\nOne area beyond the Chapel appears heavily annotated.",
+        text: "A collection of estate maps preserved across multiple generations.\n\nMarginal notes reference old structures, collapsed passages, and locations that no longer appear on modern plans of the Manor.",
       },
     },
     {
@@ -109,7 +109,7 @@ export const INVESTIGATIONS: InvestigationScene[] = [{
       id: "genealogy", tooltip: "Blackthorn Genealogy", bounds: [20, 5, 16, 24],
       journal: {
         title: "Blackthorn Genealogy", category: "Investigation Notes",
-        text: "The shelf's largest volume records generations of Blackthorn lineage.\n\nSeveral family members appear repeatedly in marginal notes while others have been deliberately crossed out.",
+        text: "A genealogical record tracing the lineage of the Blackthorn family.\n\nSeveral branches end unexpectedly, while a small number of names appear to have been deliberately removed from later copies.",
       },
     },
     {
@@ -131,7 +131,7 @@ export const INVESTIGATIONS: InvestigationScene[] = [{
       id: "correspondence", tooltip: "Sealed Correspondence", bounds: [20, 69, 16, 6],
       journal: {
         title: "Sealed Correspondence", category: "Investigation Notes",
-        text: "A sealed letter has been hidden among ordinary volumes.\n\nIts placement suggests it was concealed intentionally rather than stored.",
+        text: "A bundle of private correspondence exchanged between members of the Blackthorn family.\n\nSeveral letters discuss ongoing investigations beneath the Manor, though many references remain frustratingly incomplete.",
       },
     },
     {
@@ -223,12 +223,27 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
 export function migrateInvestigationJournal(state: GameState): GameState {
   const clues = new Set(state.clues.filter(id => id !== "family-ledger"));
   const journalEntries: Record<string, JournalEntry> = {};
+  const authoredNoteKeys = new Set([
+    "library-desk:ledger",
+    "library-desk:atlas",
+    "library-bookshelf:genealogy",
+    "library-bookshelf:correspondence",
+    "nursery-wooden-horse:saddle",
+  ]);
+  const configuredNote = (key: string) => authoredNoteKeys.has(key)
+    ? INVESTIGATIONS.flatMap(scene => scene.hotspots.map(hotspot => ({
+      key: `${scene.id}:${hotspot.id}`,
+      journal: hotspot.journal,
+    }))).find(entry => entry.key === key)?.journal
+    : undefined;
   for (const [key, entry] of Object.entries(state.journalEntries ?? {})) {
     if (entry.category !== "Investigation Notes" && (entry.clueId === "family-ledger" || entry.title === "Family Ledger")) continue;
     const category = (entry.category as string) === "Lore Fragments" ? "Family Fragments" : entry.category;
+    const authored = entry.category === "Investigation Notes" ? configuredNote(key) : undefined;
     journalEntries[key] = {
       ...entry, category,
       title: key === "library-desk:letter" ? "Letter to a Brother" : entry.title,
+      ...(authored ? { text: authored.text } : {}),
     };
     if (category === "Family Fragments") {
       const configured = INVESTIGATIONS.flatMap(scene => scene.hotspots.map(h => ({ key: `${scene.id}:${h.id}`, clueId: h.clueId }))).find(h => h.key === key);
