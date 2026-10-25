@@ -10,7 +10,7 @@ import { cluePresentationKind, isFamilyFragmentClue, isRetiredMemorandaEntry } f
 test("the five authored Family Fragments keep their existing clue IDs", () => {
   const expected = {
     "chapel-burial": "Chapel Burial",
-    "hidden-architecture": "Hidden Mechanism",
+    "hidden-architecture": "Hidden Architecture",
     "hidden-heir-page": "Hidden Heir Page",
     "first-heir-name": "First Heir Name",
     "blackthorn-portrait": "Blackthorn Portrait",

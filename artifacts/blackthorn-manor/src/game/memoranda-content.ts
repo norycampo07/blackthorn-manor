@@ -21,7 +21,7 @@ export const AUTHORED_FAMILY_FRAGMENT_MEMORANDA: Record<string, AuthoredMemorand
     text: "A burial register preserved beneath the Chapel records several Blackthorn interments.\n\nSome entries appear incomplete, and at least one burial lists no recovered remains.",
   },
   "hidden-architecture": {
-    title: "Hidden Mechanism",
+    title: "Hidden Architecture",
     text: "Annotated sketches from previous generations document architectural features that do not appear on any known estate plans.\n\nSeveral notes suggest portions of the Manor were constructed atop significantly older foundations.",
   },
   "hidden-heir-page": {
