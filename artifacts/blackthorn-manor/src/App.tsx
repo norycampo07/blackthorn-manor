@@ -20,8 +20,9 @@ import { SurvivalRecord } from '@/components/survival-record';
 import { InvestigationLayer } from '@/components/investigation-layer';
 import { Memoranda } from '@/components/memoranda';
 import { INVESTIGATIONS, investigate, investigationsForRoom, type InvestigationHotspot } from '@/game/investigations';
-import { cluePresentationKind, isRetiredMemorandaEntry, RETIRED_MEMORANDA_CLUES } from '@/game/memoranda-policy';
-import { getAuthoredFamilyFragmentMemoranda } from '@/game/memoranda-content';
+import { cluePresentationKind, isFamilyFragmentClue, isRetiredMemorandaEntry } from '@/game/memoranda-policy';
+import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE, getAuthoredFamilyFragmentMemoranda } from '@/game/memoranda-content';
+import { HIDDEN_HEIR_PAGE_POPUP_TEXT } from '@/game/luck-events';
 import { HoverTooltips } from '@/components/hover-tooltips';
 import { TOOLTIPS, tooltip } from '@/game/tooltips';
 import { knownLocks } from '@/game/map-state';
@@ -431,7 +432,10 @@ function Game() {
     if (next.lastLuck === game.lastLuck) { notify(next.lastEvent?.message ?? 'Fate is silent.'); return; }
     const reward = newReward(game, next, '');
     const dialog = luckResult(game, next, reward);
-    if (dialog.following) dialog.following = dialog.following.map(entry => ({ ...entry, story: dialog.story }));
+    if (dialog.following) dialog.following = dialog.following.map(entry => ({
+      ...entry,
+      story: entry.clueId === 'hidden-heir-page' ? HIDDEN_HEIR_PAGE_POPUP_TEXT : dialog.story,
+    }));
     setBattleRunning(false);
     setToast('');
     setLucky(false);
@@ -457,11 +461,15 @@ function Game() {
       ...next.inventory.filter(id => !previous.inventory.includes(id)).map(itemId => ({
         kind: 'item' as const, title: 'ITEM FOUND', story, itemId,
       })),
-      ...next.clues.filter(id => !previous.clues.includes(id)).map(clueId => ({
-        kind: cluePresentationKind(clueId),
-        title: cluePresentationKind(clueId) === 'fragment' ? 'FAMILY FRAGMENT DISCOVERED' : pretty(clueId),
-        story, clueId,
-      })),
+       ...next.clues.filter(id => !previous.clues.includes(id)).map(clueId => {
+         const note = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[clueId];
+         return {
+           kind: cluePresentationKind(clueId),
+           title: cluePresentationKind(clueId) === 'fragment' ? 'FAMILY FRAGMENT DISCOVERED' : pretty(clueId),
+           story, clueId,
+           ...(note ? { journalKey: note.journalKey, journalEntry: note.entry } : {}),
+         };
+       }),
       ...(next.pendingLuck ? [{ kind: 'luck' as const, title: next.pendingLuck.title, story: next.pendingLuck.story }] : []),
     ];
     const [first, ...following] = rewards;
@@ -672,7 +680,7 @@ function Game() {
   const activeScene = investigation && game.phase === 'playing' ? INVESTIGATIONS.find(scene => scene.id === investigation && scene.roomId === game.roomId) : undefined;
   const roomScenes = investigationsForRoom(room.id).filter(scene => !scene.replaceChoiceId);
   const journal = Object.entries(game.journalEntries ?? {});
-  const familyClues = game.clues.filter(id => !RETIRED_MEMORANDA_CLUES.has(id));
+  const familyClues = game.clues.filter(isFamilyFragmentClue);
   const fragmentDetails = (id: string) => getAuthoredFamilyFragmentMemoranda(id)
     ?? journal.find(([, entry]) => entry.category === 'Family Fragments' && (entry.clueId === id || entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === id))?.[1];
   return (<>
@@ -778,7 +786,7 @@ function Game() {
            const description = item.id === 'matchbox' ? `${charges ?? 7} dry matches remain.` : item.id === 'rusty-revolver' && used ? 'The single chamber is empty.' : item.description;
            return <article key={item.id} className={`inventory-item ${used ? 'used' : ''} ${legendary ? 'legendary-item' : ''}`}><div className="inventory-art"><ItemArt id={item.id} /></div><div><b>{item.name}</b><p>{description}</p>{chargeText && <small className="item-charge">{chargeText}</small>}{used && <small className="used-stamp">USED</small>}{legendary && <small className="legendary-stamp">LEGENDARY</small>}<button className="inventory-examine" aria-label={`Examine ${item.name}`} onClick={() => setDiscoveryDialog({ kind: 'examine', title: 'WHAT YOU CARRY', story: description, itemId: item.id })}>Examine <Eye size={12} /></button>{item.id.endsWith('-potion') && <button className="inventory-examine" disabled={charges === 0} onClick={() => drinkPotion(item.id)}>Use potion</button>}</div></article>;
           }) : <div className="panel-empty">Your pockets are empty.<br />The house has not offered anything yet.</div>}</div> : panel === 'clues' ? <Memoranda
-           fragments={game.clues.filter(id => !RETIRED_MEMORANDA_CLUES.has(id)).map(id => ({ id, title: fragmentDetails(id)?.title ?? pretty(id), subtitle: fragmentDetails(id)?.subtitle, text: fragmentDetails(id)?.text ?? (game.discoveries.length ? 'A fragment preserved from this visit to Blackthorn Manor.' : 'A trace in the family history.') }))}
+           fragments={game.clues.filter(isFamilyFragmentClue).map(id => ({ id, title: fragmentDetails(id)?.title ?? pretty(id), subtitle: fragmentDetails(id)?.subtitle, text: fragmentDetails(id)?.text ?? (game.discoveries.length ? 'A fragment preserved from this visit to Blackthorn Manor.' : 'A trace in the family history.') }))}
            notes={journal.filter(([, entry]) => entry.category === 'Investigation Notes' && !isRetiredMemorandaEntry(entry)).map(([id, entry]) => ({ id, title: entry.title, subtitle: entry.subtitle, text: entry.text }))}
         /> : <div className="panel-items">{['manor-explorer', 'ghost-hunter', 'fortunes-favorite', 'fearless', 'true-heir', 'blackthorn-slayer'].map(id => <article key={id} className={game.achievements.includes(id) ? 'earned-achievement' : 'locked-achievement'}><BadgeCheck /><div><b>{pretty(id)}</b><p>{game.achievements.includes(id) ? 'The House has marked this deed.' : 'The House has not yet been forced to remember this.'}</p></div></article>)}</div>}
       </section></div>}

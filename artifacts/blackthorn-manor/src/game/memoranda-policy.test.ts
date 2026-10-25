@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cluePresentationKind, isRetiredMemorandaEntry, RETIRED_MEMORANDA_CLUES, RETIRED_MEMORANDA_TITLES } from "./memoranda-policy";
+import {
+  cluePresentationKind,
+  isFamilyFragmentClue,
+  isRetiredMemorandaEntry,
+  INVESTIGATION_NOTE_CLUES,
+  RETIRED_MEMORANDA_CLUES,
+  RETIRED_MEMORANDA_TITLES,
+} from "./memoranda-policy";
 
 test("the agreed note-only Memoranda retirements are filtered by title", () => {
   assert.equal(RETIRED_MEMORANDA_TITLES.size, 26);
@@ -16,10 +23,15 @@ test("Red Bottle, Narrow Way, and Tunnel Map are clue state but hidden from Memo
   for (const clueId of RETIRED_MEMORANDA_CLUES) {
     assert.equal(isRetiredMemorandaEntry({ title: clueId, clueId }), true, clueId);
     assert.equal(cluePresentationKind(clueId), "discovery", clueId);
+    assert.equal(isFamilyFragmentClue(clueId), false, clueId);
   }
   for (const clueId of ["returning-footprints", "blackthorn-portrait", "mirror-memory", "hidden-heir-page",
     "first-heir-name", "ritual-memory", "counting-child", "warm-cradle", "hidden-architecture",
-    "music-box-tune", "chapel-burial", "crimson-eye-opened"]) {
+    "music-box-tune", "chapel-burial"]) {
     assert.equal(cluePresentationKind(clueId), "fragment", clueId);
+    assert.equal(isFamilyFragmentClue(clueId), true, clueId);
   }
+  assert.deepEqual([...INVESTIGATION_NOTE_CLUES], ["crimson-eye-opened"]);
+  assert.equal(cluePresentationKind("crimson-eye-opened"), "discovery");
+  assert.equal(isFamilyFragmentClue("crimson-eye-opened"), false);
 });

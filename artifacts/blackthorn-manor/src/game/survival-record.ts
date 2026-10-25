@@ -1,5 +1,6 @@
 import type { GameState } from "./engine";
 import { LUCK_ENCOUNTERS } from "./luck-events";
+import { isFamilyFragmentClue } from "./memoranda-policy";
 
 export type SurvivalRecordData = {
   playerName: string;
@@ -37,7 +38,7 @@ export function buildSurvivalRecord(game: GameState): SurvivalRecordData {
     outcome: dead ? deathCause(game) : game.ending === "true" ? "True Ending" : "Escaped",
     finalScore: game.score,
     areasExplored: new Set(game.visitedRooms).size,
-    fragmentsRecovered: game.clues.length,
+    fragmentsRecovered: game.clues.filter(isFamilyFragmentClue).length,
     fearRemaining: game.fear,
     monstersDefeated: new Set(game.defeatedMonsters).size,
     judgment,

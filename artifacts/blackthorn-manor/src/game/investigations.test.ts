@@ -3,6 +3,7 @@ import test from "node:test";
 import { createGame, getRoom, interact, loadGame, saveGame } from "./engine";
 import { INVESTIGATIONS, hotspotAvailable, investigate, investigationsForRoom } from "./investigations";
 import { acceptDiscovery } from "./discoveries";
+import { isFamilyFragmentClue } from "./memoranda-policy";
 
 function acceptAll(state: ReturnType<typeof createGame>) {
   while (state.pendingDiscovery) state = acceptDiscovery(state);
@@ -191,6 +192,7 @@ test("authored note migration updates only the five selected existing notes", ()
     "library-desk:atlas",
     "library-bookshelf:genealogy",
     "library-bookshelf:correspondence",
+    "library-bookshelf:lever",
     "nursery-wooden-horse:saddle",
   ];
   state.journalEntries = Object.fromEntries(noteKeys.map(key => {
@@ -207,7 +209,7 @@ test("authored note migration updates only the five selected existing notes", ()
   };
   state.investigationProgress = {
     "library-desk": ["ledger", "atlas"],
-    "library-bookshelf": ["genealogy", "correspondence"],
+    "library-bookshelf": ["genealogy", "correspondence", "lever"],
     "nursery-wooden-horse": ["saddle"],
   };
   state.clues = ["chapel-burial", "blackthorn-portrait"];
@@ -231,6 +233,69 @@ test("authored note migration updates only the five selected existing notes", ()
   assert.equal(restored.pendingDiscovery, undefined);
 });
 
+test("existing saves with the Distant Note receive the separate fitting note", () => {
+  const state = library();
+  state.discoveries = ["library-distant-note"];
+  state.investigationProgress = {};
+  assert.equal(saveGame(state), true);
+
+  const restored = loadGame()!;
+  const note = restored.journalEntries?.["library-bookshelf:lever"];
+  assert.equal(note?.title, "An Unusual Fitting");
+  assert.equal(note?.category, "Investigation Notes");
+  assert.match(note?.text ?? "", /No source could be identified/);
+  assert.deepEqual(restored.discoveries, ["library-distant-note", "library-bookshelves"]);
+  assert.deepEqual(restored.investigationProgress, {});
+  assert.deepEqual(restored.clues, state.clues);
+  assert.equal(restored.score, state.score);
+});
+
+test("existing Crimson Eye owners migrate to Investigation Notes without changing the clue", () => {
+  const state = library();
+  state.clues = ["crimson-eye-opened", "chapel-burial"];
+  state.discoveries = ["ritual-eye"];
+  state.journalEntries = {
+    "old-crimson-eye": {
+      title: "Crimson Eye Opened", text: "Old fragment copy.",
+      category: "Family Fragments", clueId: "crimson-eye-opened",
+    },
+  };
+  state.score = 425;
+  assert.equal(saveGame(state), true);
+
+  const restored = loadGame()!;
+  const note = restored.journalEntries?.["clue:crimson-eye-opened"];
+  assert.equal(note?.title, "Crimson Eye Opened");
+  assert.equal(note?.category, "Investigation Notes");
+  assert.equal(note?.clueId, "crimson-eye-opened");
+  assert.match(note?.text ?? "", /could not be reproduced/);
+  assert.equal(restored.journalEntries?.["old-crimson-eye"], undefined);
+  assert.deepEqual(restored.clues, state.clues);
+  assert.deepEqual(restored.discoveries, state.discoveries);
+  assert.equal(restored.score, state.score);
+  assert.equal(isFamilyFragmentClue("crimson-eye-opened"), false);
+});
+
+test("a saved pending Crimson Eye fragment becomes a note-recording discovery on load", () => {
+  const state = library();
+  state.score = 325;
+  state.pendingDiscovery = {
+    kind: "fragment", title: "FAMILY FRAGMENT DISCOVERED",
+    clueId: "crimson-eye-opened", story: "Old popup text.",
+  };
+  assert.equal(saveGame(state), true);
+
+  const restored = loadGame()!;
+  assert.equal(restored.pendingDiscovery?.kind, "discovery");
+  assert.equal(restored.pendingDiscovery?.title, "Crimson Eye Opened");
+  assert.equal(restored.pendingDiscovery?.journalKey, "clue:crimson-eye-opened");
+  assert.deepEqual(restored.clues, []);
+  const accepted = acceptDiscovery(restored);
+  assert.deepEqual(accepted.clues, ["crimson-eye-opened"]);
+  assert.equal(accepted.journalEntries?.["clue:crimson-eye-opened"]?.category, "Investigation Notes");
+  assert.equal(accepted.score, state.score);
+});
+
 test("Burned Journal uses the shared acceptance queue and cannot duplicate on revisit or reload", () => {
   const before = library();
   const found = investigate(before, bookshelf.id, "burned-journal");
@@ -248,13 +313,15 @@ test("Burned Journal uses the shared acceptance queue and cannot duplicate on re
   assert.equal(loadGame()!.clues.filter(id => id === "burned-journal").length, 1);
 });
 
-test("Distant Note is a saved discovery, not a path unlock, note, item or fragment", () => {
+test("Distant Note remains a saved discovery separate from the fitting note and path unlocks", () => {
   const before = library();
   const found = investigate(before, bookshelf.id, "lever");
   assert.equal(found.pendingDiscovery?.kind, "discovery");
   assert.equal(found.pendingDiscovery?.title, "Distant Note");
   assert.equal(found.pendingDiscovery?.investigationId, bookshelf.id);
   assert.equal(found.discoveries.includes("library-distant-note"), false);
+  assert.equal(found.journalEntries?.["library-bookshelf:lever"]?.title, "An Unusual Fitting");
+  assert.equal(found.journalEntries?.["library-bookshelf:lever"]?.category, "Investigation Notes");
   assert.doesNotMatch(found.pendingDiscovery!.story, /Music Room|Secret Tunnel/i);
   saveGame(found);
   const accepted = acceptDiscovery(loadGame()!);
@@ -262,7 +329,7 @@ test("Distant Note is a saved discovery, not a path unlock, note, item or fragme
   for (const field of ["unlockedRooms", "inventory", "clues", "score", "roomId", "fear", "luck"] as const) {
     assert.deepEqual(accepted[field], before[field]);
   }
-  assert.deepEqual(accepted.journalEntries, before.journalEntries ?? {});
+  assert.equal(accepted.journalEntries?.["library-bookshelf:lever"]?.title, "An Unusual Fitting");
   assert.equal(investigate(accepted, bookshelf.id, "lever"), accepted);
   saveGame(accepted);
   assert.ok(loadGame()!.discoveries.includes("library-distant-note"));

@@ -31,9 +31,14 @@ export const RETIRED_MEMORANDA_TITLES = new Set([
 
 export const RETIRED_MEMORANDA_CLUES = new Set(["red-bottle", "narrow-way", "tunnel-map"]);
 export const DISCOVERY_ONLY_CLUES = new Set(RETIRED_MEMORANDA_CLUES);
+export const INVESTIGATION_NOTE_CLUES = new Set(["crimson-eye-opened"]);
 
 export function cluePresentationKind(clueId: string): "discovery" | "fragment" {
-  return DISCOVERY_ONLY_CLUES.has(clueId) ? "discovery" : "fragment";
+  return DISCOVERY_ONLY_CLUES.has(clueId) || INVESTIGATION_NOTE_CLUES.has(clueId) ? "discovery" : "fragment";
+}
+
+export function isFamilyFragmentClue(clueId: string): boolean {
+  return !RETIRED_MEMORANDA_CLUES.has(clueId) && !INVESTIGATION_NOTE_CLUES.has(clueId);
 }
 
 export function isRetiredMemorandaEntry(entry: Partial<Pick<JournalEntry, "title" | "clueId">>): boolean {

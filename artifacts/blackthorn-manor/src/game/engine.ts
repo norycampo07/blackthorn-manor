@@ -13,7 +13,8 @@ import { COMBAT_ATMOSPHERE, combatDialogue, weaknessBonus } from "./combat-lore"
 import { availableLuckEvents, LUCK_ENCOUNTERS } from "./luck-events";
 import { INVESTIGATIONS, migrateInvestigationJournal, type JournalEntry } from "./investigations";
 import { reconcileExpansionJournal } from "./expansion-journal";
-import { DISCOVERY_ONLY_CLUES } from "./memoranda-policy";
+import { DISCOVERY_ONLY_CLUES, INVESTIGATION_NOTE_CLUES } from "./memoranda-policy";
+import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE } from "./memoranda-content";
 
 export type GamePhase = "playing" | "combat" | "dead" | "ending";
 export type Ending = "bad" | "good" | "true";
@@ -116,6 +117,18 @@ export type LeaderboardEntry = {
 function migratePendingDiscoveryPresentation(reward: PendingDiscovery | undefined): PendingDiscovery | undefined {
   if (!reward) return undefined;
   const following = reward.following?.map(entry => migratePendingDiscoveryPresentation(entry)!).filter(Boolean);
+  const authoredNote = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[reward.clueId ?? ""];
+  if (reward.clueId && INVESTIGATION_NOTE_CLUES.has(reward.clueId) && authoredNote) {
+    const title = reward.clueId.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+    return {
+      ...reward,
+      kind: "discovery",
+      title,
+      journalKey: authoredNote.journalKey,
+      journalEntry: authoredNote.entry,
+      following: following?.length ? following : undefined,
+    };
+  }
   if (reward.kind === "fragment" && DISCOVERY_ONLY_CLUES.has(reward.clueId ?? "")) {
     const title = (reward.clueId ?? "").split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
     return { ...reward, kind: "discovery", title, following: following?.length ? following : undefined };
@@ -262,7 +275,7 @@ export function enterRoom(state: GameState, roomId: string): GameState {
 const choiceEffects: Record<string, { item?: string; clue?: string; fear?: number; monster?: string; guard?: string; introduction?: string; score?: number; stamina?: number; unlock?: string; luckEvent?: string; text: string }> = {
   "archives-key": { item: "butler-key", text: "A heavy brass key bearing the inventory mark of Blackthorn Manor's chief steward. The metal shows clear signs of frequent use." },
   "gate-footprints": { clue: "returning-footprints", fear: 1, text: "The departing tracks end at the gate. The approaching ones are yours." },
-  "hall-portraits": { clue: "blackthorn-portrait", text: "The signet crest matches the shape of a scar in your palm." },
+  "hall-portraits": { clue: "blackthorn-portrait", text: "The crest appears again and again,\n\nunchanged by the passing generations." },
   "hall-drawer": { item: "matchbox", text: "You find a matchbox wrapped in a child's drawing." },
   "library-diary": { item: "ancient-diary", text: "The diary opens to a page written in your own hand." },
   "library-wall": { clue: "hollow-library-wall", unlock: "secret-tunnel", text: "Behind the atlas, a narrow seam runs down the wall. The masonry gives way." },

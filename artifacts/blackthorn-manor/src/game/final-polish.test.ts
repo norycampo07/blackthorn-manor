@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { combatTurn, createGame, queueLuckEncounter, testLuck, type GameState } from './engine';
+import { combatTurn, createGame, getChoiceDiscoveryText, queueLuckEncounter, testLuck, type GameState } from './engine';
 import { acceptDiscovery, stageDiscoveries } from './discoveries';
 import { luckResult, LUCK_FAILURE_TITLES, LUCK_SUCCESS_TITLES } from './luck-presentation';
+import { HIDDEN_HEIR_PAGE_POPUP_TEXT, LUCK_ENCOUNTERS } from './luck-events';
 import { buildSurvivalRecord } from './survival-record';
 
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
@@ -70,7 +71,8 @@ test('Luck reward result precedes saved item confirmation and credits exactly on
 });
 test('survival records have consistent fields and accomplishment counts, without totals', () => {
   const state = { ...createGame('Long Named Heir'), phase: 'ending' as const, ending: 'true' as const,
-    visitedRooms: ['front-gate', 'library', 'library'], clues: ['a', 'b'], defeatedMonsters: ['butler'], achievements: ['true-heir'] };
+    visitedRooms: ['front-gate', 'library', 'library'], clues: ['a', 'b', 'crimson-eye-opened', 'red-bottle'],
+    defeatedMonsters: ['butler'], achievements: ['true-heir'] };
   const record = buildSurvivalRecord(state);
   assert.equal(record.outcome, 'True Ending');
   assert.equal(record.areasExplored, 2);
@@ -80,6 +82,17 @@ test('survival records have consistent fields and accomplishment counts, without
   const dead = buildSurvivalRecord({ ...state, phase: 'dead', fear: 10 });
   assert.equal(dead.outcome, 'The Terror Becomes Unbearable');
   assert.equal(dead.judgment, 'Claimed');
+});
+
+test('approved popup copy preserves First Heir failure and removes player-scar references', () => {
+  const hiddenHeir = LUCK_ENCOUNTERS.find(event => event.id === 'bedroom-page')!;
+  const firstHeir = LUCK_ENCOUNTERS.find(event => event.id === 'tunnel-name')!;
+  assert.equal(hiddenHeir.success, HIDDEN_HEIR_PAGE_POPUP_TEXT);
+  assert.equal(hiddenHeir.failure, 'The paper turns to ash. You hear someone reading your name.');
+  assert.equal(firstHeir.success, 'First Heir Name\n\nThe name survived.\n\nWhatever accompanied it did not.');
+  assert.equal(firstHeir.failure, 'The stone slides shut. The name is spoken from inside the wall.');
+  assert.doesNotMatch(firstHeir.success, /scar/i);
+  assert.equal(getChoiceDiscoveryText('hall-portraits'), 'The crest appears again and again,\n\nunchanged by the passing generations.');
 });
 test('death records omit final NPC words and mechanical Luck banners', () => {
   const state = { ...createGame('Polish Test'), phase: 'dead' as const,

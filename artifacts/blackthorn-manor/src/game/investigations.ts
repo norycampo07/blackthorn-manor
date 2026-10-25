@@ -5,6 +5,7 @@ import { RELIC_INVESTIGATIONS } from "./relic-investigations";
 import { EXPANSION_INVESTIGATIONS } from "./expansion-investigations";
 import { ITEM_LOCK_MESSAGES } from "./content";
 import { isRetiredMemorandaEntry } from "./memoranda-policy";
+import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE } from "./memoranda-content";
 
 export type JournalEntry = {
   title: string;
@@ -138,6 +139,10 @@ export const INVESTIGATIONS: InvestigationScene[] = [{
       id: "lever", tooltip: "An unusual fitting", bounds: [84, 63, 5, 10],
       discoveryTitle: "Distant Note", discoveryId: "library-distant-note",
       completesChoiceId: "library-bookshelves",
+      journal: {
+        title: "An Unusual Fitting", category: "Investigation Notes",
+        text: "A small fitting concealed among the shelves responded when pressed.\n\nMoments later, a single piano note echoed from somewhere else within the Manor.\n\nNo source could be identified.",
+      },
       message: "You ease the concealed lever forward.\n\nFor a moment, nothing happens.\n\nThen, somewhere beyond the Library walls, a single piano note rings out.\n\nOne key.\n\nOne note.\n\nSilence follows.",
     },
   ],
@@ -228,6 +233,7 @@ export function migrateInvestigationJournal(state: GameState): GameState {
     "library-desk:atlas",
     "library-bookshelf:genealogy",
     "library-bookshelf:correspondence",
+    "library-bookshelf:lever",
     "nursery-wooden-horse:saddle",
   ]);
   const configuredNote = (key: string) => authoredNoteKeys.has(key)
@@ -238,6 +244,11 @@ export function migrateInvestigationJournal(state: GameState): GameState {
     : undefined;
   for (const [key, entry] of Object.entries(state.journalEntries ?? {})) {
     if (entry.category !== "Investigation Notes" && (entry.clueId === "family-ledger" || entry.title === "Family Ledger")) continue;
+    const entryClueId = entry.clueId ?? entry.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (entry.category !== "Investigation Notes" && AUTHORED_INVESTIGATION_NOTES_BY_CLUE[entryClueId]) {
+      clues.add(entryClueId);
+      continue;
+    }
     const category = (entry.category as string) === "Lore Fragments" ? "Family Fragments" : entry.category;
     const authored = entry.category === "Investigation Notes" ? configuredNote(key) : undefined;
     journalEntries[key] = {
@@ -251,6 +262,19 @@ export function migrateInvestigationJournal(state: GameState): GameState {
       clues.add(clueId);
       journalEntries[key].clueId = clueId;
     }
+  }
+  const fittingKey = "library-bookshelf:lever";
+  const fittingExamined = (state.investigationProgress?.["library-bookshelf"] ?? []).includes("lever")
+    || state.discoveries.includes("library-distant-note");
+  if (fittingExamined && !journalEntries[fittingKey]) {
+    const journal = configuredNote(fittingKey);
+    if (journal) journalEntries[fittingKey] = journal;
+  }
+  for (const [clueId, authored] of Object.entries(AUTHORED_INVESTIGATION_NOTES_BY_CLUE)) {
+    if (!clues.has(clueId)) continue;
+    const existingKey = Object.entries(journalEntries).find(([, entry]) =>
+      entry.category === "Investigation Notes" && entry.clueId === clueId)?.[0] ?? authored.journalKey;
+    journalEntries[existingKey] = authored.entry;
   }
   // A save may have paused on the obsolete room reward before acceptance.
   const removeObsoleteReward = (reward: NonNullable<GameState["pendingDiscovery"]>): GameState["pendingDiscovery"] => {
