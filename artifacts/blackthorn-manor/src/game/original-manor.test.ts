@@ -14,6 +14,7 @@ import {
 } from "./engine";
 import { getMapRoomGroups, getProgressiveMapDrawer } from "./map-navigation";
 import { ORIGINAL_MANOR_ROOMS } from "./original-manor-content";
+import { artForRoom } from "./artwork";
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
@@ -62,6 +63,24 @@ test("Original Manor rooms are grouped in both maps and region names remain prog
   assert.ok(drawer.regions.some(region => region.id === "original-manor"));
   assert.ok(!drawer.regions.flatMap(region => region.rooms).some(room => room.id === "stone-halls"));
   assert.ok(drawer.unmappedExits.some(room => room.id === "stone-halls"));
+});
+
+test("each Original Manor room resolves to its corresponding illustration", () => {
+  const roomArt: Record<string, string> = {
+    "ancient-entrance": "/images/ancient-entrance.webp",
+    "stone-halls": "/images/stone-halls.webp",
+    foundations: "/images/foundations.webp",
+    "ancient-well": "/images/ancient-well.webp",
+    "crypts-and-catacombs": "/images/crypts-and-catacombs.webp",
+    "keepers-chamber": "/images/keepers-chamber.webp",
+    "keepers-enclave": "/images/keepers-enclave.webp",
+    sanctuary: "/images/sanctuary.webp",
+    "winding-passages": "/images/winding-passages.webp",
+    "mysterious-room": "/images/mysterious-room.webp",
+  };
+  for (const [roomId, path] of Object.entries(roomArt)) {
+    assert.equal(artForRoom(roomId), path);
+  }
 });
 
 test("The Mysterious Room gate requires the puzzle, Keeper defeat, and True Eye", () => {
