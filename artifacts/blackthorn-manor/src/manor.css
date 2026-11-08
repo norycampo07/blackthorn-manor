@@ -229,6 +229,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 .story-choice.choice-locked .choice-label { color:#a89372; }
 .story-choice.choice-locked:hover { background:#38271f70; }
 .story-choice.choice-muted:hover .choice-label { color:#dcc9a1; }
+.story-choice.choice-changed { box-shadow:inset 2px 0 #b8995b66; animation:room-change-glow 2.8s ease-in-out infinite; }
+.story-choice.choice-changed .choice-label { color:#ddc69a; }
+.map-collapsed-icon { position:absolute; right:2px; bottom:2px; color:#c7a174; background:#282720; }
+.map-room.collapsed { border-style:dashed; border-color:#987c62; }
+.full-map-room.collapsed { border-color:#987c62; color:#a9947d; }
+@keyframes room-change-glow { 0%,100% { background:transparent; } 50% { background:#b8995b0e; } }
 .whisper-note-highlighted { border-color:#d0a66b !important; box-shadow:0 0 30px #d1a75b38; animation:whisper-reveal 1.2s ease-out; }
 .whisper-note-highlighted p { color:#ecd5aa; }
 .inventory-item { align-items:flex-start; }

@@ -88,7 +88,7 @@ test("Tower Observatory stays out of the Map Drawer, even in saves that visited 
   });
   const towerDrawer = getProgressiveMapDrawer(oldSaveInTower);
   assert.equal(towerDrawer.unmappedCurrentRoom, true);
-  assert.deepEqual(towerDrawer.unmappedExits.map(room => room.id), ["master-bedroom", "nursery", "ritual-chamber"]);
+  assert.deepEqual(towerDrawer.unmappedExits.map(room => room.id), ["master-bedroom", "nursery"]);
 });
 
 test("every current playable room except future Tower Observatory has a drawer region", () => {

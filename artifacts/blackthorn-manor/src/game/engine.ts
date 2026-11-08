@@ -15,6 +15,7 @@ import { INVESTIGATIONS, migrateInvestigationJournal, type JournalEntry } from "
 import { reconcileExpansionJournal } from "./expansion-journal";
 import { DISCOVERY_ONLY_CLUES, INVESTIGATION_NOTE_CLUES } from "./memoranda-policy";
 import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE } from "./memoranda-content";
+import { MYSTERIOUS_ROOM_GATE } from "./original-manor-content";
 
 export type GamePhase = "playing" | "combat" | "dead" | "ending";
 export type Ending = "bad" | "good" | "true";
@@ -78,6 +79,9 @@ export type GameState = {
   discoveries: string[];
   knownLockedChoices?: string[];
   investigationProgress?: Record<string, string[]>;
+  collapsedRooms?: string[];
+  roomEventFlags?: string[];
+  windingPassagesSolved?: boolean;
   journalEntries?: Record<string, JournalEntry>;
   TornJournalPageICollected?: boolean;
   TornJournalPageIICollected?: boolean;
@@ -139,7 +143,9 @@ function migratePendingDiscoveryPresentation(reward: PendingDiscovery | undefine
 const SAVE_KEY = "blackthorn-manor-save-v1";
 const LEADERBOARD_KEY = "blackthorn-manor-leaderboard-v1";
 const META_KEY = "blackthorn-manor-progress-v1";
-const ALL_ROOMS = ROOMS.map(room => room.id);
+// The Mysterious Room is registered now, but its route is intentionally
+// unreachable until later phases add the puzzle, Keeper, and True Eye content.
+const ALL_ROOMS = ROOMS.filter(room => room.id !== "mysterious-room").map(room => room.id);
 
 function readMeta(): { achievements: string[]; endingsUnlocked: Ending[]; identifiedPotions: string[] } {
   try {
@@ -219,6 +225,9 @@ export function createGame(username: string): GameState {
     clues: [],
     visitedRooms: ["front-gate"],
     discoveries: [],
+    collapsedRooms: [],
+    roomEventFlags: [],
+    windingPassagesSolved: false,
     defeatedMonsters: [],
     achievements: meta.achievements,
     endingsUnlocked: meta.endingsUnlocked,
@@ -242,10 +251,14 @@ export function getRoom(roomId: string): Room | undefined {
 export function isExitAvailable(state: GameState, roomId: string): boolean {
   const current = roomById(state.roomId);
   if (!current?.exits.includes(roomId)) return false;
+  if (roomId === "keepers-chamber" && (state.collapsedRooms ?? []).includes(roomId)) return false;
+  if (roomId === "mysterious-room"
+    && (state.roomId !== "winding-passages"
+      || !state.windingPassagesSolved
+      || !state.defeatedMonsters.includes(MYSTERIOUS_ROOM_GATE.keeperMonsterId)
+      || !state.inventory.includes(MYSTERIOUS_ROOM_GATE.trueEyeItemId))) return false;
   if (roomId === "hidden-passage" && state.roomId === "trophy-room" && !state.discoveries.includes("hidden-passage-unlocked")) return false;
   if (state.roomId === "cellar" && roomId === "secret-tunnel" && !state.inventory.includes("lantern")) return false;
-  if (state.roomId === "secret-tunnel" && roomId === "ritual-chamber" && !state.inventory.includes("rope")) return false;
-  if (roomId === "ritual-chamber" && state.roomId === "chapel" && !state.clues.includes("chapel-burial")) return false;
   if (roomId === "secret-tunnel" && state.roomId === "library" && !state.clues.includes("hollow-library-wall")) return false;
   if (roomId === "secret-tunnel" && state.roomId === "tower-observatory" && !state.clues.includes("star-door")) return false;
   return true;
@@ -256,14 +269,21 @@ export function enterRoom(state: GameState, roomId: string): GameState {
     return withEvent(state, "story", "The passage will not yield. The house keeps this way for another time.");
   }
   const firstVisit = !state.visitedRooms.includes(roomId);
+  const collapsesKeeperChamber = state.roomId === "keepers-chamber" && roomId === "stone-halls"
+    && !(state.collapsedRooms ?? []).includes("keepers-chamber");
   let next: GameState = {
     ...state,
     roomId,
+    collapsedRooms: collapsesKeeperChamber
+      ? [...new Set([...(state.collapsedRooms ?? []), "keepers-chamber"])]
+      : state.collapsedRooms ?? [],
     visitedRooms: firstVisit ? [...state.visitedRooms, roomId] : state.visitedRooms,
     score: state.score + (firstVisit ? 25 : -10),
     lastEvent: {
       type: "story",
-      message: firstVisit ? "The house takes note of your arrival. +25 ROOM DISCOVERY" : "The room seems smaller the second time. −10 for returning.",
+      message: collapsesKeeperChamber
+        ? "The chamber collapses behind you."
+        : firstVisit ? "The house takes note of your arrival. +25 ROOM DISCOVERY" : "The room seems smaller the second time. −10 for returning.",
       amount: firstVisit ? 25 : -10,
     },
   };
@@ -305,9 +325,6 @@ const choiceEffects: Record<string, { item?: string; clue?: string; fear?: numbe
     introduction: "The passage widens into a hidden chamber.\n\nSomething stirs in the darkness above.\n\nThe sound of wings fills the air.",
     text: "The passage opens into a chamber that has no door above." },
   "tunnel-listen": { fear: 1, text: "The whisper on the other side says: 'At last.' Then the wall goes quiet." },
-  "ritual-circle": { fear: 2, clue: "ritual-memory", text: "The circle remembers blood. A family gathering flashes behind your eyes." },
-  "ritual-eye": { clue: "crimson-eye-opened", score: 25, text: "The red gem settles into the stone. Beneath the floor, a second heartbeat stops." },
-  "ritual-call": { monster: "lord-blackthorn", text: "The portraits bow. Lord Blackthorn steps out of the darkest frame." },
   "tower-telescope": { clue: "star-door", unlock: "secret-tunnel", text: "The stars mark a hidden passage beneath the west wall." },
   "tower-chart": { clue: "thirteen-year-cycle", text: "Every thirteenth year, the same child returns to the house." },
   "tower-window": { fear: 1, clue: "manor-shadow", text: "The manor's shadow raises one hand in greeting." },
@@ -322,12 +339,16 @@ export function getChoiceDiscoveryText(choiceId: string) {
 }
 
 export function getChoiceReward(choiceId: string) {
+  const choice = ROOMS.flatMap(room => room.choices).find(entry => entry.id === choiceId);
+  if (choice?.placeholder) return { itemId: undefined, clueId: undefined };
   const effect = choiceEffects[choiceId];
   return { itemId: effect?.item, clueId: effect?.clue };
 }
 
 /** One meaningful outcome per room action; optional rewards never complete it. */
 export function getChoicePrimaryOutcome(choiceId: string): { kind: "item" | "fragment" | "discovery" | "encounter"; id?: string } {
+  const choice = ROOMS.flatMap(room => room.choices).find(entry => entry.id === choiceId);
+  if (choice?.placeholder) return { kind: "discovery" };
   const effect = choiceEffects[choiceId];
   if (effect?.guard) return { kind: "fragment", id: effect.clue };
   if (effect?.monster) return { kind: "encounter", id: effect.monster };
@@ -342,12 +363,26 @@ export function interact(state: GameState, choiceId: string): GameState {
   const room = roomById(state.roomId);
   const choice = room?.choices.find((entry) => entry.id === choiceId);
   if (!choice) return withEvent(state, "story", "The house does not answer that gesture.");
+  if (choice.requiresDefeatedMonster && !state.defeatedMonsters.includes(choice.requiresDefeatedMonster)) {
+    return withEvent(state, "story", "There is nothing new to examine here.");
+  }
   const hasRequiredItem = choice.requires
     ? state.inventory.includes(choice.requires) && (choice.requires !== "matchbox" || (state.itemCharges.matchbox ?? 0) > 0)
     : true;
   if (!hasRequiredItem) {
     return withEvent({ ...state, knownLockedChoices: [...new Set([...(state.knownLockedChoices ?? []), choiceId])] }, "story", `Something is missing. You need the ${itemById(choice.requires || "")?.name ?? choice.requires}.`);
   }
+  if (choice.oneTimeEvent) {
+    const flags = state.roomEventFlags ?? [];
+    if (flags.includes(choice.oneTimeEvent.id)) {
+      return withEvent(state, "story", choice.oneTimeEvent.repeatText ?? choice.description);
+    }
+    return withEvent({
+      ...state,
+      roomEventFlags: [...flags, choice.oneTimeEvent.id],
+    }, "story", choice.oneTimeEvent.text);
+  }
+  if (choice.placeholder) return withEvent(state, "story", choice.description);
   const investigation = INVESTIGATIONS.find(scene => scene.roomId === state.roomId && scene.replaceChoiceId === choiceId);
   if (investigation) return withEvent(state, "story", investigation.description);
   const effect = choiceEffects[choiceId];
@@ -777,6 +812,9 @@ export function loadGame(): GameState | null {
       identifiedPotions: [...new Set([...readMeta().identifiedPotions, ...(parsed.identifiedPotions ?? [])])],
       luckEventsSeen: Array.isArray(parsed.luckEventsSeen) ? parsed.luckEventsSeen : [],
       knownLockedChoices: Array.isArray(parsed.knownLockedChoices) ? parsed.knownLockedChoices : [],
+      collapsedRooms: Array.isArray(parsed.collapsedRooms) ? parsed.collapsedRooms : [],
+      roomEventFlags: Array.isArray(parsed.roomEventFlags) ? parsed.roomEventFlags : [],
+      windingPassagesSolved: parsed.windingPassagesSolved === true,
       investigationProgress: parsed.investigationProgress ?? {},
       journalEntries: parsed.journalEntries ?? {},
       combat: parsed.combat ? { ...parsed.combat, enemyMaxStamina: parsed.combat.enemyMaxStamina ?? (parsed.combat.enemyPhase === "demon" ? 10 : parsed.combat.monsterId === "lord-blackthorn" ? 6 : getMonster(parsed.combat.monsterId)?.stamina ?? parsed.combat.enemyStamina),

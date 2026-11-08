@@ -51,6 +51,14 @@ const MAP_ROOM_GROUPS: { id: string; title: string; roomIds: string[] }[] = [
     title: "Sacred & Below",
     roomIds: ["chapel", "cellar", "secret-tunnel", "hidden-passage", "ritual-chamber"],
   },
+  {
+    id: "original-manor",
+    title: "Original Manor",
+    roomIds: [
+      "ancient-entrance", "stone-halls", "keepers-chamber", "foundations", "ancient-well",
+      "crypts-and-catacombs", "keepers-enclave", "sanctuary", "winding-passages", "mysterious-room",
+    ],
+  },
 ];
 
 const MAP_DRAWER_REGIONS: { id: string; title: string; roomIds: string[] }[] = [
@@ -61,6 +69,14 @@ const MAP_DRAWER_REGIONS: { id: string; title: string; roomIds: string[] }[] = [
       "front-gate", "entrance-hall", "grand-staircase", "dining-room", "grand-ballroom", "music-room",
       "library", "kitchen", "servant-corridor", "butlers-office", "archives", "master-bedroom",
       "nursery", "guest-suite", "portrait-gallery", "chapel", "trophy-room", "hidden-passage", "barricaded-hall",
+    ],
+  },
+  {
+    id: "original-manor",
+    title: "Original Manor",
+    roomIds: [
+      "ancient-entrance", "stone-halls", "keepers-chamber", "foundations", "ancient-well",
+      "crypts-and-catacombs", "keepers-enclave", "sanctuary", "winding-passages", "mysterious-room",
     ],
   },
   {
@@ -144,10 +160,9 @@ const PROGRESSION_ROUTES: Record<string, string[]> = {
   "servant-corridor": ["butlers-office"],
   archives: ["trophy-room"],
   library: ["secret-tunnel"],
-  chapel: ["ritual-chamber"],
   cellar: ["secret-tunnel"],
-  "secret-tunnel": ["ritual-chamber"],
   "trophy-room": ["hidden-passage"],
+  "winding-passages": ["mysterious-room"],
 };
 
 // These connections primarily lead back through an already explored area.

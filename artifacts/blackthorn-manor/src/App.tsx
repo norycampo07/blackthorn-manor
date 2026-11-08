@@ -29,7 +29,7 @@ import { knownLocks } from '@/game/map-state';
 import { getLocalMapExits, getProgressiveMapDrawer, isMapDrawerRoomDiscovered } from '@/game/map-navigation';
 import { DEFEAT_TRANSITION_MS, defeatSnapshot, isFinalEnemyDefeat } from '@/game/encounter-transitions';
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, BookOpen, Compass, Eye, Heart, KeyRound, Map, Moon, Save,
+  ArrowLeft, ArrowRight, BadgeCheck, Ban, BookOpen, Compass, Eye, Heart, KeyRound, Map, Moon, Save,
   Shield, Skull, Sparkles, Swords, Volume2, VolumeX, Wind, X,
 } from 'lucide-react';
 import './manor.css';
@@ -93,7 +93,8 @@ function Game() {
     [game],
   );
   const monster = game?.combat ? getMonster(game.combat.monsterId) : undefined;
-  const currentChoices = room?.choices || [];
+  const currentChoices = (room?.choices || []).filter(choice =>
+    !choice.requiresDefeatedMonster || Boolean(game?.defeatedMonsters.includes(choice.requiresDefeatedMonster)));
 
   useEffect(() => {
     setLeaderboard(getLeaderboard());
@@ -366,13 +367,29 @@ function Game() {
   };
   const moveTo = (roomId: string) => {
     if (!game || transitionLocked.current) return;
+    const leavingKeeperChamber = game.roomId === 'keepers-chamber' && roomId === 'stone-halls';
     const next = enterRoom(game, roomId);
     const passageItem = next.roomId !== game.roomId
       ? game.roomId === 'cellar' && roomId === 'secret-tunnel' ? 'lantern'
-        : game.roomId === 'secret-tunnel' && roomId === 'ritual-chamber' ? 'rope' : undefined
+        : undefined
       : undefined;
     if (passageItem) next.usedItems = [...new Set([...next.usedItems, passageItem])];
-    applyResult(game, next, newReward(game, next, next.lastEvent?.message || ''), () => {
+    const rewardDialog = newReward(game, next, next.lastEvent?.message || '');
+    const collapseDialog: DiscoveryModal | undefined = leavingKeeperChamber ? {
+      kind: 'discovery',
+      title: 'THE CHAMBER COLLAPSES',
+      story: `As you step back into the Stone Halls, a deep rumble echoes behind you.
+
+Stone groans under impossible strain.
+
+By the time you turn around, dust and debris pour from the chamber entrance.
+
+Moments later, the passage collapses entirely, burying the Keeper's Chamber beneath tons of fallen stone.
+
+Whatever secrets remain within are lost forever.`,
+      following: rewardDialog ? [rewardDialog] : undefined,
+    } : undefined;
+    applyResult(game, next, collapseDialog ?? rewardDialog, () => {
       if (passageItem) showItemUse(passageItem);
     });
     setPanel(null);
@@ -712,7 +729,10 @@ function Game() {
               const repeated = game.discoveries.includes(choice.id);
               const guided = !repeated && ((guidance.investigation === 'gate' && room.id === 'front-gate' && choice.id === 'gate-footprints')
                 || (guidance.investigation === 'hall' && room.id === 'entrance-hall' && choice.id === 'hall-portraits'));
-              return <button className={`story-choice ${guided ? 'guidance-glow' : ''} ${missing ? 'choice-locked' : ''} ${repeated ? 'choice-muted' : ''}`} key={choice.id} data-investigation-id={investigationsForRoom(room.id).find(scene => scene.replaceChoiceId === choice.id)?.id} onClick={event => makeChoice(choice, event.currentTarget)}><span className="choice-index">0{index + 1}</span><span className="choice-body"><span className="choice-label">{choice.label}</span><small>{choice.description}{missing ? ' · The house keeps this from you' : repeated ? ' · Already explored — view discovery' : ''}</small></span>{missing ? <KeyRound size={16} /> : repeated ? <Eye size={16} /> : <ArrowRight size={17} />}</button>;
+              const changed = Boolean(choice.highlightWhenAvailable
+                && choice.oneTimeEvent
+                && !game.roomEventFlags?.includes(choice.oneTimeEvent.id));
+              return <button className={`story-choice ${guided ? 'guidance-glow' : ''} ${missing ? 'choice-locked' : ''} ${repeated ? 'choice-muted' : ''} ${changed ? 'choice-changed' : ''}`} key={choice.id} data-investigation-id={investigationsForRoom(room.id).find(scene => scene.replaceChoiceId === choice.id)?.id} onClick={event => makeChoice(choice, event.currentTarget)}><span className="choice-index">0{index + 1}</span><span className="choice-body"><span className="choice-label">{choice.label}</span><small>{choice.description}{missing ? ' · The house keeps this from you' : repeated ? ' · Already explored — view discovery' : ''}</small></span>{missing ? <KeyRound size={16} /> : repeated ? <Eye size={16} /> : <ArrowRight size={17} />}</button>;
             })}{roomScenes.map((scene, index) => {
               const found = game.investigationProgress?.[scene.id]?.length ?? 0;
               const visible = scene.hotspots.filter(h => !h.requires?.length || (h.requires ?? []).every(id => game.investigationProgress?.[scene.id]?.includes(id))).length;
@@ -728,7 +748,8 @@ function Game() {
             <div className="map-room map-room-main active" title={miniMapTooltip(room.id, room.id, true)}><span>{room.title.toUpperCase()}</span>{locks.some(lock => lock.roomId === room.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</div>
             {mapRooms.map((target, index) => {
               const discovered = game.visitedRooms.includes(target.id);
-              return <button key={target.id} disabled={!isExitAvailable(game, target.id)} className={`map-room map-node node-${index} ${discovered ? 'visited' : 'unexplored'}`} onClick={() => moveTo(target.id)} title={miniMapTooltip(target.id, room.id, discovered)}>{discovered ? target.title.toUpperCase() : 'UNKNOWN'}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</button>;
+              const collapsed = (game.collapsedRooms ?? []).includes(target.id);
+              return <button key={target.id} disabled={!isExitAvailable(game, target.id)} aria-label={collapsed ? `${target.title}, collapsed` : undefined} className={`map-room map-node node-${index} ${discovered ? 'visited' : 'unexplored'} ${collapsed ? 'collapsed' : ''}`} onClick={() => moveTo(target.id)} title={miniMapTooltip(target.id, room.id, discovered)}>{discovered ? target.title.toUpperCase() : 'UNKNOWN'}{collapsed && <Ban className="map-collapsed-icon" size={11} aria-label="Collapsed room" />}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</button>;
             })}
             {mapRooms.map((target, index) => <div key={`route-${target.id}`} className={`map-path dynamic-path path-${index} ${game.visitedRooms.includes(target.id) ? '' : 'unexplored'}`} />)}
           </div>
@@ -748,8 +769,9 @@ function Game() {
             {mapOverflowPreviewOpen && <div className="map-overflow-list" aria-label="Additional connected rooms" style={{ gridTemplateColumns: `repeat(${Math.min(OVERFLOW_ROOM_COLUMNS, additionalMapRooms.length)}, 56px)` }}>
               {additionalMapRooms.map(target => {
                 const visited = game.visitedRooms.includes(target.id);
-                return <button key={target.id} disabled={!isExitAvailable(game, target.id)} className={`map-room map-node map-overflow-room ${visited ? 'visited' : 'unexplored'}`} onClick={() => moveTo(target.id)} title={miniMapTooltip(target.id, room.id, visited)}>
-                  {visited ? target.title.toUpperCase() : 'UNKNOWN'}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}
+                const collapsed = (game.collapsedRooms ?? []).includes(target.id);
+                return <button key={target.id} disabled={!isExitAvailable(game, target.id)} aria-label={collapsed ? `${target.title}, collapsed` : undefined} className={`map-room map-node map-overflow-room ${visited ? 'visited' : 'unexplored'} ${collapsed ? 'collapsed' : ''}`} onClick={() => moveTo(target.id)} title={miniMapTooltip(target.id, room.id, visited)}>
+                  {visited ? target.title.toUpperCase() : 'UNKNOWN'}{collapsed && <Ban className="map-collapsed-icon" size={11} aria-label="Collapsed room" />}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}
                 </button>;
               })}
             </div>}
@@ -770,7 +792,8 @@ function Game() {
              const visited = game.visitedRooms.includes(entry.id);
              const current = game.roomId === entry.id;
               const discovered = isMapDrawerRoomDiscovered(game, entry.id);
-              return <button key={entry.id} disabled={!available && !current} className={`full-map-room ${visited ? 'visited' : ''} ${current ? 'here' : ''}`} onClick={() => current ? setPanel(null) : moveTo(entry.id)}><b>{entry.title}{locks.some(lock => lock.roomId === entry.id) && <KeyRound size={13} aria-label="Known locked interaction" style={{ marginLeft: 8 }} />}</b><small>{current ? 'YOU ARE HERE' : available ? 'PASSAGE OPEN' : visited ? 'NO OPEN PASSAGE' : discovered ? 'PASSAGE FOUND' : 'UNREVEALED'}</small></button>;
+              const collapsed = (game.collapsedRooms ?? []).includes(entry.id);
+              return <button key={entry.id} disabled={!available && !current} className={`full-map-room ${visited ? 'visited' : ''} ${current ? 'here' : ''} ${collapsed ? 'collapsed' : ''}`} onClick={() => current ? setPanel(null) : moveTo(entry.id)}><b>{entry.title}{collapsed ? <Ban size={13} aria-label="Collapsed" style={{ marginLeft: 8 }} /> : locks.some(lock => lock.roomId === entry.id) && <KeyRound size={13} aria-label="Known locked interaction" style={{ marginLeft: 8 }} />}</b><small>{current ? 'YOU ARE HERE' : collapsed ? 'COLLAPSED' : available ? 'PASSAGE OPEN' : visited ? 'NO OPEN PASSAGE' : discovered ? 'PASSAGE FOUND' : 'UNREVEALED'}</small></button>;
            })}
           </section>)}{(mapDrawer.unmappedExits.length > 0 || mapDrawer.unmappedCurrentRoom) && <section className="full-map-group full-map-unmapped" aria-labelledby="map-unmapped-title">
             <h2 id="map-unmapped-title" className="full-map-group-title">Unmapped passages</h2>

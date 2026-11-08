@@ -1,4 +1,5 @@
 import { EXPANSION_LINKS, EXPANSION_ROOMS } from "./expansion-content";
+import { ORIGINAL_MANOR_ROOM_OVERRIDES, ORIGINAL_MANOR_ROOMS } from "./original-manor-content";
 
 export type StoryChoice = {
   id: string;
@@ -6,6 +7,14 @@ export type StoryChoice = {
   description: string;
   requires?: string;
   once?: boolean;
+  placeholder?: boolean;
+  requiresDefeatedMonster?: string;
+  highlightWhenAvailable?: boolean;
+  oneTimeEvent?: {
+    id: string;
+    text: string;
+    repeatText?: string;
+  };
 };
 
 export type Room = {
@@ -190,6 +199,12 @@ export const ROOMS: Room[] = [
 
 for (const room of ROOMS) room.exits.push(...(EXPANSION_LINKS[room.id] ?? []));
 ROOMS.push(...EXPANSION_ROOMS);
+ROOMS.push(...ORIGINAL_MANOR_ROOMS);
+
+for (const [roomId, overrides] of Object.entries(ORIGINAL_MANOR_ROOM_OVERRIDES)) {
+  const room = ROOMS.find((entry) => entry.id === roomId);
+  if (room) Object.assign(room, overrides);
+}
 
 export const MONSTERS: Monster[] = [
   { id: "butler", name: "The Butler", skill: 7, stamina: 8, description: "His white gloves are spotless. His face is not.", fearAttack: 1, special: "Confusion: a lost round may make you strike at a memory instead." },
