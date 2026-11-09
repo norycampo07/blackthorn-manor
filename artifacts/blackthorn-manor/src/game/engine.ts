@@ -87,6 +87,8 @@ export type GameState = {
   TornJournalPageIICollected?: boolean;
   TornJournalPageIIICollected?: boolean;
   memorandaUnread?: boolean;
+  memorandaNewEntryIds?: string[];
+  pocketsNewItemIds?: string[];
   pendingEncounter?: { choiceId: string; monsterId: string; stage: "intro" | "combat" };
   defeatedMonsters: string[];
   achievements: string[];
@@ -225,6 +227,8 @@ export function createGame(username: string): GameState {
     clues: [],
     visitedRooms: ["front-gate"],
     discoveries: [],
+    memorandaNewEntryIds: [],
+    pocketsNewItemIds: [],
     collapsedRooms: [],
     roomEventFlags: [],
     windingPassagesSolved: false,
@@ -252,6 +256,10 @@ export function isExitAvailable(state: GameState, roomId: string): boolean {
   const current = roomById(state.roomId);
   if (!current?.exits.includes(roomId)) return false;
   if (roomId === "keepers-chamber" && (state.collapsedRooms ?? []).includes(roomId)) return false;
+  if (roomId === "ritual-chamber" && state.roomId === "sanctuary"
+    && !state.discoveries.includes("sanctuary-stone-slab")) return false;
+  if (roomId === "ritual-chamber" && state.roomId === "winding-passages"
+    && !state.windingPassagesSolved) return false;
   if (roomId === "mysterious-room"
     && (state.roomId !== "winding-passages"
       || !state.windingPassagesSolved
@@ -270,6 +278,7 @@ export function enterRoom(state: GameState, roomId: string): GameState {
   }
   const firstVisit = !state.visitedRooms.includes(roomId);
   const collapsesKeeperChamber = state.roomId === "keepers-chamber" && roomId === "stone-halls"
+    && state.inventory.includes("unknown-key")
     && !(state.collapsedRooms ?? []).includes("keepers-chamber");
   let next: GameState = {
     ...state,
@@ -292,7 +301,24 @@ export function enterRoom(state: GameState, roomId: string): GameState {
   return maybeWhisper(next);
 }
 
-const choiceEffects: Record<string, { item?: string; clue?: string; fear?: number; monster?: string; guard?: string; introduction?: string; score?: number; stamina?: number; unlock?: string; luckEvent?: string; text: string }> = {
+type ChoiceEffect = {
+  item?: string;
+  randomItems?: string[];
+  clue?: string;
+  fear?: number;
+  monster?: string;
+  guard?: string;
+  introduction?: string;
+  score?: number;
+  stamina?: number;
+  unlock?: string;
+  luckEvent?: string;
+  title?: string;
+  fearText?: string;
+  text: string;
+};
+
+const choiceEffects: Record<string, ChoiceEffect> = {
   "archives-key": { item: "butler-key", text: "A heavy brass key bearing the inventory mark of Blackthorn Manor's chief steward. The metal shows clear signs of frequent use." },
   "gate-footprints": { clue: "returning-footprints", fear: 1, text: "The departing tracks end at the gate. The approaching ones are yours." },
   "hall-portraits": { clue: "blackthorn-portrait", text: "The crest appears again and again,\n\nunchanged by the passing generations." },
@@ -332,17 +358,112 @@ const choiceEffects: Record<string, { item?: string; clue?: string; fear?: numbe
   "garden-roses": { item: "lantern", text: "Several wild rose vines have climbed the pedestal.\n\nAmong the branches, something metallic catches the light." },
   "ballroom-floor": { fear: 1, text: "The scrape of shoes crosses the floor beside you. Dust stirs in an empty place, then settles." },
   "music-stand": { fear: 1, text: "A single note sounds behind you. The instrument remains still. You wait for another note. It does not come." },
+  "ancient-entrance-upper-walkways": {
+    title: "Ruined walkways rise high above the hall.",
+    text: "Your attention drifts toward the upper reaches of the hall.\n\nAmong the ruined walkways high above, a distant figure stands motionless. Too far away to make out clearly, the figure appears to be watching the hall below.\n\nFor several moments, the figure never moves.\nWhen you look again, it is gone.\nThe walkway stands empty.\n\nPerhaps it was never there at all.",
+  },
+  "ancient-entrance-broken-statue": {
+    title: "Fragments of a damaged statue rest against the wall.",
+    text: "Only portions of the statue remain intact.\n\nThe figure it once depicted can no longer be identified. The head and much of the upper body have been lost, leaving weathered fragments scattered around its base.\nWhoever stood here was important enough to be remembered in stone.",
+  },
+  "ancient-entrance-pillars": {
+    luckEvent: "ancient-entrance-pillars", title: "Massive pillars support the ancient hall.",
+    text: "The pillars are unlike anything found within the Blackthorn Wing.\n\nTheir proportions are different. Their construction feels older.\nWhatever builders raised this hall worked according to principles no longer seen elsewhere within the estate.",
+  },
+  "stone-halls-wall-panel": {
+    clue: "defaced-figure", title: "Defaced Figure",
+    text: "The stonework surrounding the panel bears signs of deliberate force.\n\nChunks of carved stone have been removed, exposing layers hidden beneath the surface. Whatever once occupied this section of the wall was not lost to age alone.",
+  },
+  "stone-halls-upper-galleries": {
+    title: "Empty Galleries",
+    text: "Stone walkways circle the upper reaches of the chamber, disappearing into shadow between supporting arches.\nFrom below, they appear far too narrow for comfort.\n\nYou find yourself wondering who once stood there and what purpose the galleries served.",
+  },
+  "foundations-stone-channels": {
+    clue: "stone-channels", title: "Hidden Purpose",
+    text: "Shallow channels have been carved into the stone floor and walls throughout the chamber.\n\nThe channels connect sections of the room in ways that seem intentional, extending beyond visible portions of the foundations.",
+  },
+  "foundations-support-columns": {
+    title: "Built to Endure",
+    text: "The massive support columns show remarkably little damage despite the age of the chamber.\n\nDeep cracks mark portions of the surrounding walls, yet the columns themselves remain largely intact.",
+  },
+  "ancient-well-stones": {
+    title: "Endless Depths",
+    text: "Looking over the edge reveals nothing beyond darkness.\n\nNo matter how long you stare into the depths, it is impossible to judge how far the shaft descends.",
+  },
+  "ancient-well-offering-shelf": {
+    randomItems: ["clear-potion", "blue-potion", "green-potion", "purple-potion"],
+    title: "Forgotten Offerings",
+    text: "A narrow shelf has been built into the stone beside the well.\n\nMost of the objects once left here have long since decayed.\nOne item, however, remains untouched.",
+  },
+  "crypts-burial-alcoves": {
+    luckEvent: "crypt-burial-alcoves", title: "Forgotten Rest",
+    text: "Rows of burial alcoves line the surrounding walls.\nMost now stand empty or collapsed.\nOthers remain sealed behind stone so weathered that even the names once carved upon them have disappeared.",
+  },
+  "keepers-chamber-shelves": {
+    title: "Faded Records",
+    text: "The shelves contain the remains of countless records and journals.\n\nMost have not survived the passage of time. Pages crumble at the slightest touch, while entire volumes have collapsed into little more than dust.",
+  },
+  "keepers-chamber-desk": {
+    item: "purple-potion", title: "Forgotten Supplies",
+    text: "The desk has been left untouched for centuries.\n\nOne item, however, remains intact.",
+  },
+  "keepers-chamber-hooded-figure": {
+    item: "unknown-key", clue: "keepers-records", fear: 1, title: "The Last Keeper",
+    text: "The solitary figure remains motionless before the chamber wall.\nAs your hand touches its shoulder, the cloak collapses at the slightest contact.\n\nBeneath the falling dust and fabric, something solid remains.\nA metal key and an old journal rest among the remains.",
+    fearText: "As the remains collapse, a sudden wave of unease washes over you.",
+  },
+  "keepers-enclave-registry": {
+    clue: "those-who-came-before", title: "Those Who Came Before",
+    text: "Several names throughout the registry have been marked and underlined by a later reader.",
+  },
+  "keepers-enclave-brazier": {
+    clue: "gathered-around-the-flame", title: "Gathered Around the Flame",
+    text: "The entire chamber appears arranged around the massive brazier at its center.",
+  },
+  "keepers-enclave-workstations": {
+    title: "Work Left Behind",
+    text: "The surrounding workstations appear to have been abandoned in an orderly manner.\n\nWhatever interrupted the work carried out here, it did not happen suddenly.",
+  },
+  "sanctuary-dais": {
+    clue: "prayer-plaque", title: "Prayer Plaque",
+    text: "A weathered plaque attached to the stone chest bears an inscription whose meaning is no longer entirely clear.",
+  },
+  "sanctuary-stone-slab": {
+    title: "Hidden Below",
+    text: "Running your hand across the weathered stone, you notice a narrow seam hidden within its surface.\n\nA section appears capable of moving.\n\nBeyond the gap lies darkness.",
+  },
+  "sanctuary-candles": {
+    fear: 1, title: "Still Burning",
+    text: "Small candles flicker throughout the sanctuary.\nTheir flames burn steadily despite the age and isolation of the chamber.",
+    fearText: "As you watch, one of the candles suddenly extinguishes itself.\nSeveral moments later, another follows.\nThen another.\nOne by one, the flames begin to die throughout the sanctuary.\n\nThe chamber grows noticeably darker.",
+  },
+  "ritual-chamber-approach-circle": {
+    clue: "forbidden-ritual", fear: 1, title: "Forbidden Ritual",
+    text: "The carved grooves forming the circle are filled with a dark substance resembling dried wax.\n\nAs you step inside, a faint warmth rises through the stone beneath your feet.\n\nFor a moment, it feels as though a second heartbeat answers your own.",
+    fearText: "The warmth beneath your feet grows stronger.\nFor an instant, the chamber around you disappears.\nYou stand elsewhere.\n\nA crowd surrounds the circle.\nEvery face is turned toward you.\n\nThen the vision vanishes.\nThe chamber is empty once more.",
+  },
+  "ritual-chamber-red-eye": {
+    clue: "crimson-eye-opened", luckEvent: "ritual-red-eye", title: "The Crimson Eye Opens",
+    text: "The Red Gem settles into the hollow eye.\n\nA faint tremor passes through the chamber.\nSomewhere beneath the stone floor, a second heartbeat suddenly stops.",
+  },
 };
 
 export function getChoiceDiscoveryText(choiceId: string) {
-  return choiceEffects[choiceId]?.text;
+  const choice = ROOMS.flatMap(room => room.choices).find(entry => entry.id === choiceId);
+  return choice?.discoveryCard && choice.oneTimeEvent?.text
+    ? choice.oneTimeEvent.text
+    : choiceEffects[choiceId]?.text;
+}
+
+export function getChoiceDiscoveryTitle(choiceId: string) {
+  return choiceEffects[choiceId]?.title;
 }
 
 export function getChoiceReward(choiceId: string) {
   const choice = ROOMS.flatMap(room => room.choices).find(entry => entry.id === choiceId);
   if (choice?.placeholder) return { itemId: undefined, clueId: undefined };
   const effect = choiceEffects[choiceId];
-  return { itemId: effect?.item, clueId: effect?.clue };
+  return { itemId: effect?.item ?? effect?.randomItems?.[0], clueId: effect?.clue };
 }
 
 /** One meaningful outcome per room action; optional rewards never complete it. */
@@ -354,6 +475,7 @@ export function getChoicePrimaryOutcome(choiceId: string): { kind: "item" | "fra
   if (effect?.monster) return { kind: "encounter", id: effect.monster };
   if (effect?.unlock) return { kind: "fragment", id: effect.unlock };
   if (effect?.item) return { kind: "item", id: effect.item };
+  if (effect?.randomItems?.length) return { kind: "item" };
   if (effect?.clue) return { kind: "fragment", id: effect.clue };
   return { kind: "discovery" };
 }
@@ -380,6 +502,9 @@ export function interact(state: GameState, choiceId: string): GameState {
     return withEvent({
       ...state,
       roomEventFlags: [...flags, choice.oneTimeEvent.id],
+      discoveries: choice.discoveryCard
+        ? [...new Set([...state.discoveries, choice.id])]
+        : state.discoveries,
     }, "story", choice.oneTimeEvent.text);
   }
   if (choice.placeholder) return withEvent(state, "story", choice.description);
@@ -395,8 +520,16 @@ export function interact(state: GameState, choiceId: string): GameState {
     if (event.randomItems?.length && event.randomItems.every(id => state.inventory.includes(id))) {
       return withEvent(state, "story", "Your pockets already hold each kind of intact vial found here. You leave the supplies undisturbed.");
     }
+    const discoveries = event.choiceId
+      ? [...new Set([...state.discoveries, event.choiceId])]
+      : state.discoveries;
+    const usedItems = event.choiceId && choice.requires
+      ? [...new Set([...state.usedItems, choice.requires])]
+      : state.usedItems;
     return maybeWhisper({
       ...state,
+      discoveries,
+      usedItems,
       pendingLuck: { id: event.id, title: event.title, story: event.story },
       lastEvent: { type: "luck", message: event.story },
     });
@@ -420,19 +553,25 @@ export function interact(state: GameState, choiceId: string): GameState {
     score: state.score + (effect.score ?? 0),
     lastEvent: { type: "story", message: effect.text, ...(effect.score ? { amount: effect.score } : {}) },
   };
-  if (effect.item && !next.inventory.includes(effect.item)) {
-    const bonus = effect.item === "blackthorn-dagger" ? 150 : 100;
+  const availableRandomItems = effect.randomItems?.filter(id => !next.inventory.includes(id));
+  const rewardItem = effect.item && !next.inventory.includes(effect.item)
+    ? effect.item
+    : availableRandomItems?.length
+      ? availableRandomItems[Math.floor(Math.random() * availableRandomItems.length)]
+      : undefined;
+  if (rewardItem) {
+    const bonus = rewardItem === "blackthorn-dagger" ? 150 : 100;
     next = {
       ...next,
-      inventory: [...next.inventory, effect.item],
-      itemCharges: effect.item === "matchbox" ? { ...next.itemCharges, matchbox: 7 } : next.itemCharges,
+      inventory: [...next.inventory, rewardItem],
+      itemCharges: rewardItem === "matchbox" ? { ...next.itemCharges, matchbox: 7 } : next.itemCharges,
       score: next.score + bonus,
-      lastEvent: { type: "item", message: `Found ${itemById(effect.item)?.name ?? effect.item}. +${bonus} SECRET ITEM`, amount: bonus },
+      lastEvent: { type: "item", message: `Found ${itemById(rewardItem)?.name ?? rewardItem}. +${bonus} SECRET ITEM`, amount: bonus },
     };
   }
   if (effect.unlock) next = { ...next, clues: [...new Set([...next.clues, effect.unlock])] };
   if (effect.stamina) next = { ...next, stamina: Math.min(Math.max(25, next.stamina), next.stamina + effect.stamina) };
-  if (effect.fear) next = addFear(next, effect.fear, effect.text);
+  if (effect.fear) next = addFear(next, effect.fear, effect.fearText ?? effect.text);
   if (effect.monster && next.phase !== "dead") next = startCombat(next, effect.monster);
   next = updateAchievements(next);
   if (Math.random() < 0.08 && next.phase === "playing") next = queueLuckEncounter(next);
@@ -674,6 +813,7 @@ export function testLuck(state: GameState): GameState {
   }
   const damage = (event.damage ?? 0) + (state.fear >= 7 && event.damage ? 1 : 0);
   next.stamina = Math.max(0, next.stamina - damage);
+  if (event.clueOnFailure) next.clues = [...new Set([...next.clues, event.clueOnFailure])];
   const cause = `${next.lastLuck!.message}${damage ? ` −${damage} STAMINA.` : ""}`;
   if (event.fear) next = addFear(next, event.fear + (state.fear >= 7 ? 1 : 0), cause);
   else next = withEvent(next, "misfortune", cause);
@@ -806,15 +946,23 @@ export function loadGame(): GameState | null {
     if (!parsed || typeof parsed.username !== "string" || !roomById(parsed.roomId) || !Array.isArray(parsed.inventory)) return null;
     const migrated = migrateInvestigationJournal({
       ...parsed,
+      discoveries: [...new Set([
+        ...(Array.isArray(parsed.discoveries) ? parsed.discoveries : []),
+        ...((parsed.roomEventFlags ?? []).includes("caretaker-sighting-1") ? ["ancient-entrance-upper-walkways"] : []),
+      ])],
       usedItems: Array.isArray(parsed.usedItems) ? parsed.usedItems : [],
       itemCharges: { matchbox: 7, "rusty-revolver": 1, ...(parsed.itemCharges ?? {}) },
       whisperCount: Number.isFinite(parsed.whisperCount) ? parsed.whisperCount : 0,
       identifiedPotions: [...new Set([...readMeta().identifiedPotions, ...(parsed.identifiedPotions ?? [])])],
       luckEventsSeen: Array.isArray(parsed.luckEventsSeen) ? parsed.luckEventsSeen : [],
       knownLockedChoices: Array.isArray(parsed.knownLockedChoices) ? parsed.knownLockedChoices : [],
-      collapsedRooms: Array.isArray(parsed.collapsedRooms) ? parsed.collapsedRooms : [],
+      collapsedRooms: Array.isArray(parsed.collapsedRooms)
+        ? parsed.collapsedRooms.filter(id => id !== "keepers-chamber" || parsed.inventory.includes("unknown-key"))
+        : [],
       roomEventFlags: Array.isArray(parsed.roomEventFlags) ? parsed.roomEventFlags : [],
       windingPassagesSolved: parsed.windingPassagesSolved === true,
+      memorandaNewEntryIds: Array.isArray(parsed.memorandaNewEntryIds) ? parsed.memorandaNewEntryIds : [],
+      pocketsNewItemIds: Array.isArray(parsed.pocketsNewItemIds) ? parsed.pocketsNewItemIds : [],
       investigationProgress: parsed.investigationProgress ?? {},
       journalEntries: parsed.journalEntries ?? {},
       combat: parsed.combat ? { ...parsed.combat, enemyMaxStamina: parsed.combat.enemyMaxStamina ?? (parsed.combat.enemyPhase === "demon" ? 10 : parsed.combat.monsterId === "lord-blackthorn" ? 6 : getMonster(parsed.combat.monsterId)?.stamina ?? parsed.combat.enemyStamina),

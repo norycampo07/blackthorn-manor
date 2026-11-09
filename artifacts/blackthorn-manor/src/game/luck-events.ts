@@ -1,7 +1,7 @@
 export type LuckEncounter = {
   id: string; room: string; title: string; story: string; success: string; failure: string;
-  item?: string; clue?: string; damage?: number; fear?: number; secret?: boolean;
-  randomItems?: string[]; actionOnly?: boolean;
+  item?: string; clue?: string; clueOnFailure?: string; damage?: number; fear?: number; secret?: boolean;
+  randomItems?: string[]; actionOnly?: boolean; choiceId?: string;
 };
 export const HIDDEN_HEIR_PAGE_POPUP_TEXT = "Someone went to great lengths to remove this page.\n\nOr perhaps to preserve it.";
 
@@ -37,6 +37,24 @@ export const LUCK_ENCOUNTERS: LuckEncounter[] = [
     story: "A damp board bends beneath your weight. Black water moves below the gap.",
     success: "You step onto a sound beam before the board breaks.",
     failure: "The board gives way. Cold water closes around your ankle before you pull yourself free.", damage: 1, fear: 1 },
+  { id: "ancient-entrance-pillars", room: "ancient-entrance", title: "THE FALLING ARCH",
+    story: "As you study the pillars, a sharp crack echoes through the hall. Stone shifts high above you.",
+    success: "You throw yourself clear as the central arch collapses. Dust fills the hall; the upper walkways remain above you.",
+    failure: "A falling stone strikes your shoulder before you dive clear. The central arch collapses, and dust fills the hall.",
+    clue: "an-older-architecture", clueOnFailure: "an-older-architecture",
+    damage: 1, choiceId: "ancient-entrance-pillars", actionOnly: true },
+  { id: "crypt-burial-alcoves", room: "crypts-and-catacombs", title: "AMONG THE ALCOVES",
+    story: "Not every alcove has remained untouched by time.\nOccasionally, a useful item may be discovered among the forgotten remains.",
+    success: "Among the forgotten remains, you find an intact potion.",
+    failure: "The alcoves offer nothing but dust and silence.",
+    randomItems: ["clear-potion", "blue-potion", "green-potion", "purple-potion"],
+    choiceId: "crypts-burial-alcoves", actionOnly: true },
+  { id: "ritual-red-eye", room: "ritual-chamber", title: "THE CRIMSON EYE",
+    story: "The crimson eye suddenly flares with a deep red light.\nFor a brief moment, something pushes back from the darkness beyond the chamber.",
+    success: "You stumble backward as the light fades.\nWhatever reached toward the chamber retreats once more.",
+    failure: "A pulse of force erupts from the crimson eye.\nThe impact throws you to the ground before the chamber falls silent once again.",
+    damage: 2, clue: "crimson-eye-opened", clueOnFailure: "crimson-eye-opened",
+    choiceId: "ritual-chamber-red-eye", actionOnly: true },
 ];
 export function availableLuckEvents(room: string, seen: string[], inventory: string[], clues: string[]) {
   return LUCK_ENCOUNTERS.filter(event => !event.actionOnly && event.room === room && !seen.includes(event.id)

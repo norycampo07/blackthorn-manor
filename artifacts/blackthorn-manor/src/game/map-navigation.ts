@@ -102,6 +102,7 @@ export function isMapDrawerRoomDiscovered(state: GameState, roomId: string): boo
   // These existing progression records already mark when a concealed route is found.
   if (roomId === "secret-tunnel" && (state.clues ?? []).includes("hollow-library-wall")) return true;
   if (roomId === "hidden-passage" && (state.discoveries ?? []).includes("hidden-passage-unlocked")) return true;
+  if (roomId === "ritual-chamber" && (state.discoveries ?? []).includes("sanctuary-stone-slab")) return true;
   return false;
 }
 

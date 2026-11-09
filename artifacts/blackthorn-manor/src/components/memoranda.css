@@ -29,3 +29,35 @@
 .memoranda-entries { padding-left: 16px; padding-bottom: 12px; }
 .memoranda-empty { padding: 8px 0; color: var(--vellum-dim); font: italic 15px/1.6 var(--serif); }
 .memoranda .journal-text { white-space: pre-line; }
+.memoranda-entry {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+.memoranda-entry > summary {
+  display: flex; align-items: center; gap: 10px; min-height: 46px;
+  padding: 10px 8px; list-style: none; cursor: pointer;
+  color: var(--vellum); font: 14px var(--type); letter-spacing: .02em;
+}
+.memoranda-entry > summary::-webkit-details-marker { display: none; }
+.memoranda-entry > summary:hover { color: var(--gold); }
+.memoranda-entry > summary:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+.memoranda-entry > summary svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--gold); }
+.memoranda-entry-content { padding: 2px 12px 16px 33px; color: var(--vellum-dim); }
+.memoranda-entry-content .journal-text { margin: 0; font: 15px/1.65 var(--serif); }
+.memoranda-entry-new > summary { color: #eed49b; }
+.new-entry-stamp {
+  margin-left: auto; color: #edca83; font: 9px var(--type); letter-spacing: .12em;
+  border: 1px solid #a8824e; border-radius: 2px; padding: 3px 5px;
+}
+.pockets-unread {
+  color: #eed49b !important;
+  box-shadow: 0 0 13px #bf914e66, inset 0 0 8px #bf914e22;
+  animation: memoranda-glow 2s ease-in-out infinite alternate;
+}
+.pocket-item-new { color: #eed49b; }
+.pocket-item-new span {
+  float: right; color: #edca83; font: 9px var(--type); letter-spacing: .12em;
+}
+.inventory-item-new { border-color: #a8824e !important; box-shadow: inset 0 0 18px #bf914e18; }
+@media (prefers-reduced-motion: reduce) {
+  .pockets-unread { animation: none; }
+}

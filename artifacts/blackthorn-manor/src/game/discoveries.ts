@@ -32,7 +32,7 @@ export function stageDiscoveries(previous: GameState, next: GameState, dialog?: 
     if (primary.kind === "encounter") continue;
     const reward = queue.find(entry =>
       (entry.kind === primary.kind || primary.kind === "fragment" && entry.kind === "discovery")
-      && (primary.kind === "item" ? entry.itemId === primary.id
+      && (primary.kind === "item" ? !primary.id || entry.itemId === primary.id
         : primary.kind === "fragment" ? entry.clueId === primary.id : true));
     if (reward) {
       reward.completesChoiceId = choiceId;
@@ -65,6 +65,10 @@ export function acceptDiscovery(state: GameState): GameState {
     ? dialog.itemId : undefined;
   const newClue = (dialog.kind === "fragment" || dialog.kind === "discovery") && dialog.clueId && !state.clues.includes(dialog.clueId)
     ? dialog.clueId : undefined;
+  const memorandaEntryIsNew = Boolean(
+    newClue && dialog.journalKey && dialog.journalEntry
+    && !dialog.clueId?.startsWith("torn-journal-page-"),
+  );
   const [following, ...rest] = dialog.following ?? [];
   const pendingDiscovery: PendingDiscovery | undefined = following
     ? { ...following, following: rest.length ? rest : undefined }
@@ -85,6 +89,13 @@ export function acceptDiscovery(state: GameState): GameState {
     clues: newClue ? [...state.clues, newClue] : state.clues,
     journalEntries: newClue && dialog.journalKey && dialog.journalEntry
       ? { ...(state.journalEntries ?? {}), [dialog.journalKey]: dialog.journalEntry } : state.journalEntries,
+    memorandaUnread: Boolean(state.memorandaUnread || memorandaEntryIsNew),
+    memorandaNewEntryIds: memorandaEntryIsNew
+      ? [...new Set([...(state.memorandaNewEntryIds ?? []), dialog.journalKey!])]
+      : state.memorandaNewEntryIds ?? [],
+    pocketsNewItemIds: newItem
+      ? [...new Set([...(state.pocketsNewItemIds ?? []), newItem])]
+      : state.pocketsNewItemIds ?? [],
     score: state.score + (newItem ? dialog.rewardScore ?? 0 : 0),
     lastEvent: newItem
       ? { type: "item", message: `Taken ${getItem(newItem)?.name ?? newItem}.${dialog.rewardScore ? ` +${dialog.rewardScore} SECRET ITEM` : ""}`, amount: dialog.rewardScore }

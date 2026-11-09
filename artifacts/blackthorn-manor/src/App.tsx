@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  combatTurn, createGame, enterRoom, getChoiceDiscoveryText, getChoiceReward, getItem, getLeaderboard, getMonster, getRandomWhisper,
+  combatTurn, createGame, enterRoom, getChoiceDiscoveryText, getChoiceDiscoveryTitle, getChoiceReward, getItem, getLeaderboard, getMonster, getRandomWhisper,
   getRoom, interact, isExitAvailable, loadGame, restartGame, saveGame, submitScore, testLuck, getDisplayItem, usePotion,
   beginPendingEncounter, queueLuckEncounter, type CombatAction, type GameState,
 } from '@/game/engine';
@@ -248,6 +248,14 @@ function Game() {
     const ok = saveGame(next);
     if (!ok) notify('This browser could not keep a save file.');
   };
+  const markMemorandaEntryRead = (id: string) => {
+    if (!game?.memorandaNewEntryIds?.includes(id)) return;
+    persist({ ...game, memorandaNewEntryIds: game.memorandaNewEntryIds.filter(entryId => entryId !== id) });
+  };
+  const markPocketItemRead = (id: string) => {
+    if (!game?.pocketsNewItemIds?.includes(id)) return;
+    persist({ ...game, pocketsNewItemIds: game.pocketsNewItemIds.filter(itemId => itemId !== id) });
+  };
   const markGuidance = (patch: Partial<GuidanceState>) => {
     setGuidance(current => ({ ...current, ...patch }));
   };
@@ -367,7 +375,8 @@ function Game() {
   };
   const moveTo = (roomId: string) => {
     if (!game || transitionLocked.current) return;
-    const leavingKeeperChamber = game.roomId === 'keepers-chamber' && roomId === 'stone-halls';
+    const leavingKeeperChamber = game.roomId === 'keepers-chamber' && roomId === 'stone-halls'
+      && game.inventory.includes('unknown-key') && !(game.collapsedRooms ?? []).includes('keepers-chamber');
     const next = enterRoom(game, roomId);
     const passageItem = next.roomId !== game.roomId
       ? game.roomId === 'cellar' && roomId === 'secret-tunnel' ? 'lantern'
@@ -425,13 +434,25 @@ Whatever secrets remain within are lost forever.`,
     let dialog: DiscoveryModal | undefined;
     if (next.pendingEncounter?.stage === 'intro') {
       dialog = newReward(game, next, next.lastEvent?.message || choice.description);
+    } else if (next.pendingLuck && choice.discoveryBeforeLuck) {
+      dialog = {
+        kind: 'discovery',
+        title: getChoiceDiscoveryTitle(choice.id) || choice.label,
+        story: getChoiceDiscoveryText(choice.id) || choice.description,
+        discoveryId: choice.id,
+        completesChoiceId: choice.id,
+        following: [{ kind: 'luck', title: next.pendingLuck.title, story: next.pendingLuck.story }],
+      };
     } else if (next.pendingLuck) {
       dialog = newReward(game, next, next.pendingLuck.story);
     } else if (choice.id === 'kitchen-cupboard') {
       dialog = { kind: 'discovery', title: choice.label, story: next.lastEvent?.message || choice.description };
     } else if (next.phase !== 'dead' && next.discoveries.includes(choice.id)) {
       const story = getChoiceDiscoveryText(choice.id) || next.lastEvent?.message || choice.description;
-      dialog = { ...(newReward(game, next, story) ?? { kind: 'discovery', title: 'DISCOVERY', story }), usedItemId: choice.requires };
+      dialog = { ...(newReward(game, next, story) ?? {
+        kind: 'discovery', title: getChoiceDiscoveryTitle(choice.id) || choice.label, story,
+        discoveryId: choice.id, completesChoiceId: choice.id,
+      }), usedItemId: choice.requires };
     }
     applyResult(game, next, dialog, () => {
       if (choice.requires && next.discoveries.includes(choice.id)) showItemUse(choice.requires);
@@ -480,11 +501,18 @@ Whatever secrets remain within are lost forever.`,
       })),
        ...next.clues.filter(id => !previous.clues.includes(id)).map(clueId => {
          const note = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[clueId];
+         const fragment = getAuthoredFamilyFragmentMemoranda(clueId);
+         const journalEntry = note?.entry ?? (fragment ? {
+           title: fragment.title, text: fragment.text, category: 'Family Fragments' as const, clueId,
+         } : undefined);
          return {
            kind: cluePresentationKind(clueId),
-           title: cluePresentationKind(clueId) === 'fragment' ? 'FAMILY FRAGMENT DISCOVERED' : pretty(clueId),
+           title: cluePresentationKind(clueId) === 'fragment' ? 'FAMILY FRAGMENT DISCOVERED' : note?.entry.title ?? pretty(clueId),
            story, clueId,
-           ...(note ? { journalKey: note.journalKey, journalEntry: note.entry } : {}),
+           ...(journalEntry ? {
+             journalKey: note?.journalKey ?? `clue:${clueId}`,
+             journalEntry,
+           } : {}),
          };
        }),
       ...(next.pendingLuck ? [{ kind: 'luck' as const, title: next.pendingLuck.title, story: next.pendingLuck.story }] : []),
@@ -777,13 +805,13 @@ Whatever secrets remain within are lost forever.`,
             </div>}
           </div>}</div>
           <button className="map-open" onClick={() => openPanel('map')}><span className="map-open-label">Open full map</span><ArrowRight size={14} /></button></div></div>
-          <div className="side-section"><div className="side-heading"><span>POCKETS ({items.length})</span><button onClick={() => setPanel('inventory')}>VIEW</button></div>{items.length ? <ul className="pocket-list">{items.slice(0, 4).map(item => <li key={item.id}>{item.name}</li>)}</ul> : <p className="side-empty">Nothing but the name you came with.</p>}</div>
-          <div className="side-section"><div className="side-heading"><span>FRAGMENTS ({familyClues.length})</span><button className={game.memorandaUnread ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => setPanel('clues')}>MEMORANDA</button></div>{familyClues.length ? familyClues.slice(0, 2).map(clue => <div className="clue-row" key={clue}><span className="clue-mark" /><span>{fragmentDetails(clue)?.title ?? pretty(clue)}</span></div>) : <p className="side-empty">The family story is still obscured.</p>}</div>
+          <div className="side-section"><div className="side-heading"><span>POCKETS ({items.length})</span><button className={game.pocketsNewItemIds?.length ? 'pockets-unread' : ''} aria-label={game.pocketsNewItemIds?.length ? 'View new Pocket items' : 'View Pocket items'} onClick={() => setPanel('inventory')}>VIEW{game.pocketsNewItemIds?.length ? ' · NEW' : ''}</button></div>{items.length ? <ul className="pocket-list">{items.slice(0, 4).map(item => <li key={item.id} className={game.pocketsNewItemIds?.includes(item.id) ? 'pocket-item-new' : ''}>{item.name}{game.pocketsNewItemIds?.includes(item.id) && <span>NEW</span>}</li>)}</ul> : <p className="side-empty">Nothing but the name you came with.</p>}</div>
+          <div className="side-section"><div className="side-heading"><span>FRAGMENTS ({familyClues.length})</span><button className={game.memorandaUnread || game.memorandaNewEntryIds?.length ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread || game.memorandaNewEntryIds?.length ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => setPanel('clues')}>MEMORANDA</button></div>{familyClues.length ? familyClues.slice(0, 2).map(clue => <div className="clue-row" key={clue}><span className="clue-mark" /><span>{fragmentDetails(clue)?.title ?? pretty(clue)}</span></div>) : <p className="side-empty">The family story is still obscured.</p>}</div>
           <div className={`whisper-note ${whisperHighlighted ? 'whisper-note-highlighted' : ''}`} aria-live="polite"><span>THE HOUSE WHISPERS</span><p>“{game.whisper || 'The house is listening.'}”</p><span className="whisper-byline">— THE HOUSE</span></div>
         </aside>
       </div>
 
-      <nav className="mobile-tools" aria-label="Game tools"><button className={!guidance.mapOpened ? 'guidance-glow' : ''} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map /><span>Map</span></button><button onClick={() => setPanel('inventory')}><KeyRound /><span>Items</span></button><button className={game.memorandaUnread ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => setPanel('clues')}><BookOpen /><span>Clues</span></button><button onClick={() => setPanel('achievements')}><BadgeCheck /><span>Deeds</span></button><button onClick={useLuck}><Sparkles /><span>Luck</span></button></nav>
+      <nav className="mobile-tools" aria-label="Game tools"><button className={!guidance.mapOpened ? 'guidance-glow' : ''} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map /><span>Map</span></button><button className={game.pocketsNewItemIds?.length ? 'pockets-unread' : ''} aria-label={game.pocketsNewItemIds?.length ? 'Open Pockets — new item' : 'Open Pockets'} onClick={() => setPanel('inventory')}><KeyRound /><span>Items</span></button><button className={game.memorandaUnread || game.memorandaNewEntryIds?.length ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread || game.memorandaNewEntryIds?.length ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => setPanel('clues')}><BookOpen /><span>Clues</span></button><button onClick={() => setPanel('achievements')}><BadgeCheck /><span>Deeds</span></button><button onClick={useLuck}><Sparkles /><span>Luck</span></button></nav>
        {panel && <div className="panel-backdrop" onClick={() => setPanel(null)}><section className="side-panel" role="dialog" aria-modal="true" aria-label={panel === 'map' ? 'The manor map' : panel === 'inventory' ? 'Inventory' : panel === 'clues' ? 'Memoranda' : 'Achievements'} onClick={event => event.stopPropagation()}><header><span>{panel === 'map' ? 'THE MANOR MAP' : panel === 'inventory' ? 'WHAT YOU CARRY' : panel === 'clues' ? 'MEMORANDA' : 'DEEDS THE HOUSE REMEMBERS'}</span><button onClick={() => setPanel(null)} aria-label="Close panel"><X /></button></header>
           {panel === 'map' ? <div className="full-map">{mapDrawer.regions.map(group => <section className="full-map-group" key={group.id} aria-labelledby={`map-group-${group.id}`}>
            <h2 id={`map-group-${group.id}`} className="full-map-group-title">{group.title}</h2>
@@ -807,10 +835,13 @@ Whatever secrets remain within are lost forever.`,
              : game.usedItems.includes(item.id));
            const chargeText = item.id.endsWith('-potion') ? (charges === 0 ? 'Empty vial' : 'One sealed dose') : item.id === 'matchbox' ? `${charges ?? 7} matches remain` : item.id === 'rusty-revolver' ? `${charges ?? 1} round${charges === 1 ? '' : 's'} remain` : '';
            const description = item.id === 'matchbox' ? `${charges ?? 7} dry matches remain.` : item.id === 'rusty-revolver' && used ? 'The single chamber is empty.' : item.description;
-           return <article key={item.id} className={`inventory-item ${used ? 'used' : ''} ${legendary ? 'legendary-item' : ''}`}><div className="inventory-art"><ItemArt id={item.id} /></div><div><b>{item.name}</b><p>{description}</p>{chargeText && <small className="item-charge">{chargeText}</small>}{used && <small className="used-stamp">USED</small>}{legendary && <small className="legendary-stamp">LEGENDARY</small>}<button className="inventory-examine" aria-label={`Examine ${item.name}`} onClick={() => setDiscoveryDialog({ kind: 'examine', title: 'WHAT YOU CARRY', story: description, itemId: item.id })}>Examine <Eye size={12} /></button>{item.id.endsWith('-potion') && <button className="inventory-examine" disabled={charges === 0} onClick={() => drinkPotion(item.id)}>Use potion</button>}</div></article>;
+            const isNew = game.pocketsNewItemIds?.includes(item.id) ?? false;
+            return <article key={item.id} className={`inventory-item ${used ? 'used' : ''} ${legendary ? 'legendary-item' : ''} ${isNew ? 'inventory-item-new' : ''}`}><div className="inventory-art"><ItemArt id={item.id} /></div><div><b>{item.name}</b>{isNew && <small className="new-entry-stamp">NEW</small>}<p>{description}</p>{chargeText && <small className="item-charge">{chargeText}</small>}{used && <small className="used-stamp">USED</small>}{legendary && <small className="legendary-stamp">LEGENDARY</small>}<button className="inventory-examine" aria-label={`Examine ${item.name}`} onClick={() => { markPocketItemRead(item.id); setDiscoveryDialog({ kind: 'examine', title: 'WHAT YOU CARRY', story: description, itemId: item.id }); }}>Examine <Eye size={12} /></button>{item.id.endsWith('-potion') && <button className="inventory-examine" disabled={charges === 0} onClick={() => drinkPotion(item.id)}>Use potion</button>}</div></article>;
           }) : <div className="panel-empty">Your pockets are empty.<br />The house has not offered anything yet.</div>}</div> : panel === 'clues' ? <Memoranda
            fragments={game.clues.filter(isFamilyFragmentClue).map(id => ({ id, title: fragmentDetails(id)?.title ?? pretty(id), subtitle: fragmentDetails(id)?.subtitle, text: fragmentDetails(id)?.text ?? (game.discoveries.length ? 'A fragment preserved from this visit to Blackthorn Manor.' : 'A trace in the family history.') }))}
-           notes={journal.filter(([, entry]) => entry.category === 'Investigation Notes' && !isRetiredMemorandaEntry(entry)).map(([id, entry]) => ({ id, title: entry.title, subtitle: entry.subtitle, text: entry.text }))}
+            notes={journal.filter(([, entry]) => entry.category === 'Investigation Notes' && !isRetiredMemorandaEntry(entry)).map(([id, entry]) => ({ id, title: entry.title, subtitle: entry.subtitle, text: entry.text }))}
+            unreadEntryIds={game.memorandaNewEntryIds ?? []}
+            onReadEntry={markMemorandaEntryRead}
         /> : <div className="panel-items">{['manor-explorer', 'ghost-hunter', 'fortunes-favorite', 'fearless', 'true-heir', 'blackthorn-slayer'].map(id => <article key={id} className={game.achievements.includes(id) ? 'earned-achievement' : 'locked-achievement'}><BadgeCheck /><div><b>{pretty(id)}</b><p>{game.achievements.includes(id) ? 'The House has marked this deed.' : 'The House has not yet been forced to remember this.'}</p></div></article>)}</div>}
       </section></div>}
       {victory && <div className="victory-backdrop"><section className="victory-card" role="dialog" aria-modal="true" aria-label="Enemy defeated" onKeyDown={event => { if (event.key === 'Tab') { event.preventDefault(); victoryButton.current?.focus(); } }}><span className="eyebrow">THE ROOM HOLDS ITS BREATH</span><h2>It is over.</h2><p>{victory}</p><button ref={victoryButton} className="primary-button" onClick={() => setVictory('')}>Return to the room <ArrowRight size={16} /></button></section></div>}

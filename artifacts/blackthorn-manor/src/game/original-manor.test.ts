@@ -12,6 +12,8 @@ import {
   saveGame,
   type GameState,
 } from "./engine";
+import { acceptDiscovery, stageDiscoveries } from "./discoveries";
+import { getProgressiveMapDrawer, isMapDrawerRoomDiscovered } from "./map-navigation";
 import { getMapRoomGroups, getProgressiveMapDrawer } from "./map-navigation";
 import { ORIGINAL_MANOR_ROOMS } from "./original-manor-content";
 import { artForRoom } from "./artwork";
@@ -95,7 +97,7 @@ test("The Mysterious Room gate requires the puzzle, Keeper defeat, and True Eye"
   assert.equal(isExitAvailable(state, "mysterious-room"), true);
 });
 
-test("Keeper's Chamber collapses on return to Stone Halls and stays unavailable after save/load", () => {
+test("Keeper's Chamber collapses on return only after its key is recovered", () => {
   let state = fresh("stone-halls");
   state = enterRoom(state, "keepers-chamber");
   assert.equal(state.roomId, "keepers-chamber");
@@ -104,42 +106,99 @@ test("Keeper's Chamber collapses on return to Stone Halls and stays unavailable 
 
   state = enterRoom(state, "stone-halls");
   assert.equal(state.roomId, "stone-halls");
+  assert.ok(!state.collapsedRooms?.includes("keepers-chamber"));
+  state = enterRoom(state, "keepers-chamber");
+  state = { ...state, inventory: [...state.inventory, "unknown-key"] };
+  state = enterRoom(state, "stone-halls");
+  assert.equal(state.roomId, "stone-halls");
   assert.ok(state.collapsedRooms?.includes("keepers-chamber"));
   assert.equal(isExitAvailable(state, "keepers-chamber"), false);
   assert.equal(saveGame(state), true);
   assert.ok(loadGame()?.collapsedRooms?.includes("keepers-chamber"));
 });
 
-test("the Caretaker sighting is saved once without creating a discovery or Memoranda clue", () => {
+test("the Upper Walkways discovery preserves its one-time figure event", () => {
   let state = interact(fresh("ancient-entrance"), "ancient-entrance-upper-walkways");
   assert.match(state.lastEvent?.message ?? "", /distant figure stands motionless/);
   assert.ok(state.roomEventFlags?.includes("caretaker-sighting-1"));
-  assert.deepEqual(state.discoveries, []);
+  assert.ok(state.discoveries.includes("ancient-entrance-upper-walkways"));
   assert.deepEqual(state.clues, []);
 
   state = interact(state, "ancient-entrance-upper-walkways");
   assert.equal(state.lastEvent?.message, "The upper walkway stands empty.");
   assert.equal(state.roomEventFlags?.filter(flag => flag === "caretaker-sighting-1").length, 1);
+  assert.equal(state.discoveries.filter(id => id === "ancient-entrance-upper-walkways").length, 1);
 });
 
-test("Phase 1 placeholder actions do not activate deferred effects or register as discoveries", () => {
-  const ritual = ROOMS.find(room => room.id === "ritual-chamber")!;
-  let state = fresh("ritual-chamber");
-  state = interact(state, "ritual-chamber-approach-circle");
+test("Phase 3 Winding Passages placeholders do not activate deferred effects", () => {
+  const winding = ROOMS.find(room => room.id === "winding-passages")!;
+  let state = fresh("winding-passages");
+  state = interact(state, "winding-passages-left-archway");
   assert.equal(state.phase, "playing");
   assert.equal(state.combat, undefined);
-  assert.ok(!state.discoveries.includes("ritual-chamber-approach-circle"));
+  assert.ok(!state.discoveries.includes("winding-passages-left-archway"));
   assert.deepEqual(state.clues, []);
   assert.deepEqual(state.inventory, []);
-  assert.deepEqual(getChoiceReward("ritual-chamber-approach-circle"), { itemId: undefined, clueId: undefined });
-  assert.deepEqual(getChoicePrimaryOutcome("ritual-chamber-approach-circle"), { kind: "discovery" });
-  assert.equal(ritual.choices.length, 1);
-  assert.ok(ritual.choices.every(choice => choice.placeholder));
+  assert.deepEqual(getChoiceReward("winding-passages-left-archway"), { itemId: undefined, clueId: undefined });
+  assert.deepEqual(getChoicePrimaryOutcome("winding-passages-left-archway"), { kind: "discovery" });
+  assert.equal(winding.choices.length, 3);
+  assert.ok(winding.choices.every(choice => choice.placeholder));
+});
+
+test("Sanctuary discovery locks the hidden Ritual Chamber route until its card is accepted", () => {
+  const state = fresh("sanctuary");
+  assert.equal(isExitAvailable(state, "ritual-chamber"), false);
+  const next = interact(state, "sanctuary-stone-slab");
+  const pending = stageDiscoveries(state, next, {
+    kind: "discovery", title: "Hidden Below", story: "A seam opens in the slab.",
+    discoveryId: "sanctuary-stone-slab", completesChoiceId: "sanctuary-stone-slab",
+  });
+  assert.equal(isExitAvailable(pending, "ritual-chamber"), false);
+  const accepted = acceptDiscovery(pending);
+  assert.equal(isExitAvailable(accepted, "ritual-chamber"), true);
+  assert.ok(accepted.discoveries.includes("sanctuary-stone-slab"));
+  assert.equal(isMapDrawerRoomDiscovered(accepted, "ritual-chamber"), true);
+  assert.ok(getProgressiveMapDrawer(accepted).regions.some(region => region.rooms.some(room => room.id === "ritual-chamber")));
+});
+
+test("legacy saves with an early Keeper's Chamber collapse reopen it unless the key was recovered", () => {
+  let state = fresh("stone-halls");
+  state = {
+    ...state,
+    collapsedRooms: ["keepers-chamber"],
+    roomEventFlags: ["caretaker-sighting-1"],
+  };
+  assert.equal(saveGame(state), true);
+  const migrated = loadGame()!;
+  assert.ok(!migrated.collapsedRooms?.includes("keepers-chamber"));
+  assert.ok(migrated.roomEventFlags?.includes("caretaker-sighting-1"));
+  assert.ok(migrated.discoveries.includes("ancient-entrance-upper-walkways"));
+});
+
+test("Phase 2 actions use the common Fear and Luck reward flows", () => {
+  const fearState = fresh("sanctuary");
+  const fearNext = interact(fearState, "sanctuary-candles");
+  assert.equal(fearNext.fear, 1);
+  assert.equal(fearNext.lastEvent?.type, "fear");
+
+  const luckState = fresh("ancient-entrance");
+  const luckNext = interact(luckState, "ancient-entrance-pillars");
+  assert.equal(luckNext.pendingLuck?.id, "ancient-entrance-pillars");
+  assert.ok(luckNext.discoveries.includes("ancient-entrance-pillars"));
+
+  const cryptLuck = interact(fresh("crypts-and-catacombs"), "crypts-burial-alcoves");
+  assert.equal(cryptLuck.pendingLuck?.id, "crypt-burial-alcoves");
+  assert.ok(cryptLuck.discoveries.includes("crypts-burial-alcoves"));
+
+  const ritualState = { ...fresh("ritual-chamber"), inventory: ["red-gem"] };
+  const eyeLuck = interact(ritualState, "ritual-chamber-red-eye");
+  assert.equal(eyeLuck.pendingLuck?.id, "ritual-red-eye");
+  assert.ok(eyeLuck.discoveries.includes("ritual-chamber-red-eye"));
 });
 
 test("the Sanctuary chest appears after Lord Blackthorn and has a one-time non-reward placeholder", () => {
   let state = fresh("sanctuary");
-  assert.equal(isExitAvailable(state, "ritual-chamber"), true);
+  assert.equal(isExitAvailable(state, "ritual-chamber"), false);
   const before = interact(state, "sanctuary-broken-chest");
   assert.deepEqual(before.roomEventFlags, []);
 

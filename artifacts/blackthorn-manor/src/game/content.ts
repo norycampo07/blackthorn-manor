@@ -10,6 +10,8 @@ export type StoryChoice = {
   placeholder?: boolean;
   requiresDefeatedMonster?: string;
   highlightWhenAvailable?: boolean;
+  discoveryCard?: boolean;
+  discoveryBeforeLuck?: boolean;
   oneTimeEvent?: {
     id: string;
     text: string;
@@ -53,6 +55,7 @@ export const ITEMS = [
   { id: "blue-potion", name: "Blue Potion", description: "Blue sediment turns slowly inside the sealed glass. Unidentified." },
   { id: "green-potion", name: "Green Potion", description: "An unfamiliar green draught. Its effect is unknown." },
   { id: "purple-potion", name: "Purple Potion", description: "The purple liquid moves against gravity. Unidentified." },
+  { id: "unknown-key", name: "Unknown Key", description: "A small metal key recovered from the Keeper's remains. Its lock is not yet known." },
 ] as const;
 
 export const ITEM_LOCK_MESSAGES: Record<string, string> = {

@@ -36,6 +36,14 @@ export const AUTHORED_FAMILY_FRAGMENT_MEMORANDA: Record<string, AuthoredMemorand
     title: "Blackthorn Portrait",
     text: "For generations, visitors remarked that the old portrait's gaze seemed to follow them across the room.\n\nWhether this was imagination, a trick of light, or something else remains uncertain.",
   },
+  "keepers-records": {
+    title: "Keeper's Records",
+    text: "Fragments of a deteriorated ledger suggest that the Original Manor itself was structured in the form of a seal.\n\nLarge sections of the record have been lost to age. The purpose of the seal and what it was intended to contain are no longer preserved.\nSeveral surviving entries express concern over an unidentified counter-action that the Keepers did not anticipate.\n\nNear the edge of one surviving page, a later note appears in different handwriting.\n\n\"What is it sealing from?\"",
+  },
+  "those-who-came-before": {
+    title: "Those Who Came Before",
+    text: "A surviving registry records generations of people who once occupied the Original Manor.\n\nMany names have faded beyond recognition. Others have been lost entirely to time. Several names throughout the record have been marked and underlined by a later reader.\n\nSome appear repeatedly. Others appear only once.\n\nThe reason for their selection is unclear.",
+  },
 };
 
 export const AUTHORED_INVESTIGATION_NOTES_BY_CLUE: Record<string, AuthoredInvestigationNote> = {
@@ -48,8 +56,66 @@ export const AUTHORED_INVESTIGATION_NOTES_BY_CLUE: Record<string, AuthoredInvest
       clueId: "crimson-eye-opened",
     },
   },
+  "an-older-architecture": {
+    journalKey: "clue:an-older-architecture",
+    entry: {
+      title: "An Older Architecture",
+      text: "The architecture of the Ancient Entrance differs noticeably from that of the Blackthorn Wing.\n\nThe pillars follow unfamiliar proportions and construction methods rarely seen elsewhere within the estate.\nFragments of weathered banners and a damaged crest suggest the hall once held significance long before the Blackthorns arrived.\nThe collapse of the central arch exposed just how old the structure truly is.\n\nWhatever builders created this place worked according to traditions that have long since disappeared.",
+      category: "Investigation Notes",
+      clueId: "an-older-architecture",
+    },
+  },
+  "defaced-figure": {
+    journalKey: "clue:defaced-figure",
+    entry: {
+      title: "Defaced Figure",
+      text: "The damaged panel differs from the surrounding carvings.\n\nWhatever image once occupied the center of the panel was intentionally removed while the surrounding stonework was largely left untouched.",
+      category: "Investigation Notes",
+      clueId: "defaced-figure",
+    },
+  },
+  "stone-channels": {
+    journalKey: "clue:stone-channels",
+    entry: {
+      title: "Stone Channels",
+      text: "The channels found throughout the Foundations appear to be part of the original construction rather than later modifications.\n\nTheir placement suggests they served a specific purpose beyond decoration. The pattern continues beyond the visible sections of the room.",
+      category: "Investigation Notes",
+      clueId: "stone-channels",
+    },
+  },
+  "gathered-around-the-flame": {
+    journalKey: "clue:gathered-around-the-flame",
+    entry: {
+      title: "Gathered Around the Flame",
+      text: "The central brazier appears to have been the focal point of the chamber.\n\nWorkstations, records, and surrounding walkways all seem arranged in relation to it.",
+      category: "Investigation Notes",
+      clueId: "gathered-around-the-flame",
+    },
+  },
+  "prayer-plaque": {
+    journalKey: "clue:prayer-plaque",
+    entry: {
+      title: "Prayer Plaque",
+      text: "A plaque attached to the stone chest contains a short inscription worn by centuries of age.\n\nWhat survives suggests the chest served a purpose beyond simple storage.",
+      category: "Investigation Notes",
+      clueId: "prayer-plaque",
+    },
+  },
+  "forbidden-ritual": {
+    journalKey: "clue:forbidden-ritual",
+    entry: {
+      title: "Forbidden Ritual",
+      text: "The ritual circle appears to have been deliberately integrated into the chamber's design.\n\nThe grooves leading toward its center suggest repeated use over a long period of time. Standing within the circle creates the unsettling impression that something beneath the stone remains present.\n\nOne surviving inscription near the center reads:\n\n“The crimson eye watches where memory fails.”",
+      category: "Investigation Notes",
+      clueId: "forbidden-ritual",
+    },
+  },
 };
 
 export function getAuthoredFamilyFragmentMemoranda(clueId: string): AuthoredMemorandaEntry | undefined {
   return AUTHORED_FAMILY_FRAGMENT_MEMORANDA[clueId];
+}
+
+export function getAuthoredInvestigationNote(clueId: string): AuthoredInvestigationNote | undefined {
+  return AUTHORED_INVESTIGATION_NOTES_BY_CLUE[clueId];
 }

@@ -27,24 +27,15 @@ You linger briefly within the hall before continuing onward.`,
         id: "ancient-entrance-upper-walkways",
         label: "Observe the Upper Walkways",
         description: "Ruined walkways rise high above the hall.",
+        discoveryCard: true,
         oneTimeEvent: {
           id: "caretaker-sighting-1",
-          text: `Your attention drifts toward the upper reaches of the hall.
-
-Among the ruined walkways high above, a distant figure stands motionless.
-
-Too far away to make out clearly.
-
-For several moments, the figure appears to be watching the hall below.
-
-When you look again, it is gone.
-
-The walkway stands empty.
-
-Perhaps it was never there at all.`,
+          text: "Your attention drifts toward the upper reaches of the hall.\n\nAmong the ruined walkways high above, a distant figure stands motionless. Too far away to make out clearly, the figure appears to be watching the hall below.\n\nFor several moments, the figure never moves.\nWhen you look again, it is gone.\nThe walkway stands empty.\n\nPerhaps it was never there at all.",
           repeatText: "The upper walkway stands empty.",
         },
       },
+      { id: "ancient-entrance-broken-statue", label: "Examine the Broken Statue", description: "Fragments of a damaged statue rest against the wall." },
+      { id: "ancient-entrance-pillars", label: "Examine the Pillars", description: "Massive pillars support the ancient hall." },
     ],
   },
   {
@@ -65,7 +56,8 @@ You pause briefly to study the surrounding halls.`,
     atmosphere: "Stone / Echo",
     exits: ["ancient-entrance", "foundations", "keepers-chamber", "keepers-enclave"],
     choices: [
-      placeholder("stone-halls-wall-panel", "Inspect the Damaged Wall Panel", "Examine the worn stone relief."),
+      { id: "stone-halls-wall-panel", label: "Inspect the Damaged Wall Panel", description: "Examine the worn stone relief." },
+      { id: "stone-halls-upper-galleries", label: "Look Across the Upper Galleries", description: "Stone walkways circle the upper reaches of the chamber." },
     ],
   },
   {
@@ -86,8 +78,8 @@ You move deeper into the expansive chamber, your footsteps echoing against the s
     atmosphere: "Weight / Depth",
     exits: ["ancient-entrance", "stone-halls", "ancient-well", "crypts-and-catacombs"],
     choices: [
-      placeholder("foundations-stone-channels", "Study the Stone Channels", "Narrow channels cut across the floor in deliberate lines."),
-      placeholder("foundations-disturbed-dust", "Inspect the Disturbed Dust", "A narrow path disturbs the dust across the stone."),
+      { id: "foundations-stone-channels", label: "Study the Stone Channels", description: "Narrow channels cut across the floor in deliberate lines." },
+      { id: "foundations-support-columns", label: "Examine the Support Columns", description: "Massive columns rise through the foundations." },
     ],
   },
   {
@@ -106,9 +98,8 @@ You remain at the edge of the well for a moment before finally looking away.`,
     atmosphere: "Depth / Silence",
     exits: ["foundations", "keepers-enclave", "crypts-and-catacombs", "winding-passages"],
     choices: [
-      placeholder("ancient-well-stones", "Examine the Well Stones", "Carved recesses interrupt the stones around the well."),
-      placeholder("ancient-well-offering-shelf", "Inspect the Offering Shelf", "A narrow shelf is set into the surrounding stone."),
-      placeholder("ancient-well-depths", "Peer Into the Depths", "The darkness below offers no answers."),
+      { id: "ancient-well-stones", label: "Examine the Well Stones", description: "Carved recesses interrupt the stones around the well." },
+      { id: "ancient-well-offering-shelf", label: "Inspect the Offering Shelf", description: "A narrow shelf is set into the surrounding stone." },
     ],
   },
   {
@@ -131,7 +122,7 @@ You pause among the tombs for a moment before continuing through the chamber.`,
     atmosphere: "Stone / Silence",
     exits: ["foundations", "ancient-well", "sanctuary", "winding-passages"],
     choices: [
-      placeholder("crypts-weathered-effigy", "Examine the Weathered Effigy", "Age has worn away much of the effigy's surface."),
+      { id: "crypts-burial-alcoves", label: "Search the Burial Alcoves", description: "Rows of burial alcoves line the surrounding walls.", discoveryBeforeLuck: true },
     ],
   },
   {
@@ -156,8 +147,9 @@ You take a moment to examine the chamber more closely.`,
     atmosphere: "Records / Dust",
     exits: ["stone-halls"],
     choices: [
-      placeholder("keepers-chamber-hooded-figure", "Examine the Hooded Figure", "A hooded figure sits motionless beside the desk."),
-      placeholder("keepers-chamber-desk", "Search the Keeper's Desk", "The desk holds records and objects left undisturbed."),
+      { id: "keepers-chamber-shelves", label: "Examine the Shelves", description: "The shelves hold the remains of countless records and journals." },
+      { id: "keepers-chamber-desk", label: "Inspect the Desk", description: "One item on the desk remains intact." },
+      { id: "keepers-chamber-hooded-figure", label: "Investigate the Hooded Figure", description: "A hooded figure sits motionless beside the desk." },
     ],
   },
   {
@@ -176,8 +168,9 @@ You make your way around the edge of the enclave, examining the remnants left be
     atmosphere: "Order / Ash",
     exits: ["stone-halls", "ancient-well", "winding-passages"],
     choices: [
-      placeholder("keepers-enclave-registry", "Examine the Keeper Registry", "A registry rests among the records."),
-      placeholder("keepers-enclave-brazier", "Examine the Central Brazier", "The worktables are arranged around the central brazier."),
+      { id: "keepers-enclave-registry", label: "Examine the Keeper Registry", description: "A registry rests among the records." },
+      { id: "keepers-enclave-brazier", label: "Examine the Central Brazier", description: "The worktables are arranged around the central brazier." },
+      { id: "keepers-enclave-workstations", label: "Observe the Empty Workstations", description: "The surrounding workstations appear to have been abandoned in an orderly manner." },
     ],
   },
   {
@@ -196,7 +189,9 @@ You make your way toward the center of the chamber, taking in the towering struc
     atmosphere: "Stone / Ceremony",
     exits: ["crypts-and-catacombs", "ritual-chamber"],
     choices: [
-      placeholder("sanctuary-dais", "Ascend the Dais", "A stone chest rests atop the raised dais."),
+      { id: "sanctuary-dais", label: "Ascend the Dais", description: "A stone chest rests atop the raised dais." },
+      { id: "sanctuary-stone-slab", label: "Examine the Stone Slab", description: "A narrow seam runs through the weathered stone." },
+      { id: "sanctuary-candles", label: "Observe the Candles", description: "Small flames burn throughout the sanctuary." },
       {
         ...placeholder("sanctuary-broken-chest", "Examine the Broken Stone Chest", "The stone chest stands open."),
         requiresDefeatedMonster: "lord-blackthorn",
@@ -280,7 +275,8 @@ No drifting water echoes here. No distant movement disturbs the air. The vast ha
 You descend the final steps and make your way toward the center of the chamber.`,
     exits: ["sanctuary", "winding-passages"],
     choices: [
-      placeholder("ritual-chamber-approach-circle", "Approach the Ritual Circle", "Ancient circular patterns converge at the center of the chamber."),
+      { id: "ritual-chamber-approach-circle", label: "Stand Inside the Circle", description: "Ancient grooves converge at the center of the chamber." },
+      { id: "ritual-chamber-red-eye", label: "Set the Red Gem into the Stone Eye", description: "A hollow eye is carved into the stone.", requires: "red-gem", once: true, discoveryBeforeLuck: true },
     ],
   },
   "tower-observatory": {

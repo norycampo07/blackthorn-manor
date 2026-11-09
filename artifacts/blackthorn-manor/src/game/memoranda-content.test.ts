@@ -7,13 +7,15 @@ import {
 } from "./memoranda-content";
 import { cluePresentationKind, isFamilyFragmentClue, isRetiredMemorandaEntry } from "./memoranda-policy";
 
-test("the five authored Family Fragments keep their existing clue IDs", () => {
+test("authored Family Fragments keep stable clue IDs", () => {
   const expected = {
     "chapel-burial": "Chapel Burial",
     "hidden-architecture": "Hidden Architecture",
     "hidden-heir-page": "Hidden Heir Page",
     "first-heir-name": "First Heir Name",
     "blackthorn-portrait": "Blackthorn Portrait",
+    "keepers-records": "Keeper's Records",
+    "those-who-came-before": "Those Who Came Before",
   };
   assert.deepEqual(Object.keys(AUTHORED_FAMILY_FRAGMENT_MEMORANDA).sort(), Object.keys(expected).sort());
   for (const [clueId, title] of Object.entries(expected)) {
@@ -23,6 +25,21 @@ test("the five authored Family Fragments keep their existing clue IDs", () => {
     assert.equal(cluePresentationKind(clueId), "fragment", clueId);
     assert.equal(isRetiredMemorandaEntry({ title, clueId }), false, clueId);
     assert.equal(isFamilyFragmentClue(clueId), true, clueId);
+  }
+});
+
+test("Original Manor Investigation Notes are authored and stay out of Family Fragments", () => {
+  const expected = [
+    "an-older-architecture", "defaced-figure", "stone-channels",
+    "gathered-around-the-flame", "prayer-plaque", "forbidden-ritual",
+  ];
+  for (const clueId of expected) {
+    const note = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[clueId];
+    assert.ok(note, clueId);
+    assert.equal(note.entry.category, "Investigation Notes");
+    assert.equal(note.entry.clueId, clueId);
+    assert.equal(cluePresentationKind(clueId), "discovery");
+    assert.equal(isFamilyFragmentClue(clueId), false);
   }
 });
 

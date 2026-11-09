@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import { getDisplayItem, getItem, type GameState, type PendingDiscovery } from '@/game/engine';
 import { getAuthoredFamilyFragmentMemoranda } from '@/game/memoranda-content';
+import { INVESTIGATION_NOTE_CLUES } from '@/game/memoranda-policy';
 import { ItemArt } from './item-art';
 
 export type DiscoveryModal = PendingDiscovery;
@@ -25,7 +26,8 @@ export function DiscoveryOverlay({ dialog, onClose, guided = false, game, fading
   useEffect(() => closeButton.current?.focus({ preventScroll: true }), [dialog]);
   const item = dialog.itemId ? game ? getDisplayItem(game, dialog.itemId) : getItem(dialog.itemId) : undefined;
   const legendary = dialog.kind === 'item' && Boolean(itemWhispers[dialog.itemId ?? '']);
-  const buttonText = dialog.kind === 'encounter' ? 'Enter the chamber' : dialog.kind === 'luck' ? 'Test Your Luck' : dialog.kind === 'locked' ? 'Close'
+  const investigationNote = Boolean(dialog.clueId && INVESTIGATION_NOTE_CLUES.has(dialog.clueId));
+  const buttonText = investigationNote ? 'Record Note' : dialog.kind === 'encounter' ? 'Enter the chamber' : dialog.kind === 'luck' ? 'Test Your Luck' : dialog.kind === 'locked' ? 'Close'
     : dialog.kind === 'item' ? 'Take Item'
       : dialog.kind === 'fragment' ? 'Take Family Fragment'
         : dialog.kind === 'review' ? 'Close Discovery'
@@ -35,7 +37,7 @@ export function DiscoveryOverlay({ dialog, onClose, guided = false, game, fading
       <section className="discovery-modal" role="dialog" aria-modal="true" aria-labelledby="discovery-title" onKeyDown={event => {
         if (event.key === 'Tab') { event.preventDefault(); closeButton.current?.focus(); }
       }}>
-        <span className="eyebrow">{dialog.kind === 'locked' ? 'THE HOUSE WITHHOLDS' : dialog.kind === 'review' ? 'OPTION MEMORY' : legendary ? 'THE HOUSE WHISPERS' : dialog.kind === 'discovery' && dialog.clueId ? 'DISCOVERY' : dialog.title}</span>
+        <span className="eyebrow">{dialog.kind === 'locked' ? 'THE HOUSE WITHHOLDS' : dialog.kind === 'review' ? 'OPTION MEMORY' : legendary ? 'THE HOUSE WHISPERS' : investigationNote ? 'INVESTIGATION NOTE' : dialog.kind === 'discovery' && dialog.clueId ? 'DISCOVERY' : dialog.title}</span>
         {legendary && <p className="discovery-whisper">“{itemWhispers[dialog.itemId!]}”</p>}
         {dialog.itemId && <ItemArt id={dialog.itemId} className="discovery-art" />}
         <h2 id="discovery-title">{dialog.kind === 'item' || dialog.kind === 'examine' ? item?.name ?? dialog.title : dialog.kind === 'fragment' ? getAuthoredFamilyFragmentMemoranda(dialog.clueId ?? '')?.title ?? dialog.journalEntry?.title ?? pretty(dialog.clueId ?? 'family-fragment') : dialog.title}</h2>
