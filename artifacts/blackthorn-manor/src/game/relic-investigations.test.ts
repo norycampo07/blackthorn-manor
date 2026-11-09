@@ -41,7 +41,7 @@ test("all three relic actions replace existing choices without new menus or inst
   }
 });
 
-test("horse hatch and bundle appear in order; accepting the Gem completes without optional evidence", () => {
+test("horse investigation is marked explored only after its item and authored notes are found", () => {
   const entry = scene("nursery-wooden-horse");
   let state = at("nursery");
   const hatch = entry.hotspots.find(h => h.id === "hatch")!;
@@ -57,15 +57,18 @@ test("horse hatch and bundle appear in order; accepting the Gem completes withou
   assert.equal(state.discoveries.includes("nursery-horse"), false);
   state = acceptDiscovery(state);
   assert.ok(state.inventory.includes("red-gem"));
-  assert.ok(state.discoveries.includes("nursery-horse"));
+  assert.equal(state.discoveries.includes("nursery-horse"), false);
   assert.equal(state.score, 125);
   assert.equal(state.journalEntries && Object.keys(state.journalEntries).length, 0);
+  state = restore(investigate(state, entry.id, "nameplate"));
+  state = restore(investigate(state, entry.id, "saddle"));
+  assert.ok(state.discoveries.includes("nursery-horse"));
   const saved = restore(state);
   assert.equal(investigate(saved, entry.id, "heart"), saved);
-  assert.ok(investigate(saved, entry.id, "nameplate").journalEntries?.[`${entry.id}:nameplate`]);
+  assert.ok(saved.journalEntries?.[`${entry.id}:nameplate`]);
 });
 
-test("wardrobe retains the Brass Key lock; only accepting the Ring completes it", () => {
+test("wardrobe retains the Brass Key lock and completes after all notes and the Ring", () => {
   const entry = scene("master-bedroom-wardrobe");
   const locked = at("master-bedroom");
   assert.equal(investigate(locked, entry.id, "pocket"), locked);
@@ -78,10 +81,13 @@ test("wardrobe retains the Brass Key lock; only accepting the Ring completes it"
   assert.equal(found.discoveries.includes("bedroom-wardrobe"), false);
   const taken = acceptDiscovery(found);
   assert.ok(taken.inventory.includes("family-seal-ring"));
-  assert.ok(taken.discoveries.includes("bedroom-wardrobe"));
+  assert.equal(taken.discoveries.includes("bedroom-wardrobe"), false);
   assert.ok(taken.usedItems.includes("brass-key"));
   assert.equal(taken.inventory.includes("brass-key"), true);
-  assert.equal(investigate(taken, entry.id, "pocket"), taken);
+  let completed = restore(investigate(taken, entry.id, "monogram"));
+  completed = restore(investigate(completed, entry.id, "tailor"));
+  assert.ok(completed.discoveries.includes("bedroom-wardrobe"));
+  assert.equal(investigate(completed, entry.id, "pocket"), completed);
 });
 
 test("shrine preserves Lantern lock and enforces root before iron; optional fragment does not complete", () => {
@@ -102,12 +108,16 @@ test("shrine preserves Lantern lock and enforces root before iron; optional frag
   assert.equal(state.discoveries.includes("cellar-stairs"), false);
   const taken = restore(acceptDiscovery(state));
   assert.ok(taken.inventory.includes("blackthorn-dagger"));
-  assert.ok(taken.discoveries.includes("cellar-stairs"));
+  assert.equal(taken.discoveries.includes("cellar-stairs"), false);
   assert.equal(taken.score, 175);
   assert.equal(taken.stamina, 25);
   assert.deepEqual(taken.inventory, ["lantern", "blackthorn-dagger"]);
   assert.equal(investigate(taken, entry.id, "blade"), taken);
-  assert.ok(investigate(taken, entry.id, "crest").journalEntries?.[`${entry.id}:crest`]);
+  let completed = restore(investigate(taken, entry.id, "crest"));
+  completed = restore(investigate(completed, entry.id, "prisoner"));
+  completed = restore(investigate(completed, entry.id, "roots"));
+  assert.ok(completed.discoveries.includes("cellar-stairs"));
+  assert.ok(completed.journalEntries?.[`${entry.id}:crest`]);
 });
 
 test("Distant Note, not Burned Journal or reading all notes, completes the bookshelves on acceptance", () => {
@@ -127,30 +137,32 @@ test("Distant Note, not Burned Journal or reading all notes, completes the books
   assert.deepEqual(state.inventory, []);
 });
 
-test("Diary acceptance completes the desk before its optional Family Fragment acceptance", () => {
+test("Diary and fragment acceptance do not complete the desk before its other rewards", () => {
   const entry = scene("library-desk");
   let state = investigate(at("library"), entry.id, "drawer");
   state = restore(investigate(state, entry.id, "compartment"));
   assert.equal(state.discoveries.includes("library-diary"), false);
   state = acceptDiscovery(state);
-  assert.ok(state.discoveries.includes("library-diary"));
+  assert.equal(state.discoveries.includes("library-diary"), false);
   assert.ok(state.inventory.includes("ancient-diary"));
   assert.equal(state.clues.includes("family-fragment-i"), false);
   assert.equal(state.pendingDiscovery?.kind, "fragment");
+  state = acceptDiscovery(state);
+  assert.equal(state.discoveries.includes("library-diary"), false);
 });
 
-test("older earned relics and accepted Distant Note align completion without new rewards", () => {
+test("legacy rewards alone do not mark unfinished investigation actions as complete", () => {
   let state = at("library", ["ancient-diary", "red-gem", "family-seal-ring", "blackthorn-dagger"]);
   state.discoveries = ["library-distant-note"];
   state = restore(state);
-  for (const id of ["library-diary", "library-bookshelves", "nursery-horse", "bedroom-wardrobe", "cellar-stairs"]) assert.ok(state.discoveries.includes(id));
+  for (const id of ["library-diary", "library-bookshelves"]) assert.ok(!state.discoveries.includes(id));
   assert.equal(state.score, 25);
   const oldPending = at("library");
   oldPending.discoveries = ["library-diary"];
   oldPending.pendingDiscovery = { kind: "item", itemId: "ancient-diary", title: "ITEM FOUND", story: "Old diary discovery", investigationId: "library-desk", rewardScore: 100 };
   const restored = restore(oldPending);
   assert.equal(restored.discoveries.includes("library-diary"), false);
-  assert.ok(acceptDiscovery(restored).discoveries.includes("library-diary"));
+  assert.equal(acceptDiscovery(restored).discoveries.includes("library-diary"), false);
 });
 
 test("ordinary item, fragment and narrative actions complete at their primary acceptance boundary", () => {

@@ -20,7 +20,10 @@ import { SurvivalRecord } from '@/components/survival-record';
 import { InvestigationLayer } from '@/components/investigation-layer';
 import { SpecialEventOverlay } from '@/components/special-event-overlay';
 import { Memoranda } from '@/components/memoranda';
-import { INVESTIGATIONS, investigate, investigationsForRoom, type InvestigationHotspot } from '@/game/investigations';
+import {
+  INVESTIGATIONS, investigate, investigationsForRoom,
+  isInvestigationComplete, markInvestigationCompleteIfReady, type InvestigationHotspot,
+} from '@/game/investigations';
 import { cluePresentationKind, isFamilyFragmentClue, isRetiredMemorandaEntry } from '@/game/memoranda-policy';
 import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE, getAuthoredFamilyFragmentMemoranda } from '@/game/memoranda-content';
 import { HIDDEN_HEIR_PAGE_POPUP_TEXT } from '@/game/luck-events';
@@ -280,6 +283,11 @@ function Game() {
   };
   const openInvestigation = (sceneId: string, launcher?: HTMLElement) => {
     if (!game || transitionLocked.current || investigation || discoveryDialog || game.phase !== 'playing') return;
+    const completed = markInvestigationCompleteIfReady(game, sceneId);
+    if (completed !== game) {
+      setGame(completed);
+      saveGame(completed);
+    }
     // Pointer activation need not focus a button, especially on mobile.
     investigationReturn.current = launcher ?? document.activeElement as HTMLElement | null;
     setBattleRunning(false);
@@ -384,6 +392,7 @@ function Game() {
     if (discoveryDialog.kind === 'item') markGuidance({ itemTaken: true });
     if (discoveryDialog.kind === 'fragment') markGuidance({ fragmentAdded: true });
     let next = acceptDiscovery(game);
+    if (investigation) next = markInvestigationCompleteIfReady(next, investigation);
     if (game.mysteriousVisionStage === 'door-confirmation') {
       next = { ...next, mysteriousVisionStage: 'burning-sensation' };
     }
@@ -847,17 +856,21 @@ Whatever secrets remain within are lost forever.`,
             <h1>{room.title}</h1><p className="story-copy">{room.description}</p>
             <div className="choice-list"><div className="choice-prompt">CHOOSE YOUR WAY</div>{currentChoices.map((choice: StoryChoice, index) => {
               const missing = choice.requires ? !game.inventory.includes(choice.requires) || (choice.requires === 'matchbox' && (game.itemCharges.matchbox ?? 0) <= 0) : false;
-              const repeated = game.discoveries.includes(choice.id);
+              const scene = investigationsForRoom(room.id).find(entry => entry.replaceChoiceId === choice.id);
+              const repeated = scene
+                ? isInvestigationComplete(game, scene.id)
+                : game.discoveries.includes(choice.id);
               const guided = !repeated && ((guidance.investigation === 'gate' && room.id === 'front-gate' && choice.id === 'gate-footprints')
                 || (guidance.investigation === 'hall' && room.id === 'entrance-hall' && choice.id === 'hall-portraits'));
               const changed = Boolean(choice.highlightWhenAvailable
                 && choice.oneTimeEvent
                 && !game.roomEventFlags?.includes(choice.oneTimeEvent.id));
-              return <button className={`story-choice ${guided ? 'guidance-glow' : ''} ${missing ? 'choice-locked' : ''} ${repeated ? 'choice-muted' : ''} ${changed ? 'choice-changed' : ''}`} key={choice.id} data-investigation-id={investigationsForRoom(room.id).find(scene => scene.replaceChoiceId === choice.id)?.id} onClick={event => makeChoice(choice, event.currentTarget)}><span className="choice-index">0{index + 1}</span><span className="choice-body"><span className="choice-label">{choice.label}</span><small>{choice.description}{missing ? ' · The house keeps this from you' : repeated ? ' · Already explored — view discovery' : ''}</small></span>{missing ? <KeyRound size={16} /> : repeated ? <Eye size={16} /> : <ArrowRight size={17} />}</button>;
+              return <button className={`story-choice ${guided ? 'guidance-glow' : ''} ${missing ? 'choice-locked' : ''} ${repeated ? 'choice-muted' : ''} ${changed ? 'choice-changed' : ''}`} key={choice.id} data-investigation-id={scene?.id} onClick={event => makeChoice(choice, event.currentTarget)}><span className="choice-index">0{index + 1}</span><span className="choice-body"><span className="choice-label">{choice.label}</span><small>{choice.description}{missing ? ' · The house keeps this from you' : repeated ? ' · Already explored – view discovery' : ''}</small></span>{missing ? <KeyRound size={16} /> : repeated ? <Eye size={16} /> : <ArrowRight size={17} />}</button>;
             })}{roomScenes.map((scene, index) => {
               const found = game.investigationProgress?.[scene.id]?.length ?? 0;
               const visible = scene.hotspots.filter(h => !h.requires?.length || (h.requires ?? []).every(id => game.investigationProgress?.[scene.id]?.includes(id))).length;
-              return <button className="story-choice investigation-choice" key={`inv-${scene.id}`} data-investigation-id={scene.id} onClick={event => openInvestigation(scene.id, event.currentTarget)} data-testid={`button-investigate-${scene.id}`}><span className="choice-index">{String(currentChoices.length + index + 1).padStart(2, '0')}</span><span className="choice-body"><span className="choice-label">{scene.actionLabel}</span><small>{scene.description}{found ? ` · ${found} of ${Math.max(visible, found)} examined` : ''}</small></span><Eye size={16} /></button>;
+              const completed = isInvestigationComplete(game, scene.id);
+              return <button className={`story-choice investigation-choice ${completed ? 'choice-muted' : ''}`} key={`inv-${scene.id}`} data-investigation-id={scene.id} onClick={event => openInvestigation(scene.id, event.currentTarget)} data-testid={`button-investigate-${scene.id}`}><span className="choice-index">{String(currentChoices.length + index + 1).padStart(2, '0')}</span><span className="choice-body"><span className="choice-label">{scene.actionLabel}</span><small>{scene.description}{completed ? ' · Already explored – view discovery' : found ? ` · ${found} of ${Math.max(visible, found)} examined` : ''}</small></span>{completed ? <Eye size={16} /> : <ArrowRight size={17} />}</button>;
             })}</div>
             <div className="story-actions">{room.id !== 'mysterious-room' && <button {...tooltip(TOOLTIPS.rooms)} onClick={() => openPanel('map')}><Compass size={15} /> Find another room</button>}<button {...tooltip(TOOLTIPS.listen)} onClick={listen}><Volume2 size={15} /> Listen to the walls</button><button {...tooltip(TOOLTIPS.testLuck)} onClick={useLuck}><Sparkles size={15} /> Test your luck</button><button onClick={() => setSoundEnabled(value => !value)}>{soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />} Sound {soundEnabled ? 'on' : 'off'}</button></div>
           </article>
@@ -904,7 +917,7 @@ Whatever secrets remain within are lost forever.`,
             </div>}
           </div>}</div>
           {room.id !== 'mysterious-room' && <button className="map-open" onClick={() => openPanel('map')}><span className="map-open-label">Open full map</span><ArrowRight size={14} /></button>}</div></div>
-          <div className={`side-section ${game.pocketsNewItemIds?.length ? 'pockets-sidebar-new' : ''}`}><div className="side-heading"><span>POCKETS ({items.length})</span><button aria-label="Open Items" onClick={() => openPanel('inventory')}>ITEMS</button></div>{items.length ? <ul className="pocket-list">{items.slice(0, 4).map(item => <li key={item.id}>{item.name}</li>)}</ul> : <p className="side-empty">Nothing but the name you came with.</p>}</div>
+          <div className="side-section"><div className="side-heading"><span>POCKETS ({items.length})</span><button className={game.pocketsNewItemIds?.length ? 'pockets-unread' : ''} aria-label="Open Items" onClick={() => openPanel('inventory')}>ITEMS</button></div>{items.length ? <ul className="pocket-list">{items.slice(0, 4).map(item => <li key={item.id}>{item.name}</li>)}</ul> : <p className="side-empty">Nothing but the name you came with.</p>}</div>
           <div className="side-section"><div className="side-heading"><span>FRAGMENTS ({familyClues.length})</span><button className={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => openPanel('clues')}>MEMORANDA</button></div>{familyClues.length ? familyClues.slice(0, 2).map(clue => <div className="clue-row" key={clue}><span className="clue-mark" /><span>{fragmentDetails(clue)?.title ?? pretty(clue)}</span></div>) : <p className="side-empty">The family story is still obscured.</p>}</div>
           <div className={`whisper-note ${whisperHighlighted ? 'whisper-note-highlighted' : ''}`} aria-live="polite"><span>THE HOUSE WHISPERS</span><p>“{game.whisper || 'The house is listening.'}”</p><span className="whisper-byline">— THE HOUSE</span></div>
         </aside>

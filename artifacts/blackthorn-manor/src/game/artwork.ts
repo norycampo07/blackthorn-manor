@@ -64,6 +64,8 @@ export const ARTWORK = {
     "blackthorn-dagger": "/images/blackthorn-dagger.webp",
     "family-seal-ring": "/images/family-seal-ring.webp",
     "red-gem": "/images/red-gem.webp",
+    "unknown-key": "/images/keepers-key.webp",
+    "keepers-tome": "/images/keepers-tome.webp",
     "true-eye": "/images/true-eye.webp",
   } satisfies Record<string, string>,
   endings: {

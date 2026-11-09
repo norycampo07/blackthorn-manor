@@ -67,10 +67,6 @@
 .full-map-group-title svg { width: 13px; height: 13px; flex: 0 0 auto; transition: transform .18s ease; }
 .full-map-group-title[aria-expanded="false"] svg { transform: rotate(-90deg); }
 .full-map-group-rooms .full-map-room:last-child { border-bottom-color: transparent; }
-.side-section.pockets-sidebar-new { border-bottom-color: #bd995a88; animation: pockets-section-glow 1.8s ease-in-out infinite alternate; }
-@keyframes pockets-section-glow {
-  to { box-shadow: 0 0 18px #bf914e55, inset 0 0 14px #bf914e18; }
-}
 .clue-row { font-size: 15px; }
 .panel-items article b, .memoranda-entry-title b { font: 500 18px var(--serif); }
 .new-item-stamp { animation: new-item-tag-glow 3s ease-out both; }
@@ -79,7 +75,6 @@
   10%, 85% { color: #fff0b5; box-shadow: 0 0 12px #e7bc6677; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .side-section.pockets-sidebar-new { animation: none; box-shadow: 0 0 10px #bf914e44; }
   .new-item-stamp { animation: none; }
 }
 @media (max-width: 760px) {

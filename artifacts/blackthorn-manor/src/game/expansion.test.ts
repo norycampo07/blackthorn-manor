@@ -7,7 +7,7 @@ import { createGame, enterRoom, interact, isExitAvailable, loadGame, saveGame, t
 import { acceptDiscovery, stageDiscoveries } from "./discoveries";
 import { TORN_PAGES } from "./expansion-journal";
 import { isRetiredMemorandaEntry } from "./memoranda-policy";
-import { artForRoom } from "./artwork";
+import { artForItem, artForRoom } from "./artwork";
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
@@ -86,6 +86,13 @@ test("legacy retired records remain in older saves but are identifiable for pres
 
 test("Hidden Passage resolves to its new room illustration", () => {
   assert.equal(artForRoom("hidden-passage"), "/images/hidden-passage.webp");
+});
+
+test("Keeper item names and supplied illustrations are registered without changing Phase 3A rewards", () => {
+  assert.equal(ITEMS.find(item => item.id === "unknown-key")?.name, "Keeper's Key");
+  assert.equal(artForItem("unknown-key"), "/images/keepers-key.webp");
+  assert.equal(ITEMS.find(item => item.id === "keepers-tome")?.name, "Keeper's Tome");
+  assert.equal(artForItem("keepers-tome"), "/images/keepers-tome.webp");
 });
 
 test("the lower compartment uses a saved lock dialog, requires an accepted Butler Key, and is not consumed", () => {
