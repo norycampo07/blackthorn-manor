@@ -1,5 +1,6 @@
 import type { GameState, PendingDiscovery } from "./engine";
 import type { JournalEntry } from "./investigations";
+import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE } from "./memoranda-content";
 
 export const TORN_PAGES = [
   ["torn-journal-page-i", "TornJournalPageICollected"],
@@ -57,6 +58,13 @@ export function reconcileExpansionJournal(state: GameState): GameState {
   next.journalEntries = Object.fromEntries(Object.entries(state.journalEntries ?? {}).filter(([key, entry]) =>
     !pageIds.has(key) && !pageIds.has(entry.clueId ?? "")
     && !Object.values(TORN_PAGE_DETAILS).some(page => page.title === entry.title)));
+  for (const [clueId, authored] of Object.entries(AUTHORED_INVESTIGATION_NOTES_BY_CLUE)) {
+    for (const [key, entry] of Object.entries(next.journalEntries)) {
+      if (entry.category === "Investigation Notes" && (entry.clueId === clueId || key === authored.journalKey)) {
+        next.journalEntries[key] = { ...entry, ...authored.entry };
+      }
+    }
+  }
   if (!complete) for (const id of collected) next.journalEntries[id] = TORN_PAGE_DETAILS[id];
 
   // Convert in-flight legacy item cards without accepting or duplicating them.

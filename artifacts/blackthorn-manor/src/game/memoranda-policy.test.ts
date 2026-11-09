@@ -32,7 +32,7 @@ test("Red Bottle, Narrow Way, and Tunnel Map are clue state but hidden from Memo
     assert.equal(isFamilyFragmentClue(clueId), true, clueId);
   }
   assert.deepEqual([...INVESTIGATION_NOTE_CLUES].sort(), [
-    "an-older-architecture", "crimson-eye-opened", "defaced-figure", "forbidden-ritual",
+    "an-older-architecture", "crimson-eye-opened", "defaced-figure", "deliberate-confusion", "effigy-inscription", "forbidden-ritual",
     "gathered-around-the-flame", "prayer-plaque", "stone-channels",
   ]);
   assert.equal(cluePresentationKind("crimson-eye-opened"), "discovery");

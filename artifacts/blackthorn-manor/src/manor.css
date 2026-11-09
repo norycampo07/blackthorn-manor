@@ -232,6 +232,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 .story-choice.choice-changed { box-shadow:inset 2px 0 #b8995b66; animation:room-change-glow 2.8s ease-in-out infinite; }
 .story-choice.choice-changed .choice-label { color:#ddc69a; }
 .map-collapsed-icon { position:absolute; right:2px; bottom:2px; color:#c7a174; background:#282720; }
+.map-hidden-icon { position:absolute; left:2px; top:2px; color:#a99268; background:#282720; border-radius:3px; }
 .map-room.collapsed { border-style:dashed; border-color:#987c62; }
 .full-map-room.collapsed { border-color:#987c62; color:#a9947d; }
 @keyframes room-change-glow { 0%,100% { background:transparent; } 50% { background:#b8995b0e; } }

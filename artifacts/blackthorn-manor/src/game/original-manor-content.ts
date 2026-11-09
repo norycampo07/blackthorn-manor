@@ -122,6 +122,7 @@ You pause among the tombs for a moment before continuing through the chamber.`,
     atmosphere: "Stone / Silence",
     exits: ["foundations", "ancient-well", "sanctuary", "winding-passages"],
     choices: [
+      { id: "crypts-weathered-effigy", label: "Examine the Weathered Effigy", description: "A weathered monument rests among the dead." },
       { id: "crypts-burial-alcoves", label: "Search the Burial Alcoves", description: "Rows of burial alcoves line the surrounding walls.", discoveryBeforeLuck: true },
     ],
   },
@@ -220,9 +221,14 @@ You pause at the nearest junction, studying the surrounding archways before choo
     atmosphere: "No Landmark / Endless",
     exits: ["ancient-well", "crypts-and-catacombs", "keepers-enclave", "ritual-chamber", "mysterious-room"],
     choices: [
-      placeholder("winding-passages-left-archway", "Enter the Left Archway", "Choose the archway on the left."),
-      placeholder("winding-passages-center-archway", "Enter the Center Archway", "Choose the archway at the center."),
-      placeholder("winding-passages-right-archway", "Enter the Right Archway", "Choose the archway on the right."),
+      { id: "winding-passages-approach-archways", label: "Approach the Archways", description: "Three inscriptions mark the routes ahead.", discoveryCard: true,
+        oneTimeEvent: {
+          id: "winding-passages-archways-approached",
+          text: "The passage divides into three separate routes.\nAncient inscriptions rest above each archway.\n\nPROMISED\n\nNOTHING\n\nUNBOUND\n\nYou consider which path to take.",
+          repeatText: "The three archways wait beneath their inscriptions.",
+        } },
+      { id: "winding-passages-inscription", label: "Read the Passage Inscription", description: "Only fragments of the words above the archways remain legible." },
+      { id: "winding-passages-trace-walls", label: "Trace the Passage Walls", description: "The stonework repeats from one passage to the next." },
     ],
   },
   {
@@ -245,11 +251,21 @@ A faint distortion shimmers around its edges, subtle enough to disappear wheneve
 
 You remain within the chamber for a moment before turning your attention to the only door in sight.`,
     atmosphere: "Stone / Stillness",
-    exits: [],
+    exits: ["winding-passages"],
     choices: [
-      placeholder("mysterious-room-walls", "Examine the Walls", "Bare stone curves around the small chamber."),
-      placeholder("mysterious-room-floor", "Examine the Floor", "A pale shaft of light falls across the stone floor."),
-      placeholder("mysterious-room-door", "Examine the Door", "A single wooden door stands opposite the entrance."),
+      { id: "mysterious-room-door", label: "Examine the Door", description: "A single wooden door stands opposite the entrance.", once: true },
+      { id: "mysterious-room-walls", label: "Examine the Walls", description: "Bare stone curves around the small chamber.", once: true,
+        discoveryCard: true, oneTimeEvent: {
+          id: "mysterious-room-walls-examined",
+          text: "The surrounding walls are plain stone.\n\nNo markings.\nNo carvings.\nNo hidden symbols.\n\nNothing appears out of place.",
+          repeatText: "The walls remain plain and unmarked.",
+        } },
+      { id: "mysterious-room-floor", label: "Examine the Floor", description: "A pale shaft of light falls across the stone floor.", once: true,
+        discoveryCard: true, oneTimeEvent: {
+          id: "mysterious-room-floor-examined",
+          text: "A thin layer of dust covers the floor.\nAside from your own footprints, nothing disturbs the surface.\n\nThe room offers no clue as to why it was hidden.",
+          repeatText: "Only your footprints disturb the dust.",
+        } },
     ],
   },
 ];
@@ -289,3 +305,6 @@ export const MYSTERIOUS_ROOM_GATE = {
   keeperMonsterId: "keeper",
   trueEyeItemId: "true-eye",
 } as const;
+
+/** Room IDs in the Original Manor expansion, used for its one-way ending boundary. */
+export const ORIGINAL_MANOR_ROOM_IDS = ORIGINAL_MANOR_ROOMS.map(room => room.id);

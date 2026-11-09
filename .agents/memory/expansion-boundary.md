@@ -3,17 +3,17 @@ name: Expansion scope and story boundary
 description: The current expansion's limits and the unexplained journal's narrative constraint.
 ---
 
-The earlier rooms-only Original Manor Phase 1 was superseded by an approved Phase 2 exploration pass. Phase 2 adds room actions and ordinary discovery/reward flows, while Phase 3 encounters and Winding Passages puzzle progression remain deferred. The Keeper's Chamber collapses only after its key is recovered and the player returns to Stone Halls; the Ancient Entrance arch collapse is cosmetic; defer the Crypts effigy until its investigation scene asset exists.
+The earlier rooms-only Original Manor Phase 1 and Phase 2-only boundary were superseded by an approved Phase 3A pass. Phase 3A adds the Stone Halls panel, Crypts effigy, Winding Passages puzzle, Mysterious Room vision sequence, and ordinary discovery/reward flows. Combat and encounter scenes remain deferred to Phase 3B. The Keeper's Chamber still collapses only after its key is recovered and the player returns to Stone Halls; the Ancient Entrance arch collapse is cosmetic.
 
-**Why:** The user approved Phase 2 mechanics and room content, chose to keep Phase 3 encounter/progression hooks deferred, and clarified that the collapse cannot block routes and the effigy awaits its asset.
+**Why:** The user approved the Phase 3A content pass and chose to defer combat rather than block the room investigation and puzzle work. The effigy asset is now available.
 
-**How to apply:** Preserve Phase 2 reward acceptance, Memoranda/Pockets cues, and map discovery behavior. Do not add the deferred bosses or Winding Passages puzzle. Keep the Keeper's Chamber one-way collapse tied to its key and allow legacy saves without that key to re-enter. The earlier Decline Wing teaser still ends at Barricaded Hall, with its required Trophy Room → Hidden Passage → Barricaded Hall route. Do not expand other future chapters without a new request.
+**How to apply:** Preserve reward acceptance, Memoranda/Pockets cues, progressive map discovery, the three-inscription sequence, and the saved solved state. Wrong Winding Passages routes reset and can produce the approved FEAR/Luck/no-event outcome, but do not start combat in Phase 3A. Keep the Keeper's Chamber one-way collapse tied to its key and allow legacy saves without that key to re-enter. The earlier Decline Wing teaser still ends at Barricaded Hall, with its required Trophy Room → Hidden Passage → Barricaded Hall route. Do not expand other future chapters without a new request.
 
-The locked Original Manor expansion design has no Final Bridge room or intermediate state. Solving the Winding Passages puzzle immediately starts The Keeper encounter; puzzle completion and Keeper defeat persist after victory. The Mysterious Room requires both those completed milestones and possession of the True Eye, and unlocks when the player returns to Winding Passages if the item is acquired later.
+The locked Original Manor expansion design has no Final Bridge room or intermediate state. Phase 3A saves the Winding Passages puzzle solution and awards Deliberate Confusion, but does not add The Keeper or combat; Phase 3B is still expected to start the Keeper encounter immediately after the puzzle is solved. The Mysterious Room still requires the completed puzzle, Keeper defeat, and True Eye. Its door vision sequence returns the player to the Trophy Room, opens Hidden Passage, and permanently seals Original Manor routes.
 
-**Why:** The user removed the Final Bridge from the design and specified that the puzzle and Keeper encounter are completed only once, with True Eye possession as a separately satisfiable access condition.
+**Why:** The user removed the Final Bridge, specified one-time puzzle/encounter progression with True Eye as a separate gate, and approved combat deferral specifically for Phase 3A.
 
-**How to apply:** Do not add a bridge room, map node, popup, discovery, or extra bridge-specific state. Persist puzzle-solved and Keeper-defeated status independently; re-evaluate the Mysterious Room gate on return and when progression state updates.
+**How to apply:** Do not add a bridge room, map node, popup, discovery, or extra bridge-specific state. Keep the Mysterious Room inaccessible until its Keeper and True Eye requirements can be satisfied. When Phase 3B adds the encounter, preserve the existing no-bridge progression model and keep the awakening/one-way transition after door inspection.
 
 Tower Observatory is future content, but the user explicitly said it may remain in the game for now. It remains outside the progressive Map Drawer; do not delete it or add new Observatory content without approval.
 

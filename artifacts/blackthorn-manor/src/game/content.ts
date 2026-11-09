@@ -56,6 +56,7 @@ export const ITEMS = [
   { id: "green-potion", name: "Green Potion", description: "An unfamiliar green draught. Its effect is unknown." },
   { id: "purple-potion", name: "Purple Potion", description: "The purple liquid moves against gravity. Unidentified." },
   { id: "unknown-key", name: "Unknown Key", description: "A small metal key recovered from the Keeper's remains. Its lock is not yet known." },
+  { id: "true-eye", name: "True Eye", description: "A dark, ancient eye whose purpose remains unclear." },
 ] as const;
 
 export const ITEM_LOCK_MESSAGES: Record<string, string> = {

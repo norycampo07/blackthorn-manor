@@ -193,7 +193,8 @@ test("all investigation journal titles are distinct and all hotspots stay inside
   const titles = INVESTIGATIONS.flatMap(entry => entry.hotspots.flatMap(h => h.journal ? [h.journal.title] : []));
   assert.equal(new Set(titles).size, titles.length);
   for (const entry of INVESTIGATIONS) {
-    assert.equal(entry.hotspots.filter(h => h.completesChoiceId).length, 1);
+    assert.ok(entry.hotspots.some(h => h.completesChoiceId || h.journal || h.itemId || h.clueId || h.message)
+      || entry.completionRewards?.length, `${entry.id} must define a reward or recorded discovery`);
     for (const h of entry.hotspots) {
       const [x, y, w, height] = h.bounds;
       assert.ok(x >= 0 && y >= 0 && w > 0 && height > 0 && x + w <= 100 && y + height <= 100);

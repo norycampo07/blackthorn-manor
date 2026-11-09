@@ -34,6 +34,7 @@
 .mini-map .map-room.unexplored { opacity: .45; border-color: #655d49; }
 .mini-map .map-path.unexplored { opacity: .22; }
 .map-lock { position: absolute; top: -6px; right: -5px; color: #dec289; background: #282720; border-radius: 3px; padding: 2px; box-sizing: content-box; }
+.map-room.map-node.revealed:not(.visited) { color: #b5a27b; border-color: #8d7953; }
 .full-map-room { grid-template-columns: minmax(0, 1fr) auto; }
 @keyframes map-location { 50% { box-shadow: 0 0 15px #b88b4070; border-color: #dfc384; } }
 .item-use-label { position: fixed; z-index: 70; bottom: 80px; left: 24px; pointer-events: none; color: #dac7a2; background: #201c15ed; padding: 8px 12px; border: 1px solid var(--line); font: 14px var(--serif); }

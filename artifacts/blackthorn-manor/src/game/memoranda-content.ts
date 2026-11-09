@@ -69,7 +69,7 @@ export const AUTHORED_INVESTIGATION_NOTES_BY_CLUE: Record<string, AuthoredInvest
     journalKey: "clue:defaced-figure",
     entry: {
       title: "Defaced Figure",
-      text: "The damaged panel differs from the surrounding carvings.\n\nWhatever image once occupied the center of the panel was intentionally removed while the surrounding stonework was largely left untouched.",
+      text: "Whoever damaged the panel focused almost entirely upon the central figure.\n\nThe surrounding structure was largely left untouched. Several features of the relief suggest it once served a purpose beyond decoration.\n\nIf a mechanism was ever present, it no longer functions.\nOr no longer appears to.",
       category: "Investigation Notes",
       clueId: "defaced-figure",
     },
@@ -108,6 +108,24 @@ export const AUTHORED_INVESTIGATION_NOTES_BY_CLUE: Record<string, AuthoredInvest
       text: "The ritual circle appears to have been deliberately integrated into the chamber's design.\n\nThe grooves leading toward its center suggest repeated use over a long period of time. Standing within the circle creates the unsettling impression that something beneath the stone remains present.\n\nOne surviving inscription near the center reads:\n\n“The crimson eye watches where memory fails.”",
       category: "Investigation Notes",
       clueId: "forbidden-ritual",
+    },
+  },
+  "effigy-inscription": {
+    journalKey: "clue:effigy-inscription",
+    entry: {
+      title: "Effigy Inscription",
+      text: "The inscription identifies an individual whose name has largely been erased by time.\n\nWhile much of the text has deteriorated, several repeated symbols remain visible throughout the carving. The meaning of those symbols is no longer clear.",
+      category: "Investigation Notes",
+      clueId: "effigy-inscription",
+    },
+  },
+  "deliberate-confusion": {
+    journalKey: "clue:deliberate-confusion",
+    entry: {
+      title: "Deliberate Confusion",
+      text: "The inscriptions above the archways remain consistent.\nTheir positions do not.\n\nThe passages appear designed to encourage travelers to follow direction rather than meaning.\nThe arrangement feels intentional.",
+      category: "Investigation Notes",
+      clueId: "deliberate-confusion",
     },
   },
 };

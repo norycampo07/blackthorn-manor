@@ -15,11 +15,12 @@ import { INVESTIGATIONS, migrateInvestigationJournal, type JournalEntry } from "
 import { reconcileExpansionJournal } from "./expansion-journal";
 import { DISCOVERY_ONLY_CLUES, INVESTIGATION_NOTE_CLUES } from "./memoranda-policy";
 import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE } from "./memoranda-content";
-import { MYSTERIOUS_ROOM_GATE } from "./original-manor-content";
+import { MYSTERIOUS_ROOM_GATE, ORIGINAL_MANOR_ROOM_IDS } from "./original-manor-content";
 
 export type GamePhase = "playing" | "combat" | "dead" | "ending";
 export type Ending = "bad" | "good" | "true";
 export type CombatAction = "attack" | "luck" | "item" | "flee";
+export type MysteriousVisionStage = "burning-sensation" | "blackout" | "burned-hallway" | "quarantine-room" | "barricaded-room";
 
 export type PendingDiscovery = {
   kind: "locked" | "discovery" | "item" | "fragment" | "review" | "examine" | "luck" | "luck-result" | "encounter";
@@ -67,6 +68,8 @@ export type GameState = {
   phase: GamePhase;
   skill: number;
   stamina: number;
+  maxSkill?: number;
+  maxStamina?: number;
   luck: number;
   fear: number;
   luckWard?: boolean;
@@ -82,6 +85,9 @@ export type GameState = {
   collapsedRooms?: string[];
   roomEventFlags?: string[];
   windingPassagesSolved?: boolean;
+  windingPuzzleStage?: 0 | 1 | 2;
+  mysteriousRoomEntered?: boolean;
+  mysteriousVisionStage?: MysteriousVisionStage | "door-confirmation";
   journalEntries?: Record<string, JournalEntry>;
   TornJournalPageICollected?: boolean;
   TornJournalPageIICollected?: boolean;
@@ -217,6 +223,8 @@ export function createGame(username: string): GameState {
     phase: "playing",
     skill: 8,
     stamina: 25,
+    maxSkill: 10,
+    maxStamina: 25,
     luck: 10,
     fear: 0,
     luckWard: false,
@@ -255,6 +263,10 @@ export function getRoom(roomId: string): Room | undefined {
 export function isExitAvailable(state: GameState, roomId: string): boolean {
   const current = roomById(state.roomId);
   if (!current?.exits.includes(roomId)) return false;
+  if (state.mysteriousRoomEntered && ORIGINAL_MANOR_ROOM_IDS.includes(roomId)) return false;
+  if (roomId === "keepers-chamber" && state.roomId !== "keepers-chamber"
+    && !state.visitedRooms.includes("keepers-chamber")
+    && !state.discoveries.includes("keeper-chamber-opened")) return false;
   if (roomId === "keepers-chamber" && (state.collapsedRooms ?? []).includes(roomId)) return false;
   if (roomId === "ritual-chamber" && state.roomId === "sanctuary"
     && !state.discoveries.includes("sanctuary-stone-slab")) return false;
@@ -277,6 +289,7 @@ export function enterRoom(state: GameState, roomId: string): GameState {
     return withEvent(state, "story", "The passage will not yield. The house keeps this way for another time.");
   }
   const firstVisit = !state.visitedRooms.includes(roomId);
+  const entersMysteriousRoom = roomId === "mysterious-room";
   const collapsesKeeperChamber = state.roomId === "keepers-chamber" && roomId === "stone-halls"
     && state.inventory.includes("unknown-key")
     && !(state.collapsedRooms ?? []).includes("keepers-chamber");
@@ -285,7 +298,12 @@ export function enterRoom(state: GameState, roomId: string): GameState {
     roomId,
     collapsedRooms: collapsesKeeperChamber
       ? [...new Set([...(state.collapsedRooms ?? []), "keepers-chamber"])]
-      : state.collapsedRooms ?? [],
+      : entersMysteriousRoom
+        ? [...new Set([...(state.collapsedRooms ?? []), ...ORIGINAL_MANOR_ROOM_IDS])]
+        : state.collapsedRooms ?? [],
+    mysteriousRoomEntered: state.mysteriousRoomEntered || entersMysteriousRoom,
+    windingPuzzleStage: state.roomId === "winding-passages" && roomId !== "winding-passages" && !state.windingPassagesSolved
+      ? undefined : state.windingPuzzleStage,
     visitedRooms: firstVisit ? [...state.visitedRooms, roomId] : state.visitedRooms,
     score: state.score + (firstVisit ? 25 : -10),
     lastEvent: {
@@ -446,6 +464,10 @@ const choiceEffects: Record<string, ChoiceEffect> = {
     clue: "crimson-eye-opened", luckEvent: "ritual-red-eye", title: "The Crimson Eye Opens",
     text: "The Red Gem settles into the hollow eye.\n\nA faint tremor passes through the chamber.\nSomewhere beneath the stone floor, a second heartbeat suddenly stops.",
   },
+  "mysterious-room-door": {
+    title: "An Ordinary Door",
+    text: "The door appears entirely unremarkable.\n\nNo lock.\nNo inscription.\nNo symbol.\n\nNothing about it suggests why it waits here at the end of the journey that brought you to this place.",
+  },
 };
 
 export function getChoiceDiscoveryText(choiceId: string) {
@@ -494,6 +516,14 @@ export function interact(state: GameState, choiceId: string): GameState {
   if (!hasRequiredItem) {
     return withEvent({ ...state, knownLockedChoices: [...new Set([...(state.knownLockedChoices ?? []), choiceId])] }, "story", `Something is missing. You need the ${itemById(choice.requires || "")?.name ?? choice.requires}.`);
   }
+  if (choiceId === "mysterious-room-door") {
+    return withEvent({
+      ...state,
+      discoveries: [...new Set([...state.discoveries, choiceId])],
+      roomEventFlags: [...new Set([...(state.roomEventFlags ?? []), "mysterious-room-door-gripped"])],
+      mysteriousVisionStage: "door-confirmation",
+    }, "story", choiceEffects[choiceId].text);
+  }
   if (choice.oneTimeEvent) {
     const flags = state.roomEventFlags ?? [];
     if (flags.includes(choice.oneTimeEvent.id)) {
@@ -505,6 +535,7 @@ export function interact(state: GameState, choiceId: string): GameState {
       discoveries: choice.discoveryCard
         ? [...new Set([...state.discoveries, choice.id])]
         : state.discoveries,
+      windingPuzzleStage: choice.id === "winding-passages-approach-archways" ? 0 : state.windingPuzzleStage,
     }, "story", choice.oneTimeEvent.text);
   }
   if (choice.placeholder) return withEvent(state, "story", choice.description);
@@ -570,12 +601,140 @@ export function interact(state: GameState, choiceId: string): GameState {
     };
   }
   if (effect.unlock) next = { ...next, clues: [...new Set([...next.clues, effect.unlock])] };
-  if (effect.stamina) next = { ...next, stamina: Math.min(Math.max(25, next.stamina), next.stamina + effect.stamina) };
+  if (effect.stamina) next = { ...next, stamina: Math.min(next.maxStamina ?? 25, next.stamina + effect.stamina) };
   if (effect.fear) next = addFear(next, effect.fear, effect.fearText ?? effect.text);
   if (effect.monster && next.phase !== "dead") next = startCombat(next, effect.monster);
   next = updateAchievements(next);
   if (Math.random() < 0.08 && next.phase === "playing") next = queueLuckEncounter(next);
   return maybeWhisper(next);
+}
+
+export type WindingPassageDirection = "left" | "center" | "right";
+
+export function startWindingPuzzle(state: GameState): GameState {
+  if (state.phase !== "playing" || state.roomId !== "winding-passages" || state.windingPassagesSolved
+    || state.windingPuzzleStage !== undefined || state.pendingDiscovery) return state;
+  return { ...state, windingPuzzleStage: 0, lastEvent: { type: "story", message: "The three archways wait beneath their inscriptions." } };
+}
+
+const WINDING_INSCRIPTIONS: readonly (readonly string[])[] = [
+  ["PROMISED", "NOTHING", "UNBOUND"],
+  ["UNBOUND", "NOTHING", "PROMISED"],
+  ["NOTHING", "PROMISED", "UNBOUND"],
+];
+const WINDING_DIRECTIONS: readonly WindingPassageDirection[] = ["left", "center", "right"];
+
+export function getWindingPassageInscription(stage: 0 | 1 | 2, direction: WindingPassageDirection): string {
+  return WINDING_INSCRIPTIONS[stage][WINDING_DIRECTIONS.indexOf(direction)];
+}
+
+export function chooseWindingPassage(state: GameState, direction: WindingPassageDirection): GameState {
+  if (state.phase !== "playing" || state.roomId !== "winding-passages" || state.windingPassagesSolved
+    || state.windingPuzzleStage === undefined || state.pendingDiscovery) return state;
+  const stage = state.windingPuzzleStage;
+  const inscription = getWindingPassageInscription(stage, direction);
+  const expected = ["PROMISED", "NOTHING", "UNBOUND"][stage];
+  if (inscription === expected) {
+    if (stage === 2) {
+      const entry = AUTHORED_INVESTIGATION_NOTES_BY_CLUE["deliberate-confusion"]!.entry;
+      return {
+        ...state,
+        windingPassagesSolved: true,
+        windingPuzzleStage: undefined,
+        pendingDiscovery: {
+          kind: "fragment",
+          title: entry.title,
+          story: "The names never changed.\nOnly their positions did.",
+          clueId: "deliberate-confusion",
+          journalKey: AUTHORED_INVESTIGATION_NOTES_BY_CLUE["deliberate-confusion"]!.journalKey,
+          journalEntry: entry,
+        },
+        lastEvent: { type: "story", message: "The final passage stands open." },
+      };
+    }
+    const nextStage = (stage + 1) as 1 | 2;
+    const dialog: PendingDiscovery = nextStage === 1
+      ? {
+        kind: "discovery",
+        title: "Shifting Paths",
+        story: "The passages twist and turn through the darkness.\n\nWhen you arrive at the next junction, the inscriptions have changed position.\n\nUNBOUND\n\nNOTHING\n\nPROMISED",
+        discoveryId: "winding-passages-stage-2",
+      }
+      : {
+        kind: "discovery",
+        title: "Another Junction",
+        story: "The passages separate once more.\n\nThe inscriptions remain familiar.\nTheir positions do not.\n\nNOTHING\n\nPROMISED\n\nUNBOUND",
+        discoveryId: "winding-passages-stage-3",
+      };
+    return {
+      ...state,
+      windingPuzzleStage: nextStage,
+      pendingDiscovery: dialog,
+      lastEvent: { type: "story", message: "The passages shift around you." },
+    };
+  }
+
+  const wrongTurn: PendingDiscovery = {
+    kind: "discovery",
+    title: "Wrong Turn",
+    story: "The passage narrows.\nThe surrounding darkness seems to deepen.\n\nYou suddenly realize you are no longer alone.",
+  };
+  let next: GameState = {
+    ...state,
+    windingPuzzleStage: undefined,
+    lastEvent: { type: "story", message: "The route closes around itself. The puzzle has reset." },
+  };
+  const eventRoll = Math.random();
+  if (eventRoll < 0.3) {
+    next = addFear(next, 1, "A distant sound follows your wrong turn.");
+  } else if (eventRoll < 0.7) {
+    const event = LUCK_ENCOUNTERS.find(entry => entry.id === "winding-passages-wrong-turn-luck");
+    if (event) {
+      const pendingLuck = state.pendingLuck ?? { id: event.id, title: event.title, story: event.story };
+      next = { ...next, pendingLuck };
+      wrongTurn.following = [{ kind: "luck", title: pendingLuck.title, story: pendingLuck.story }];
+    }
+  }
+  return { ...next, pendingDiscovery: wrongTurn };
+}
+
+export function advanceMysteriousVision(state: GameState): GameState {
+  if (!state.mysteriousVisionStage || state.mysteriousVisionStage === "door-confirmation"
+    || state.phase !== "playing" || state.roomId !== "mysterious-room") return state;
+  const nextStages: Record<Exclude<MysteriousVisionStage, "door-confirmation" | "barricaded-room">, MysteriousVisionStage> = {
+    "burning-sensation": "blackout",
+    blackout: "burned-hallway",
+    "burned-hallway": "quarantine-room",
+    "quarantine-room": "barricaded-room",
+  };
+  if (state.mysteriousVisionStage !== "barricaded-room") {
+    return { ...state, mysteriousVisionStage: nextStages[state.mysteriousVisionStage] };
+  }
+
+  const firstVisit = !state.visitedRooms.includes("trophy-room");
+  const maxStamina = (state.maxStamina ?? 25) + 5;
+  const maxSkill = (state.maxSkill ?? Math.max(10, state.skill)) + 2;
+  return {
+    ...state,
+    roomId: "trophy-room",
+    visitedRooms: firstVisit ? [...state.visitedRooms, "trophy-room"] : state.visitedRooms,
+    score: state.score + (firstVisit ? 25 : 0),
+    maxStamina,
+    stamina: maxStamina,
+    maxSkill,
+    skill: maxSkill,
+    luck: 10,
+    fear: 0,
+    mysteriousVisionStage: undefined,
+    roomEventFlags: [...new Set([...(state.roomEventFlags ?? []), "mysterious-vision-complete"])],
+    pendingDiscovery: {
+      kind: "discovery",
+      title: "Awakening",
+      story: "The vision is gone.\n\nYou find yourself lying upon the floor of the Trophy Room.\n\nThe mark upon your palm still aches.",
+      discoveryId: "hidden-passage-unlocked",
+    },
+    lastEvent: { type: "story", message: "The vision is gone. You awaken in the Trophy Room." },
+  };
 }
 
 /** An introduction is saved before combat; its reward remains guarded until victory. */
@@ -791,10 +950,10 @@ export function testLuck(state: GameState): GameState {
   const event = state.pendingLuck
     ? LUCK_ENCOUNTERS.find(entry => entry.id === state.pendingLuck?.id && entry.room === state.roomId)
     : candidates[Math.floor(Math.random() * candidates.length)];
-  if (!event || (state.luckEventsSeen ?? []).includes(event.id)) return withEvent(state, "story", "Nothing here tempts fate again. The Manor keeps its remaining secrets.");
+  if (!event || (!event.repeatable && (state.luckEventsSeen ?? []).includes(event.id))) return withEvent(state, "story", "Nothing here tempts fate again. The Manor keeps its remaining secrets.");
   const success = rollTwo() <= Math.max(2, state.luck - Math.floor(state.fear / 3));
   let next: GameState = { ...state, pendingLuck: undefined, luck: Math.max(0, state.luck - 1),
-    luckEventsSeen: [...(state.luckEventsSeen ?? []), event.id],
+    luckEventsSeen: event.repeatable ? (state.luckEventsSeen ?? []) : [...(state.luckEventsSeen ?? []), event.id],
     lastLuck: { id: event.id, at: Date.now(), success, message: `${success ? "LUCK IS ON YOUR SIDE" : "MISFORTUNE FOLLOWS YOU"} — ${event.story} ${success ? event.success : event.failure}` } };
   if (success) {
     next.luckSuccesses += 1;
@@ -850,16 +1009,16 @@ export function usePotion(state: GameState, id: string): GameState {
   let next: GameState = { ...state, usedItems: [...new Set([...state.usedItems, id])], itemCharges: { ...state.itemCharges, [id]: 0 },
     identifiedPotions: [...new Set([...(state.identifiedPotions ?? []), id])] };
   let effect = id === "clear-potion" ? 3 : id === "blue-potion" ? 8 : id === "green-potion" ? 9 : Math.floor(Math.random() * 8);
-  if (effect === 0) next.stamina += 2;
-  if (effect === 1) next.skill += 2;
+  if (effect === 0) next.stamina = Math.min(next.maxStamina ?? 25, next.stamina + 2);
+  if (effect === 1) next.skill = Math.min(next.maxSkill ?? 10, next.skill + 2);
   if (effect === 2) next.luck += 1;
   if (effect === 3) next.fear = Math.max(0, next.fear - 1);
   if (effect === 4) next.stamina = Math.max(0, next.stamina - 1);
   if (effect === 5) next.skill = Math.max(0, next.skill - 1);
   if (effect === 6) next.luck = Math.max(0, next.luck - 1);
   if (effect === 7) next = addFear(next, 1, "The draught tastes of a memory that is not yours.");
-  if (effect === 8) next.skill += 1;
-  if (effect === 9) next.stamina += 1;
+  if (effect === 8) next.skill = Math.min(next.maxSkill ?? 10, next.skill + 1);
+  if (effect === 9) next.stamina = Math.min(next.maxStamina ?? 25, next.stamina + 1);
   const labels = ["+2 STAMINA", "+2 SKILL", "+1 LUCK", "−1 FEAR", "−1 STAMINA", "−1 SKILL", "−1 LUCK", "+1 FEAR", "+1 SKILL", "+1 STAMINA"];
   const actualEffect = effect === 3 && state.fear === 0 ? "Fear is already quiet" : labels[effect];
   const message = `You recognise ${POTIONS[id]!.name}. ${actualEffect}.`;
@@ -952,15 +1111,23 @@ export function loadGame(): GameState | null {
       ])],
       usedItems: Array.isArray(parsed.usedItems) ? parsed.usedItems : [],
       itemCharges: { matchbox: 7, "rusty-revolver": 1, ...(parsed.itemCharges ?? {}) },
+      maxStamina: Number.isFinite(parsed.maxStamina) ? parsed.maxStamina : Math.max(25, parsed.stamina),
+      maxSkill: Number.isFinite(parsed.maxSkill) ? parsed.maxSkill : Math.max(10, parsed.skill),
       whisperCount: Number.isFinite(parsed.whisperCount) ? parsed.whisperCount : 0,
       identifiedPotions: [...new Set([...readMeta().identifiedPotions, ...(parsed.identifiedPotions ?? [])])],
       luckEventsSeen: Array.isArray(parsed.luckEventsSeen) ? parsed.luckEventsSeen : [],
       knownLockedChoices: Array.isArray(parsed.knownLockedChoices) ? parsed.knownLockedChoices : [],
       collapsedRooms: Array.isArray(parsed.collapsedRooms)
-        ? parsed.collapsedRooms.filter(id => id !== "keepers-chamber" || parsed.inventory.includes("unknown-key"))
+        ? [...new Set([
+          ...parsed.collapsedRooms.filter(id => id !== "keepers-chamber" || parsed.inventory.includes("unknown-key")),
+          ...((parsed.mysteriousRoomEntered || parsed.roomId === "mysterious-room") ? ORIGINAL_MANOR_ROOM_IDS : []),
+        ])]
         : [],
       roomEventFlags: Array.isArray(parsed.roomEventFlags) ? parsed.roomEventFlags : [],
       windingPassagesSolved: parsed.windingPassagesSolved === true,
+      windingPuzzleStage: parsed.windingPuzzleStage === 0 || parsed.windingPuzzleStage === 1 || parsed.windingPuzzleStage === 2
+        ? parsed.windingPuzzleStage : undefined,
+      mysteriousRoomEntered: parsed.mysteriousRoomEntered === true || parsed.roomId === "mysterious-room",
       memorandaNewEntryIds: Array.isArray(parsed.memorandaNewEntryIds) ? parsed.memorandaNewEntryIds : [],
       pocketsNewItemIds: Array.isArray(parsed.pocketsNewItemIds) ? parsed.pocketsNewItemIds : [],
       investigationProgress: parsed.investigationProgress ?? {},

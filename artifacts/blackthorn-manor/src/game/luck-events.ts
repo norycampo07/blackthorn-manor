@@ -2,6 +2,7 @@ export type LuckEncounter = {
   id: string; room: string; title: string; story: string; success: string; failure: string;
   item?: string; clue?: string; clueOnFailure?: string; damage?: number; fear?: number; secret?: boolean;
   randomItems?: string[]; actionOnly?: boolean; choiceId?: string;
+  repeatable?: boolean;
 };
 export const HIDDEN_HEIR_PAGE_POPUP_TEXT = "Someone went to great lengths to remove this page.\n\nOr perhaps to preserve it.";
 
@@ -49,6 +50,11 @@ export const LUCK_ENCOUNTERS: LuckEncounter[] = [
     failure: "The alcoves offer nothing but dust and silence.",
     randomItems: ["clear-potion", "blue-potion", "green-potion", "purple-potion"],
     choiceId: "crypts-burial-alcoves", actionOnly: true },
+  { id: "winding-passages-wrong-turn-luck", room: "winding-passages", title: "A Narrow Chance",
+    story: "A sealed vial of Holy Water rests among the fallen stones.",
+    success: "You recover the vial before the passage folds back upon itself.",
+    failure: "The passage offers no aid this time.",
+    item: "clear-potion", actionOnly: true, repeatable: true },
   { id: "ritual-red-eye", room: "ritual-chamber", title: "THE CRIMSON EYE",
     story: "The crimson eye suddenly flares with a deep red light.\nFor a brief moment, something pushes back from the darkness beyond the chamber.",
     success: "You stumble backward as the light fades.\nWhatever reached toward the chamber retreats once more.",

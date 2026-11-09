@@ -46,6 +46,18 @@ export type InvestigationScene = {
   asset: string;
   idleText?: string;
   hotspots: InvestigationHotspot[];
+  completionRewards?: InvestigationCompletionReward[];
+};
+
+export type InvestigationCompletionReward = {
+  id: string;
+  requiresHotspots: string[];
+  title: string;
+  story: string;
+  clueId?: string;
+  discoveryId?: string;
+  journalKey?: string;
+  journalEntry?: JournalEntry;
 };
 
 /** New scenes need only their artwork and an entry in this registry. */
@@ -177,6 +189,7 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
     } };
   }
   const progress = state.investigationProgress?.[sceneId] ?? [];
+  const nextProgress = [...progress, hotspotId];
   if (progress.includes(hotspotId)) return state;
   const journalKey = `${sceneId}:${hotspotId}`;
   const fragment = hotspot.journal?.category === "Family Fragments";
@@ -189,7 +202,7 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
     ...state,
     investigationProgress: {
       ...(state.investigationProgress ?? {}),
-      [sceneId]: [...progress, hotspotId],
+      [sceneId]: nextProgress,
     },
     inventory: hotspot.itemId && !state.inventory.includes(hotspot.itemId)
       ? [...state.inventory, hotspot.itemId] : state.inventory,
@@ -220,6 +233,27 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
     kind: "discovery", title: hotspot.discoveryTitle ?? "DISCOVERY", story: hotspot.message,
     discoveryId: hotspot.discoveryId, investigationId: sceneId, completesChoiceId: hotspot.completesChoiceId,
   });
+  for (const completion of scene.completionRewards ?? []) {
+    const alreadyRecorded = completion.discoveryId
+      ? state.discoveries.includes(completion.discoveryId)
+      : completion.clueId
+        ? state.clues.includes(completion.clueId) || Boolean(completion.journalKey && state.journalEntries?.[completion.journalKey])
+        : false;
+    if (alreadyRecorded || !completion.requiresHotspots.every(id => nextProgress.includes(id))) continue;
+    const journalEntry = completion.journalEntry
+      ? { ...completion.journalEntry, ...(completion.clueId ? { clueId: completion.clueId } : {}) }
+      : undefined;
+    rewards.push({
+      kind: completion.clueId ? "fragment" : "discovery",
+      title: completion.title,
+      story: completion.story,
+      clueId: completion.clueId,
+      discoveryId: completion.discoveryId,
+      journalKey: completion.journalKey,
+      journalEntry,
+      investigationId: sceneId,
+    });
+  }
   const [first, ...following] = rewards;
   return first ? stageDiscoveries(state, next, { ...first, following }) : next;
 }

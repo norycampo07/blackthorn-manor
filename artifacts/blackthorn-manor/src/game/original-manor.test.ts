@@ -42,7 +42,7 @@ test("the Original Manor registers ten new rooms and revises existing routes wit
   assert.deepEqual(room("chapel").exits, ["library", "master-bedroom"]);
   assert.deepEqual(room("ritual-chamber").exits, ["sanctuary", "winding-passages"]);
   assert.deepEqual(room("tower-observatory").exits, ["master-bedroom", "nursery", "secret-tunnel"]);
-  assert.deepEqual(room("mysterious-room").exits, []);
+  assert.deepEqual(room("mysterious-room").exits, ["winding-passages"]);
 
   for (const source of ORIGINAL_MANOR_ROOMS) {
     for (const targetId of source.exits) {
@@ -98,7 +98,10 @@ test("The Mysterious Room gate requires the puzzle, Keeper defeat, and True Eye"
 });
 
 test("Keeper's Chamber collapses on return only after its key is recovered", () => {
-  let state = fresh("stone-halls");
+  let state = {
+    ...fresh("stone-halls"),
+    discoveries: ["keeper-chamber-opened"],
+  };
   state = enterRoom(state, "keepers-chamber");
   assert.equal(state.roomId, "keepers-chamber");
   assert.equal(isExitAvailable(state, "stone-halls"), true);
@@ -130,7 +133,7 @@ test("the Upper Walkways discovery preserves its one-time figure event", () => {
   assert.equal(state.discoveries.filter(id => id === "ancient-entrance-upper-walkways").length, 1);
 });
 
-test("Phase 3 Winding Passages placeholders do not activate deferred effects", () => {
+test("Phase 3A Winding Passages actions remain outside combat and use the inscription puzzle", () => {
   const winding = ROOMS.find(room => room.id === "winding-passages")!;
   let state = fresh("winding-passages");
   state = interact(state, "winding-passages-left-archway");
@@ -142,7 +145,8 @@ test("Phase 3 Winding Passages placeholders do not activate deferred effects", (
   assert.deepEqual(getChoiceReward("winding-passages-left-archway"), { itemId: undefined, clueId: undefined });
   assert.deepEqual(getChoicePrimaryOutcome("winding-passages-left-archway"), { kind: "discovery" });
   assert.equal(winding.choices.length, 3);
-  assert.ok(winding.choices.every(choice => choice.placeholder));
+  assert.ok(winding.choices.some(choice => choice.id === "winding-passages-approach-archways"));
+  assert.ok(winding.choices.every(choice => !choice.placeholder));
 });
 
 test("Sanctuary discovery locks the hidden Ritual Chamber route until its card is accepted", () => {

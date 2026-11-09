@@ -64,12 +64,16 @@ export const ARTWORK = {
     "blackthorn-dagger": "/images/blackthorn-dagger.webp",
     "family-seal-ring": "/images/family-seal-ring.webp",
     "red-gem": "/images/red-gem.webp",
+    "true-eye": "/images/true-eye.webp",
   } satisfies Record<string, string>,
   endings: {
     true: "/images/true-ending.webp",
   } satisfies Record<string, string>,
   events: {
     "blackthorn-transformation": "/images/lord-blackthorn-phase2.webp",
+    "burned-hallway": "/images/burned-hallway.webp",
+    "quarantine-room": "/images/quarantine-room.webp",
+    "barricaded-room": "/images/barricaded-room.webp",
   } satisfies Record<string, string>,
 } as const;
 

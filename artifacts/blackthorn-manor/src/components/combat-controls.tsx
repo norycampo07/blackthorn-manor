@@ -24,7 +24,7 @@ export function CombatControls({ game, running, guided, feedback, onAttack, onPa
   const hound = combat.monsterId === 'shadow-hound' || combat.monsterId === 'bat-swarm';
   const max = Math.max(1, combat.enemyMaxStamina);
   const enemyPct = Math.max(0, Math.min(100, (combat.enemyStamina / max) * 100));
-  const playerPct = Math.max(0, Math.min(100, (game.stamina / 25) * 100));
+  const playerPct = Math.max(0, Math.min(100, (game.stamina / (game.maxStamina ?? 25)) * 100));
   const out = combat.outcome;
   const started = combat.round > 0;
   const openItems = () => {

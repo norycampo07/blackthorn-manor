@@ -39,6 +39,8 @@ export const INVESTIGATION_NOTE_CLUES = new Set([
   "gathered-around-the-flame",
   "prayer-plaque",
   "forbidden-ritual",
+  "effigy-inscription",
+  "deliberate-confusion",
 ]);
 
 export function cluePresentationKind(clueId: string): "discovery" | "fragment" {

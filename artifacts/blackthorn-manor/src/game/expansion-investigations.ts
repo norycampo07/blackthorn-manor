@@ -1,5 +1,6 @@
 import type { InvestigationScene, InvestigationHotspot } from "./investigations";
 import { TORN_PAGE_DETAILS } from "./expansion-journal";
+import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE } from "./memoranda-content";
 
 const note = (id: string, tooltip: string, bounds: InvestigationHotspot["bounds"], text: string): InvestigationHotspot =>
   ({ id, tooltip, bounds, journal: { title: tooltip, text, category: "Investigation Notes" } });
@@ -78,5 +79,104 @@ export const EXPANSION_INVESTIGATIONS: InvestigationScene[] = [
         discoveryId: "hidden-passage-unlocked",
       },
     ],
+  },
+  {
+    id: "stone-halls-wall-panel", roomId: "stone-halls",
+    actionLabel: "Inspect the Damaged Wall Panel", replaceChoiceId: "stone-halls-wall-panel",
+    description: "Study the damaged figure and the structure surrounding it.",
+    asset: "images/investigate-stone-halls-wall-panel.webp",
+    idleText: "The figure has been damaged more deliberately than the stone around it.",
+    hotspots: [
+      { id: "central-ring", tooltip: "Central Ring", bounds: [25, 15, 50, 25],
+        reading: { title: "Central Ring", text: "A large circular structure surrounds the damaged figure.\n\nUnlike the surrounding carvings, portions of the ring appear separate from the wall itself. Several sections contain narrow seams worn smooth by age." } },
+      { id: "radial-markings", tooltip: "Radial Markings", bounds: [25, 34, 50, 18],
+        reading: { title: "Radial Markings", text: "A series of lines extend outward from the center of the panel.\n\nThe pattern resembles neither decoration nor text. Whatever purpose it once served is unclear." } },
+      { id: "lower-socket", tooltip: "Lower Socket", bounds: [34, 73, 32, 13],
+        reading: { title: "Lower Socket", text: "Near the base of the panel is a circular recess partially obscured by damage.\n\nIts shape appears too regular to be natural." } },
+      { id: "damaged-figure", tooltip: "Damaged Figure", bounds: [38, 36, 24, 28],
+        reading: { title: "Damaged Figure", text: "The central figure suffered the greatest damage.\n\nYet much of the surrounding panel remains intact." } },
+      { id: "weathered-stone", tooltip: "Weathered Stone", bounds: [4, 45, 17, 28],
+        reading: { title: "Weathered Stone", text: "Despite centuries of wear, portions of the wall remain remarkably well preserved.\n\nThe panel appears sturdier than the surrounding masonry." } },
+    ],
+    completionRewards: [
+      {
+        id: "defaced-figure-note",
+        requiresHotspots: ["central-ring", "lower-socket", "damaged-figure"],
+        clueId: "defaced-figure",
+        title: "Defaced Figure",
+        story: "The damaged figure is only part of the mystery.",
+        journalKey: AUTHORED_INVESTIGATION_NOTES_BY_CLUE["defaced-figure"]!.journalKey,
+        journalEntry: AUTHORED_INVESTIGATION_NOTES_BY_CLUE["defaced-figure"]!.entry,
+      },
+      {
+        id: "keeper-chamber-revealed",
+        requiresHotspots: ["central-ring", "lower-socket", "damaged-figure"],
+        title: "Concealed Chamber",
+        story: "As part of the damaged ring shifts beneath your hand, a grinding sound echoes within the wall.\n\nDust falls from the surrounding stone.\n\nSlowly, a concealed section of the chamber slides open, revealing a narrow passage beyond.",
+        discoveryId: "keeper-chamber-opened",
+      },
+    ],
+  },
+  {
+    id: "crypts-and-catacombs-effigy", roomId: "crypts-and-catacombs",
+    actionLabel: "Examine the Weathered Effigy", replaceChoiceId: "crypts-weathered-effigy",
+    description: "Examine the worn monument and the remains gathered at its base.",
+    asset: "images/investigate-crypts-and-catacombs-effigy.webp",
+    idleText: "The roots conceal more of the carving than the passing centuries have erased.",
+    hotspots: [
+      { id: "sickle", tooltip: "Sickle", bounds: [45, 35, 40, 18],
+        reading: { title: "Sickle", text: "The effigy clutches a large crescent-shaped sickle.\n\nThough heavily weathered, the blade remains one of the monument's most carefully preserved features. Its significance is unclear." } },
+      { id: "faceless-figure", tooltip: "Faceless Figure", bounds: [31, 10, 42, 42],
+        reading: { title: "Faceless Figure", text: "The effigy's face has been almost completely worn away.\n\nWhether the features were lost naturally or intentionally removed can no longer be determined." } },
+      { id: "roots", tooltip: "Roots", bounds: [20, 47, 60, 37],
+        clueId: "carved-writings",
+        journal: {
+          title: "Carved Writings", category: "Family Fragments",
+          text: "One carved notation appears beside a damaged section:\n\n“...which was promised... nothing... unbound.”",
+        },
+        itemStory: "Additional text survives beneath the roots.",
+      },
+      { id: "skull", tooltip: "Skull", bounds: [15, 80, 30, 17],
+        clueId: "effigy-inscription",
+        journal: {
+          title: "Effigy Inscription", category: "Investigation Notes",
+          text: "The inscription identifies an individual whose name has largely been erased by time.\n\nWhile much of the text has deteriorated, several repeated symbols remain visible throughout the carving. The meaning of those symbols is no longer clear.",
+        },
+        itemStory: "The remains crumble at your touch, uncovering part of an inscription long hidden beneath them.",
+      },
+    ],
+  },
+  {
+    id: "winding-passages-arches", roomId: "winding-passages",
+    actionLabel: "Read the Passage Inscription", replaceChoiceId: "winding-passages-inscription",
+    description: "Examine the inscriptions and the repeated stonework around the junction.",
+    asset: "images/investigate-winding-passages-arches.webp",
+    idleText: "Three inscriptions remain legible. The arrangement of the passages may not.",
+    hotspots: [
+      { id: "inscription-promised", tooltip: "Inscription I", bounds: [13, 5, 22, 13],
+        reading: { title: "Inscription I", text: "PROMISED" } },
+      { id: "inscription-nothing", tooltip: "Inscription II", bounds: [40, 5, 22, 13],
+        reading: { title: "Inscription II", text: "NOTHING" } },
+      { id: "inscription-unbound", tooltip: "Inscription III", bounds: [67, 5, 22, 13],
+        reading: { title: "Inscription III", text: "UNBOUND" } },
+      { id: "weathered-stone", tooltip: "Weathered Stone", bounds: [3, 45, 20, 40],
+        reading: { title: "Weathered Stone", text: "Large sections of the passage have collapsed over time.\n\nDespite the damage, the inscriptions remain surprisingly well preserved." } },
+      { id: "twisted-roots", tooltip: "Twisted Roots", bounds: [73, 44, 22, 42],
+        reading: { title: "Twisted Roots", text: "Roots weave between cracks in the stone and disappear into the darkness beyond the archways.\n\nSome appear older than the surrounding masonry itself." } },
+    ],
+    completionRewards: [{
+      id: "passage-inscription-fragment",
+      requiresHotspots: ["inscription-promised", "inscription-nothing", "inscription-unbound"],
+      clueId: "passage-inscription",
+      title: "Passage Inscription",
+      story: "Only fragments of the inscription remain legible.",
+      journalKey: "winding-passages-arches:passage-inscription",
+      journalEntry: {
+        title: "Passage Inscription",
+        category: "Family Fragments",
+        clueId: "passage-inscription",
+        text: "Only fragments of the original passage remain legible.\n\nMost of the inscription has deteriorated beyond recovery. Several portions have been heavily underlined by a later reader.\n\nOne surviving section reads:\n\n“...what was promised...”\n\nAnother isolated fragment appears nearby:\n\n“...from nothing...”\n\nA final marked section survives at the edge of the inscription:\n\n“...unbound.”",
+      },
+    }],
   },
 ];
