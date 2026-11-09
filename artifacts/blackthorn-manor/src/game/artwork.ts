@@ -41,6 +41,11 @@ export const ARTWORK = {
     "mysterious-room": "/images/mysterious-room.webp",
   } satisfies Record<string, string>,
   monsters: {
+    watcher: "/images/the-watcher.webp",
+    keeper: "/images/the-keeper.webp",
+    wellspeaker: "/images/wellspeaker.webp",
+    kindred: "/images/the-kindred.webp",
+    "bell-ringer": "/images/the-bell-ringer.webp",
     butler: "/images/butler.webp",
     "shadow-hound": "/images/shadow-hound.webp",
     "bat-swarm": "/images/bat-swarm.webp",
@@ -66,6 +71,8 @@ export const ARTWORK = {
     "red-gem": "/images/red-gem.webp",
     "unknown-key": "/images/keepers-key.webp",
     "keepers-tome": "/images/keepers-tome.webp",
+    chainmail: "/images/chainmail.webp",
+    "skull-ring": "/images/skull-ring.webp",
     "true-eye": "/images/true-eye.webp",
   } satisfies Record<string, string>,
   endings: {
@@ -84,6 +91,17 @@ export const artForMonster = (id: string, demonPhase = false) =>
   demonPhase && id === "lord-blackthorn"
     ? ARTWORK.monsters["lord-blackthorn-demon"]
     : ARTWORK.monsters[id as keyof typeof ARTWORK.monsters];
+export const artForEncounter = (id: string) => ({
+  watcher: "/images/encounter-the-watcher.webp",
+  keeper: "/images/encounter-the-keeper.webp",
+  wellspeaker: "/images/encounter-wellspeaker.webp",
+  kindred: "/images/encounter-the-kindred.webp",
+  "bell-ringer": "/images/encounter-the-bell-ringer.webp",
+  "lord-blackthorn": "/images/encounter-lord-blackthorn.webp",
+  butler: "/images/encounter-butler.webp",
+  "bat-swarm": "/images/encounter-bat-swarm.webp",
+  "shadow-hound": "/images/encounter-shadow-hound.webp",
+}[id] ?? artForMonster(id));
 export const artForItem = (id: string) => ARTWORK.items[id as keyof typeof ARTWORK.items];
 export const artForEnding = (id: string) => ARTWORK.endings[id as keyof typeof ARTWORK.endings];
 

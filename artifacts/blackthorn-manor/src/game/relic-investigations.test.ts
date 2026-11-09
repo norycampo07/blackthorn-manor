@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createGame, getRoom, interact, loadGame, saveGame, type GameState } from "./engine";
+import { beginPendingEncounter, createGame, getRoom, interact, loadGame, saveGame, type GameState } from "./engine";
 import { acceptDiscovery, stageDiscoveries } from "./discoveries";
 import { INVESTIGATIONS, investigate, hotspotAvailable, type InvestigationScene } from "./investigations";
 
@@ -183,7 +183,10 @@ test("progression completes at unlock acceptance and encounters complete when co
     assert.ok(unlocked.clues.includes("secret-tunnel"));
     assert.ok(unlocked.discoveries.includes("library-wall"));
     const dining = at("dining-room");
-    const encounter = interact(dining, "dining-seat");
+    const introduction = interact(dining, "dining-seat");
+    assert.equal(introduction.pendingEncounter?.stage, "intro");
+    assert.ok(!introduction.discoveries.includes("dining-seat"));
+    const encounter = beginPendingEncounter(introduction);
     assert.equal(encounter.phase, "combat");
     assert.ok(encounter.discoveries.includes("dining-seat"));
   });

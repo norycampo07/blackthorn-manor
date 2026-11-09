@@ -1,11 +1,15 @@
 .enemy-defeat-fading .combat-portrait {
   animation: enemy-departure 2.5s ease-in-out forwards;
 }
+.enemy-defeat-fading .bs-title h1,
+.enemy-defeat-fading .bs-bar.enemy,
 .enemy-defeat-fading .monster-title h1,
 .enemy-defeat-fading .cc-bar.enemy {
   animation: enemy-label-departure 2.5s ease-in-out forwards;
 }
 .enemy-defeat-waiting .combat-portrait { opacity: .06; filter: brightness(.78); }
+.enemy-defeat-waiting .bs-title h1,
+.enemy-defeat-waiting .bs-bar.enemy,
 .enemy-defeat-waiting .monster-title h1,
 .enemy-defeat-waiting .cc-bar.enemy { opacity: .08; }
 .enemy-defeat-fading .cc-actions,

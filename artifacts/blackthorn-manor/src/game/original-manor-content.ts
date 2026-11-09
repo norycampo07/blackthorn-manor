@@ -58,6 +58,7 @@ You pause briefly to study the surrounding halls.`,
     choices: [
       { id: "stone-halls-wall-panel", label: "Inspect the Damaged Wall Panel", description: "Examine the worn stone relief." },
       { id: "stone-halls-upper-galleries", label: "Look Across the Upper Galleries", description: "Stone walkways circle the upper reaches of the chamber." },
+      { id: "stone-halls-weathered-reliefs", label: "Examine the Weathered Reliefs", description: "Worn carvings cover the surrounding walls." },
     ],
   },
   {
@@ -100,6 +101,7 @@ You remain at the edge of the well for a moment before finally looking away.`,
     choices: [
       { id: "ancient-well-stones", label: "Examine the Well Stones", description: "Carved recesses interrupt the stones around the well." },
       { id: "ancient-well-offering-shelf", label: "Inspect the Offering Shelf", description: "A narrow shelf is set into the surrounding stone." },
+      { id: "ancient-well-depths", label: "Peer Into the Depths", description: "Darkness conceals the bottom of the well." },
     ],
   },
   {
@@ -124,6 +126,7 @@ You pause among the tombs for a moment before continuing through the chamber.`,
     choices: [
       { id: "crypts-weathered-effigy", label: "Examine the Weathered Effigy", description: "A weathered monument rests among the dead." },
       { id: "crypts-burial-alcoves", label: "Search the Burial Alcoves", description: "Rows of burial alcoves line the surrounding walls.", discoveryBeforeLuck: true },
+      { id: "crypts-listen", label: "Listen Within the Catacombs", description: "The silence carries through the adjoining chambers." },
     ],
   },
   {
@@ -293,6 +296,7 @@ You descend the final steps and make your way toward the center of the chamber.`
     choices: [
       { id: "ritual-chamber-approach-circle", label: "Stand Inside the Circle", description: "Ancient grooves converge at the center of the chamber." },
       { id: "ritual-chamber-red-eye", label: "Set the Red Gem into the Stone Eye", description: "A hollow eye is carved into the stone.", requires: "red-gem", once: true, discoveryBeforeLuck: true },
+      { id: "ritual-chamber-confront", label: "Approach the Waiting Figure", description: "A lone figure waits beside the ritual circle." },
     ],
   },
   "tower-observatory": {

@@ -56,7 +56,7 @@ test("the inscription sequence solves only PROMISED, NOTHING, UNBOUND", () => {
   assert.ok(isExitAvailable(state, "ritual-chamber"));
 });
 
-test("wrong Winding Passages choices reset the puzzle without starting combat", () => {
+test("wrong Winding Passages choices reset the puzzle and bypass the encounter introduction", () => {
   const originalRandom = Math.random;
   Math.random = () => 0.95;
   try {
@@ -64,9 +64,10 @@ test("wrong Winding Passages choices reset the puzzle without starting combat", 
     const result = chooseWindingPassage(initial, "center");
     assert.equal(result.windingPuzzleStage, undefined);
     assert.equal(result.windingPassagesSolved, false);
-    assert.equal(result.phase, "playing");
+    assert.equal(result.phase, "combat");
     assert.deepEqual(result.defeatedMonsters, initial.defeatedMonsters);
-    assert.equal(result.pendingDiscovery?.title, "Wrong Turn");
+    assert.equal(result.pendingDiscovery, undefined);
+    assert.equal(result.pendingEncounter?.source, "winding");
   } finally {
     Math.random = originalRandom;
   }

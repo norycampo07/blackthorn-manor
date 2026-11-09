@@ -6,7 +6,10 @@ export function isFinalEnemyDefeat(previous: GameState, next: GameState): boolea
   const combat = previous.combat;
   return previous.phase === 'combat' && Boolean(combat)
     && !(combat!.monsterId === 'lord-blackthorn' && combat!.enemyPhase === 'human')
-    && !previous.defeatedMonsters.includes(combat!.monsterId)
+    && !next.combat
+    && (next.phase !== 'dead' || !previous.defeatedMonsters.includes(combat!.monsterId))
+    && (!previous.defeatedMonsters.includes(combat!.monsterId)
+      || (next.combatVictoryCount ?? 0) > (previous.combatVictoryCount ?? 0))
     && next.defeatedMonsters.includes(combat!.monsterId);
 }
 
@@ -17,7 +20,7 @@ export function defeatSnapshot(previous: GameState, next: GameState): GameState 
     ...previous, stamina: next.stamina,
     combat: {
       ...previous.combat, enemyStamina: 0, round: previous.combat.round + 1,
-      dialogue: undefined, outcome: undefined, pauseReason: 'The enemy falls.',
+      dialogue: undefined, dialogueQueue: [], outcome: undefined, pauseReason: 'The enemy falls.',
     },
   };
 }

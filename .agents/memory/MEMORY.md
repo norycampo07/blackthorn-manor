@@ -9,8 +9,8 @@
 - [Promotional video intent](promotional-video-intent.md) — reuse game assets, keep effects restrained, and sell the mystery without revealing story secrets.
 - [Investigation intent](investigation-intent.md) — replace instant discoveries, preserve their relic rewards, and never name hidden mechanisms before discovery.
 - [Test runner access](test-runner-access.md) — an installed runner can be present in the pnpm store without being available through pnpm exec.
-- [Expansion boundary](expansion-boundary.md) — Phase 3A adds puzzle/vision but defers combat; no bridge; Decline Wing stops at Barricaded Hall; keep the journal quote unexplained.
-- [Future item roadmap](future-item-roadmap.md) — Winding Passages battle drops remain deferred; other equipment concepts are reference-only; reuse existing item systems.
+- [Expansion boundary](expansion-boundary.md) — combat now approved; no bridge; preserve one-time puzzle/Keeper progress and True Eye gate; rare Door-line exception.
+- [Future item roadmap](future-item-roadmap.md) — Winding Passages battle rewards now approved; full Kindred FEAR protection; other equipment concepts remain reference-only.
 - [Expansion discovery intent](expansion-progression-intent.md) — exclusive Lantern provenance, unanswered Winter Garden details, and torn pages as knowledge rather than pocket items.
 - [Map navigation intent](map-navigation-intent.md) — preserve unified blueprint zoom and node lock icons; keep the drawer unnumbered and avoid duplicate lock lists.
 - [Lore foundation and preservation](lore-foundation-rules.md) — use the adopted narrative foundation for new content, but preserve existing text unless explicitly selected for revision.

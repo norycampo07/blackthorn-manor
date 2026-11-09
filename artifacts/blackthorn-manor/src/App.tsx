@@ -2,17 +2,20 @@ import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import {
   advanceMysteriousVision, chooseWindingPassage, combatTurn, createGame, enterRoom, getChoiceDiscoveryText, getChoiceDiscoveryTitle, getChoiceReward, getItem, getLeaderboard, getMonster, getRandomWhisper, getWindingPassageInscription,
   getRoom, interact, isExitAvailable, loadGame, getChoiceFearText, raiseFear, restartGame, saveGame, submitScore, testLuck, getDisplayItem, usePotion,
-  beginPendingEncounter, queueLuckEncounter, startWindingPuzzle, type CombatAction, type GameState, type WindingPassageDirection,
+  beginPendingEncounter, leavePendingEncounter, continueCombatDialogue, getChoiceEncounterMonster, queueLuckEncounter, startWindingPuzzle, type CombatAction, type GameState, type WindingPassageDirection,
 } from '@/game/engine';
 import { ITEM_LOCK_MESSAGES, ROOMS, type StoryChoice } from '@/game/content';
-import { artForEnding, artForMonster, artForRoom } from '@/game/artwork';
+import { artForEnding, artForRoom } from '@/game/artwork';
 import { advanceGuidance, readGuidance, saveGuidance, type GuidanceState } from '@/game/guidance';
 import { acceptDiscovery, stageDiscoveries } from '@/game/discoveries';
 import { DiscoveryOverlay, type DiscoveryModal } from '@/components/discovery-overlay';
 import { FearCinematic } from '@/components/fear-cinematic';
 import { ItemArt } from '@/components/item-art';
 import { CombatControls } from '@/components/combat-controls';
-import { combatDialogue, defeatNarrative } from '@/game/combat-lore';
+import { BattleScene } from '@/components/battle-scene';
+import { EncounterScene } from '@/components/encounter-scene';
+import { FearDisplay } from '@/components/fear-display';
+import { defeatNarrative } from '@/game/combat-lore';
 import { luckResult } from '@/game/luck-presentation';
 import { LuckCinematic } from '@/components/luck-cinematic';
 import { Relics } from '@/components/relics';
@@ -85,7 +88,6 @@ function Game() {
   const [victory, setVictory] = useState('');
   const victoryButton = useRef<HTMLButtonElement>(null);
   const [itemImpact, setItemImpact] = useState('');
-  const [transformation, setTransformation] = useState(false);
   const [endingStage, setEndingStage] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [investigation, setInvestigation] = useState<string | null>(null);
@@ -186,10 +188,10 @@ function Game() {
     return () => document.removeEventListener('visibilitychange', pause);
   }, []);
   useEffect(() => {
-    if (!battleRunning || screen !== 'play' || game?.phase !== 'combat' || fearTransition || luckTransition || defeatStage || discoveryDialog || transformation || panel || document.hidden) return;
+    if (!battleRunning || screen !== 'play' || game?.phase !== 'combat' || game.combat?.dialogueQueue?.length || fearTransition || luckTransition || defeatStage || discoveryDialog || panel || document.hidden) return;
     const timer = window.setTimeout(() => autoExchange.current?.(), 1800);
     return () => window.clearTimeout(timer);
-  }, [battleRunning, game, screen, fearTransition, luckTransition, defeatStage, discoveryDialog, transformation, panel]);
+  }, [battleRunning, game, screen, fearTransition, luckTransition, defeatStage, discoveryDialog, panel]);
 
   useEffect(() => {
     if (defeatStage !== 'fading') return;
@@ -362,7 +364,7 @@ function Game() {
   ) => {
     if (transitionLocked.current) return;
     setGuidance(current => advanceGuidance(current, previous, next, action));
-    const result = stageDiscoveries(previous, next, dialog);
+    const result = stageDiscoveries(previous, next, dialog ?? next.pendingDiscovery);
     const commit = () => {
       persist(result);
       setDiscoveryDialog(result.pendingDiscovery ?? null);
@@ -463,7 +465,6 @@ function Game() {
     persist(next);
     setPanel(null);
     setDiscoveryDialog(null);
-    setTransformation(false);
     setEndingStage(0);
     setScreen('play');
   };
@@ -524,6 +525,11 @@ Whatever secrets remain within are lost forever.`,
       return;
     }
     if (choice.id === 'winding-passages-approach-archways'
+      && game.windingPassagesSolved && !game.defeatedMonsters.includes('keeper')) {
+      applyResult(game, interact(game, choice.id));
+      return;
+    }
+    if (choice.id === 'winding-passages-approach-archways'
       && game.discoveries.includes(choice.id) && !game.windingPassagesSolved) {
       const next = startWindingPuzzle(game);
       if (next !== game) persist(next);
@@ -543,7 +549,9 @@ Whatever secrets remain within are lost forever.`,
       return;
     }
     if (scene) { openInvestigation(scene.id, launcher); return; }
-    if (game.discoveries.includes(choice.id) && choice.id !== 'kitchen-cupboard') {
+    const encounterMonster = getChoiceEncounterMonster(choice.id);
+    if (game.discoveries.includes(choice.id) && choice.id !== 'kitchen-cupboard'
+      && !(encounterMonster && !game.defeatedMonsters.includes(encounterMonster))) {
       const reward = getChoiceReward(choice.id);
       const keeperFragment = choice.id === 'keepers-chamber-hooded-figure'
         ? getAuthoredFamilyFragmentMemoranda('keepers-records')
@@ -560,9 +568,7 @@ Whatever secrets remain within are lost forever.`,
     }
     const next = interact(game, choice.id);
     let dialog: DiscoveryModal | undefined;
-    if (next.pendingEncounter?.stage === 'intro') {
-      dialog = newReward(game, next, next.lastEvent?.message || choice.description, choice.id);
-    } else if (next.pendingLuck && choice.discoveryBeforeLuck) {
+    if (next.pendingLuck && choice.discoveryBeforeLuck) {
       dialog = {
         kind: 'discovery',
         title: getChoiceDiscoveryTitle(choice.id) || choice.label,
@@ -625,9 +631,7 @@ Whatever secrets remain within are lost forever.`,
   };
   const newReward = (previous: GameState, next: GameState, story: string, choiceId?: string): DiscoveryModal | undefined => {
     if (next.phase === 'dead' || next.phase === 'ending') return undefined;
-    if (next.pendingEncounter?.stage === 'intro') return {
-      kind: 'encounter', title: 'BEYOND THE NARROW CRACK', story: next.lastEvent?.message ?? story,
-    };
+    if (next.pendingDiscovery) return next.pendingDiscovery;
     const itemRewards: DiscoveryModal[] = next.inventory.filter(id => !previous.inventory.includes(id)).map(itemId => ({
         kind: 'item' as const, title: 'ITEM FOUND', story, itemId,
       }));
@@ -670,9 +674,8 @@ Whatever secrets remain within are lost forever.`,
       if (action === 'item' && itemId) {
         showItemUse(itemId);
       }
-      const defeated = next.defeatedMonsters.find(id => !game.defeatedMonsters.includes(id));
-      if (defeated && next.phase === 'playing') setVictory(`${defeatNarrative(defeated)}\n\n+100 HOUSE SCORE`);
-      if (game.combat?.enemyPhase === 'human' && next.combat?.enemyPhase === 'demon') setTransformation(true);
+      const defeated = isFinalEnemyDefeat(game, next) ? game.combat?.monsterId : undefined;
+      if (defeated && next.phase === 'playing') setVictory(`${defeatNarrative(defeated, next.lastCombatDialogue)}\n\n+100 HOUSE SCORE`);
       if (next.phase === 'ending') setEndingStage(0);
     }, { combatAction: action });
     if (isFinalEnemyDefeat(game, next)) {
@@ -693,9 +696,15 @@ Whatever secrets remain within are lost forever.`,
   };
   autoExchange.current = () => takeCombatAction('attack');
   const startBattle = () => {
-    if (transitionLocked.current || discoveryDialog || transformation) return;
+    if (transitionLocked.current || discoveryDialog) return;
     setBattleRunning(true);
     takeCombatAction('attack');
+  };
+  const continueDialogue = () => {
+    if (!game || transitionLocked.current) return;
+    const next = continueCombatDialogue(game);
+    persist(next);
+    if (!next.combat?.dialogueQueue?.length) setBattleRunning(true);
   };
   const drinkPotion = (id: string) => {
     if (!game || transitionLocked.current) return;
@@ -780,7 +789,7 @@ Whatever secrets remain within are lost forever.`,
           <div className="ending-seal"><Moon /></div><p className="eyebrow">ENDING NARRATIVE</p>
           <h1>{trueEnding ? 'The final page turns.' : 'The storm has passed.'}</h1>
           <p className="ending-copy">{trueEnding ? 'The diary ink fades. The family portraits lower their eyes, and the manor waits for you to speak.' : 'The Blackthorn blade finds its mark. You escape before dawn as the clouds part over the hill.'}</p>
-          {game.lastCombatDialogue && <p className="ending-copy defeat-narrative">{defeatNarrative('lord-blackthorn')}</p>}
+          {game.lastCombatDialogue && <p className="ending-copy defeat-narrative">{defeatNarrative('lord-blackthorn', game.lastCombatDialogue)}</p>}
           <button className="primary-button" onClick={() => setEndingStage(1)}>Continue <ArrowRight size={17} /></button>
         </>}
         {endingStage === 1 && <>
@@ -838,20 +847,13 @@ Whatever secrets remain within are lost forever.`,
           <span className="top-status"><span className="red-dot" /> THE HOUSE TURNS HOSTILE</span>
           <div className="top-actions"><button onClick={() => setSoundEnabled(value => !value)} aria-label={soundEnabled ? 'Mute audio cues' : 'Enable audio cues'}>{soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}<span>Sound</span></button><button onClick={save} aria-label="Save game"><Save size={16} /><span>Save</span></button><button onClick={load} aria-label="Load save"><BookOpen size={16} /><span>Load</span></button><button onClick={restart} aria-label="Restart"><ArrowLeft size={16} /><span>Restart</span></button></div>
         </header>
-        <div className="combat-layout">
-          <section className="combat-art">
-            <div className={`combat-portrait ${damageFeedback?.enemy ? 'enemy-damage-shudder' : ''}`}><MonsterArt id={monster.id} name={monster.name} demonPhase={game.combat.enemyPhase === 'demon'} /></div>
-            <div className="combat-art-shade" />
-            <div className="monster-title"><span>YOU ARE NOT ALONE · ROUND {game.combat.round + 1}</span><h1>{monster.name}</h1><p>{monster.description}</p></div>
-            <div className="combat-art-footer"><span>CONFRONTATION / {room.title.toUpperCase()}</span><span>{game.combat.enemyPhase === 'demon' ? 'THE SECOND FORM' : 'DO NOT LOOK AWAY'}</span></div>
-          </section>
-          <section className="combat-controls" inert={Boolean(defeatStage)}>
+        <BattleScene game={game} feedback={damageFeedback}>
+          <section inert={Boolean(defeatStage)}>
             <CombatControls game={game} running={battleRunning} guided={guidance.combat === 'active'} feedback={damageFeedback} onAttack={startBattle}
-              onPause={() => setBattleRunning(false)} onItem={id => takeCombatAction('item', id)} onFlee={() => takeCombatAction('flee')} />
+              onPause={() => setBattleRunning(false)} onItem={id => takeCombatAction('item', id)} onFlee={() => takeCombatAction('flee')} onContinueDialogue={continueDialogue} />
           </section>
-        </div>
+        </BattleScene>
         {victory && <div className="victory-backdrop"><section className="victory-card" role="dialog" aria-modal="true" aria-label="Enemy defeated" onKeyDown={event => { if (event.key === 'Tab') { event.preventDefault(); victoryButton.current?.focus(); } }}><span className="eyebrow">THE ROOM HOLDS ITS BREATH</span><h2>It is over.</h2><p>{victory}</p><button ref={victoryButton} className="primary-button" onClick={() => setVictory('')}>Return to the room <ArrowRight size={16} /></button></section></div>}
-        {transformation && <div className="transformation-backdrop"><section className="transformation-card"><img src={artForMonster('lord-blackthorn', true)} alt="Lord Blackthorn transformed into his demon form" /><div><span className="eyebrow">THE HUMAN SHAPE BREAKS</span><h2>The eye at his throat opens.</h2><p>{combatDialogue('lord-blackthorn', 'demon', 'start')}</p><button className="primary-button" onClick={() => { setTransformation(false); setBattleRunning(true); }}>Continue Battle <ArrowRight size={16} /></button></div></section></div>}
         {defeatStage && <span className="sr-only" role="status">{monster.name} is defeated.</span>}
         {discoveryDialog && !victory && <DiscoveryOverlay game={game} dialog={discoveryDialog} guided={discoveryGuided} onClose={closeDiscovery} fading={luckTransition} />}
         {itemUseVisual}
@@ -861,6 +863,15 @@ Whatever secrets remain within are lost forever.`,
         {toast && <div className={`game-toast ${lucky ? 'lucky' : ''}`} role="status">{toast}</div>}
       </main>
     );
+  }
+
+  if (game.pendingEncounter?.stage === 'intro' && (!game.pendingDiscovery || game.pendingDiscovery.kind === 'encounter')) {
+    return <main className="combat-screen">
+      <header className="game-top"><span className="wordmark"><span className="brand-mark small">B</span> BLACKTHORN <i>MANOR</i></span><span className="top-status">YOU ARE NOT ALONE</span><div className="top-actions"><button onClick={save}><Save size={16} /> Save</button><button onClick={load}><BookOpen size={16} /> Load</button></div></header>
+      <EncounterScene game={game} onBegin={() => { setBattleRunning(false); applyResult(game, beginPendingEncounter(game)); }} onLeave={() => { setDiscoveryDialog(null); persist(leavePendingEncounter(game)); }} />
+      {fearTransition && <FearCinematic key={fearTransition.eventId} {...fearTransition} onComplete={finishFear} />}
+      {toast && <div className="game-toast" role="status">{toast}</div>}
+    </main>;
   }
 
   const items = game.inventory.map(id => getDisplayItem(game, id)).filter((item): item is NonNullable<typeof item> => Boolean(item));
@@ -886,7 +897,7 @@ Whatever secrets remain within are lost forever.`,
           <div className="stat-block" {...tooltip(TOOLTIPS.skill)} tabIndex={0}><div className="stat-label"><span><Swords size={14} /> SKILL</span><b>{game.skill} / {game.maxSkill ?? 10}</b></div><div className="strength-dash"><i style={{ width: `${Math.min(100, (game.skill / (game.maxSkill ?? 10)) * 100)}%` }} /></div></div>
           <div className="stat-block" {...tooltip(TOOLTIPS.luck)} tabIndex={0}><div className="stat-label"><span><Sparkles size={14} /> LUCK</span><b>{game.luck}</b></div><div className="strength-dash luck-track"><i style={{ width: `${Math.min(100, game.luck * 10)}%` }} /></div></div>
           <div className="stat-block score-stat" {...tooltip(TOOLTIPS.score)} tabIndex={0}><div className="stat-label"><span>HOUSE SCORE</span><b>{game.score.toLocaleString()}</b></div></div>
-           <FearCandles fear={game.fear} />
+           <FearDisplay fear={game.fear} />
           <div className="rail-counts">{room.id !== 'mysterious-room' && <button onClick={() => openPanel('map')}><Compass size={15} /><span>AREAS EXPLORED</span><b>{new Set(game.visitedRooms).size}</b></button>}<div className="rail-info"><Swords size={15} /><span>ENEMIES DEFEATED</span><b>{game.defeatedMonsters.length}</b></div><button onClick={() => setPanel('achievements')}><BadgeCheck size={15} /><span>Achievements</span><b>{game.achievements.length}</b></button><button {...tooltip(TOOLTIPS.testLuck)} onClick={useLuck}><Sparkles size={15} /><span>Test luck</span><b>{game.luck}</b></button></div>
         </aside>
 
@@ -995,7 +1006,7 @@ Whatever secrets remain within are lost forever.`,
            const used = !legendary && (item.id === 'matchbox' || item.id === 'rusty-revolver'
              ? (charges ?? (item.id === 'matchbox' ? 7 : 1)) <= 0
              : game.usedItems.includes(item.id));
-           const chargeText = item.id.endsWith('-potion') ? (charges === 0 ? 'Empty vial' : 'One sealed dose') : item.id === 'matchbox' ? `${charges ?? 7} matches remain` : item.id === 'rusty-revolver' ? `${charges ?? 1} round${charges === 1 ? '' : 's'} remain` : '';
+           const chargeText = item.id.endsWith('-potion') ? (charges === 0 ? 'Empty vial' : `${charges ?? 1} sealed dose${(charges ?? 1) === 1 ? '' : 's'}`) : item.id === 'matchbox' ? `${charges ?? 7} matches remain` : item.id === 'rusty-revolver' ? `${charges ?? 1} round${charges === 1 ? '' : 's'} remain` : '';
            const description = item.id === 'matchbox' ? `${charges ?? 7} dry matches remain.` : item.id === 'rusty-revolver' && used ? 'The single chamber is empty.' : item.description;
             const isNew = game.pocketsNewItemIds?.includes(item.id) ?? false;
             return <article key={item.id} className={`inventory-item ${used ? 'used' : ''} ${legendary ? 'legendary-item' : ''} ${isNew ? 'inventory-item-new' : ''}`}><div className="inventory-art"><ItemArt id={item.id} /></div><div><b>{item.name}</b>{isNew && <small className="new-item-stamp">NEW</small>}<p>{description}</p>{chargeText && <small className="item-charge">{chargeText}</small>}{used && <small className="used-stamp">USED</small>}{legendary && <small className="legendary-stamp">LEGENDARY</small>}<button className="inventory-examine" aria-label={`Examine ${item.name}`} onClick={() => setDiscoveryDialog({ kind: 'examine', title: 'WHAT YOU CARRY', story: description, itemId: item.id })}>Examine <Eye size={12} /></button>{item.id.endsWith('-potion') && <button className="inventory-examine" disabled={charges === 0} onClick={() => drinkPotion(item.id)}>Use potion</button>}</div></article>;
@@ -1028,22 +1039,4 @@ function RoomArt({ id }: { id: string }) {
   const src = artForRoom(id);
   if (src && !failed) return <img className="room-art-img" src={src} onError={() => setFailed(true)} alt="" />;
   return <div className="room-placeholder"><div className="placeholder-arch"><span /><i /><i /><i /></div><span className="placeholder-caption">THE ROOM HAS NO FACE YET</span></div>;
-}
-
-function FearCandles({ fear }: { fear: number }) {
-  return <div className={`fear-card fear-tension-${fear >= 7 ? 'high' : fear >= 4 ? 'rising' : 'low'}`} {...tooltip(TOOLTIPS.fear)} tabIndex={0} aria-label={`Fear ${fear} of 10`}>
-    <div className="fear-caption"><span>FEAR</span><span>{fear} / 10</span></div>
-    <div className="fear-candles" role="img" aria-label={`${10 - fear} of 10 candle flames remain`}>
-      {Array.from({ length: 10 }, (_, index) => <span key={index} style={{ '--candle-index': index } as React.CSSProperties} className={`candle-slot ${index < 10 - fear ? 'lit' : 'extinguished'}`}><i /><b className="wax-drips" /></span>)}
-    </div>
-    <p>{fear >= 9 ? 'One fragile light remains.' : fear >= 7 ? 'A heartbeat answers yours.' : fear >= 4 ? 'The walls draw closer.' : 'Ten flames stand between you and the dark.'}</p>
-  </div>;
-}
-
-function MonsterArt({ id, name, demonPhase = false }: { id: string; name: string; demonPhase?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [id, demonPhase]);
-  const src = artForMonster(id, demonPhase);
-  if (src && !failed) return <img className="monster-art-img" src={src} onError={() => setFailed(true)} alt={name} />;
-  return <div className="monster-placeholder"><div className="monster-silhouette"><i /><b /><span /></div><div className="placeholder-ornament">✦</div></div>;
 }

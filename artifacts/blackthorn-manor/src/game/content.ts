@@ -57,6 +57,8 @@ export const ITEMS = [
   { id: "purple-potion", name: "Purple Potion", description: "The purple liquid moves against gravity. Unidentified." },
   { id: "unknown-key", name: "Keeper's Key", description: "An old metal key from the Keeper’s remains.\n\nIts lock is not yet known" },
   { id: "keepers-tome", name: "Keeper's Tome", description: "A weathered volume bound in dark leather. Its contents remain unread." },
+  { id: "chainmail", name: "Chainmail", description: "Old interlocking rings of metal, still strong enough to turn a blow." },
+  { id: "skull-ring", name: "Skull Ring", description: "A small skull worked into a dark band. Its empty gaze never changes." },
   { id: "true-eye", name: "True Eye", description: "A dark, ancient eye whose purpose remains unclear." },
 ] as const;
 
@@ -212,6 +214,11 @@ for (const [roomId, overrides] of Object.entries(ORIGINAL_MANOR_ROOM_OVERRIDES))
 }
 
 export const MONSTERS: Monster[] = [
+  { id: "watcher", name: "The Watcher", skill: 7, stamina: 10, description: "A distant figure stands motionless beyond the archway. Its features remain impossible to distinguish.", fearAttack: 1, special: "" },
+  { id: "wellspeaker", name: "The Wellspeaker", skill: 8, stamina: 12, description: "Something stirs within the depths of the ancient well. The shape rising from below should not fit through the opening.", fearAttack: 1, special: "" },
+  { id: "kindred", name: "The Kindred", skill: 8, stamina: 12, description: "Several figures stand among the tombs. None appear entirely still.", fearAttack: 2, special: "" },
+  { id: "bell-ringer", name: "The Bell Ringer", skill: 8, stamina: 10, description: "A solitary figure stands beside the dais. A rusted bell hangs motionless from one hand.", fearAttack: 1, special: "" },
+  { id: "keeper", name: "The Keeper", skill: 9, stamina: 16, description: "A lone figure waits at the end of the passage. The surrounding darkness seems unwilling to approach any closer.", fearAttack: 1, special: "" },
   { id: "butler", name: "The Butler", skill: 7, stamina: 8, description: "His white gloves are spotless. His face is not.", fearAttack: 1, special: "Confusion: a lost round may make you strike at a memory instead." },
   { id: "shadow-hound", name: "Shadow Hound", skill: 8, stamina: 10, description: "A dog-shaped absence with too many joints.", fearAttack: 1, special: "Fast strikes: it may attack twice after a successful pounce." },
   { id: "bat-swarm", name: "Bat Swarm", skill: 6, stamina: 9, description: "A storm of wings, each one whispering a different name.", fearAttack: 1, special: "Multiple attacks: a cloud of wings can land a second blow." },

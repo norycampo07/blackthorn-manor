@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { combatTurn, createGame, getDisplayItem, loadGame, saveGame, startCombat, submitScore, testLuck, usePotion, type GameState } from "./engine";
+import { combatTurn, continueCombatDialogue, createGame, getDisplayItem, loadGame, saveGame, startCombat, submitScore, testLuck, usePotion, type GameState } from "./engine";
 import { LUCK_ENCOUNTERS, availableLuckEvents } from "./luck-events";
 import { combatDialogue, weaknessBonus } from "./combat-lore";
 import { acceptDiscovery, stageDiscoveries } from "./discoveries";
@@ -16,6 +16,10 @@ function random<T>(value: number | number[], work: () => T): T {
 }
 function potionState(id: string): GameState {
   return { ...createGame("Test Heir"), identifiedPotions: [], inventory: [id], itemCharges: { [id]: 1 }, fear: 3, stamina: 20 };
+}
+function acknowledged(state: GameState): GameState {
+  while (state.combat?.dialogueQueue?.length) state = continueCombatDialogue(state);
+  return state;
 }
 test("fixed potions identify on first use, apply exact effects, and cannot repeat", () => {
   for (const [id, field, delta] of [["clear-potion", "fear", -1], ["blue-potion", "skill", 1], ["green-potion", "stamina", 1]] as const) {
@@ -81,10 +85,10 @@ test("enemy dialogue thresholds fire once and human/demon thresholds stay distin
   let next = random(0.99, () => combatTurn({ ...initial, combat: { ...initial.combat!, enemyStamina: 6 } }, "attack"));
   assert.equal(next.combat!.dialogue, "You have persisted longer than most.");
   assert.ok(next.combat!.pauseReason);
-  next = random(0.99, () => combatTurn(next, "attack"));
+  next = random(0.99, () => combatTurn(acknowledged(next), "attack"));
   assert.equal(next.combat!.dialogue, "The Master must not wake.");
   assert.deepEqual(next.combat!.dialogueMilestones, ["human:half", "human:quarter"]);
-  next = random(0.99, () => combatTurn(next, "attack"));
+  next = random(0.99, () => combatTurn(acknowledged(next), "attack"));
   assert.ok(next.lastCombatDialogue?.includes("I have failed this house."));
 });
 test("item weaknesses add exactly one damage and matchbox use consumes a match", () => {
@@ -111,10 +115,10 @@ test("boss phases, item weaknesses and endings remain intact", () => {
   assert.equal(holy.combat!.enemyStamina, 5); assert.equal(holy.fear, 1);
   const demon = random(0.99, () => combatTurn(holy, "item", "blackthorn-dagger"));
   assert.equal(demon.combat!.enemyPhase, "demon"); assert.equal(demon.combat!.enemyMaxStamina, 10);
-  assert.ok(demon.combat!.dialogue?.includes("You would destroy everything to save yourself."));
-  let ending = random(0.99, () => combatTurn(demon, "item", "blackthorn-dagger"));
-  ending = random(0.99, () => combatTurn(ending, "item", "blackthorn-dagger"));
-  assert.equal(ending.ending, "true"); assert.ok(ending.lastCombatDialogue?.includes("The house remembers."));
+  assert.ok(demon.combat!.dialogue?.includes("Please..."));
+  let ending = random(0.99, () => combatTurn(acknowledged(demon), "item", "blackthorn-dagger"));
+  ending = random(0.99, () => combatTurn(acknowledged(ending), "item", "blackthorn-dagger"));
+  assert.equal(ending.ending, "true"); assert.equal(ending.lastCombatDialogue, "I was too late...");
   assert.ok(!combatDialogue("shadow-hound", "human", "start").includes('"'));
 });
 test("a fatal victory still preserves the enemy's final words before death", () => {

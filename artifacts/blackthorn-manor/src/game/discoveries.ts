@@ -86,6 +86,9 @@ export function acceptDiscovery(state: GameState): GameState {
   return reconcileExpansionJournal({
     ...state,
     inventory: newItem ? [...state.inventory, newItem] : state.inventory,
+    itemCharges: dialog.kind === "item" && dialog.itemId && dialog.itemQuantity
+      ? { ...state.itemCharges, [dialog.itemId]: (state.inventory.includes(dialog.itemId) ? state.itemCharges[dialog.itemId] ?? 1 : 0) + dialog.itemQuantity }
+      : state.itemCharges,
     clues: newClue ? [...state.clues, newClue] : state.clues,
     journalEntries: newClue && dialog.journalKey && dialog.journalEntry
       ? { ...(state.journalEntries ?? {}), [dialog.journalKey]: dialog.journalEntry } : state.journalEntries,
@@ -93,8 +96,8 @@ export function acceptDiscovery(state: GameState): GameState {
     memorandaNewEntryIds: memorandaEntryIsNew
       ? [...new Set([...(state.memorandaNewEntryIds ?? []), dialog.journalKey!])]
       : state.memorandaNewEntryIds ?? [],
-    pocketsNewItemIds: newItem
-      ? [...new Set([...(state.pocketsNewItemIds ?? []), newItem])]
+    pocketsNewItemIds: newItem || dialog.kind === "item" && dialog.itemId && dialog.itemQuantity
+      ? [...new Set([...(state.pocketsNewItemIds ?? []), (newItem || dialog.itemId)!])]
       : state.pocketsNewItemIds ?? [],
     score: state.score + (newItem ? dialog.rewardScore ?? 0 : 0),
     lastEvent: newItem

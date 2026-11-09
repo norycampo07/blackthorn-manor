@@ -160,7 +160,7 @@ test('only final Lord Blackthorn defeat qualifies, never his human transformatio
   const transformed = fixed(() => combatTurn(human, 'item', 'blackthorn-dagger'));
   assert.equal(transformed.combat?.enemyPhase, 'demon');
   assert.equal(isFinalEnemyDefeat(human, transformed), false);
-  const demon = { ...transformed, combat: { ...transformed.combat!, enemyStamina: 1 } };
+  const demon = { ...transformed, combat: { ...transformed.combat!, enemyStamina: 1, dialogueQueue: [] } };
   const ending = fixed(() => combatTurn(demon, 'item', 'blackthorn-dagger'));
   assert.equal(ending.phase, 'ending');
   assert.equal(isFinalEnemyDefeat(demon, ending), true);

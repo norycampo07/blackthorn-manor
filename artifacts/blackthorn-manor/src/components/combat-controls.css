@@ -60,3 +60,18 @@
   .cc-dialogue { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { .cc-pulse, .cc-outcome, .cc-items { animation: none; } .cc-track i { transition: none; } }
+
+/* Battle Scene 2.0 */
+.cc-root > h2 { margin: 10px 0 22px; color: #e3d8c2; font: 500 clamp(28px, 3vw, 38px) var(--serif); }
+.cc-primary { width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 22px 18px; background: linear-gradient(180deg, #a58d5e, #8f7748); border: 1px solid #c3a976; color: #1b1916; cursor: pointer; font: 18px var(--type); letter-spacing: .22em; text-transform: uppercase; transition: background .2s, transform .15s; }
+.cc-primary:hover { background: #d0b87d; }
+.cc-primary:active { transform: translateY(1px); }
+.cc-secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.cc-secondary button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border: 1px solid var(--line); background: #24211c; color: #c4b69c; cursor: pointer; font: 11px var(--type); letter-spacing: .1em; text-transform: uppercase; }
+.cc-secondary button:hover { border-color: #ad925e; color: var(--gold-bright); }
+.cc-speech { position: relative; padding: 22px 22px 70px; border: 1px solid #9b624d55; border-left: 2px solid #9b624d; background: linear-gradient(125deg, #35251f, #24201b); }
+.cc-speech p { margin: 0; color: #e0c9a8; font: italic clamp(19px, 2vw, 24px)/1.45 var(--serif); white-space: pre-line; animation: cc-in .5s ease both; }
+.cc-continue { position: absolute; right: 14px; bottom: 14px; width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid #c3a97699; border-radius: 50%; background: #1b1916; color: var(--gold-bright); cursor: pointer; animation: cc-nudge 1.8s ease-in-out infinite; }
+.cc-continue:hover { background: #302a20; }
+@keyframes cc-nudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .cc-continue, .cc-speech p { animation: none !important; } }
