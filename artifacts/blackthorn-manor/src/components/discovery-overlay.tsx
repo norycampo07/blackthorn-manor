@@ -26,6 +26,7 @@ export function DiscoveryOverlay({ dialog, onClose, guided = false, game, fading
   useEffect(() => closeButton.current?.focus({ preventScroll: true }), [dialog]);
   const item = dialog.itemId ? game ? getDisplayItem(game, dialog.itemId) : getItem(dialog.itemId) : undefined;
   const legendary = dialog.kind === 'item' && Boolean(itemWhispers[dialog.itemId ?? '']);
+  const keeperKeyItem = dialog.kind === 'item' && dialog.itemId === 'unknown-key';
   const investigationNote = Boolean(dialog.clueId && INVESTIGATION_NOTE_CLUES.has(dialog.clueId));
   const buttonText = investigationNote ? 'Record Note' : dialog.kind === 'encounter' ? 'Enter the chamber' : dialog.kind === 'luck' ? 'Test Your Luck' : dialog.kind === 'locked' ? 'Close'
     : dialog.kind === 'item' ? 'Take Item'
@@ -42,7 +43,7 @@ export function DiscoveryOverlay({ dialog, onClose, guided = false, game, fading
         {dialog.itemId && <ItemArt id={dialog.itemId} className="discovery-art" />}
         <h2 id="discovery-title">{dialog.kind === 'item' || dialog.kind === 'examine' ? item?.name ?? dialog.title : dialog.kind === 'fragment' ? dialog.title !== 'FAMILY FRAGMENT DISCOVERED' ? dialog.title : getAuthoredFamilyFragmentMemoranda(dialog.clueId ?? '')?.title ?? dialog.journalEntry?.title ?? pretty(dialog.clueId ?? 'family-fragment') : dialog.title}</h2>
         {dialog.kind === 'item' && item && <p className="discovery-description">{item.description}</p>}
-        <p className="discovery-story">{dialog.story}</p>
+        {!keeperKeyItem && <p className="discovery-story">{dialog.story}</p>}
         {dialog.effects?.length ? <ul className="discovery-effects">{dialog.effects.map(effect => <li key={effect}>{effect}</li>)}</ul> : null}
         {dialog.usedItemId && <div className="discovery-used-item"><span>IN YOUR HAND<br /><b>{getItem(dialog.usedItemId)?.name}</b></span></div>}
         {dialog.clueId && dialog.kind === 'item' && <div className="discovery-side-fragment"><BookOpen size={15} /> Also recovered: {pretty(dialog.clueId)}</div>}

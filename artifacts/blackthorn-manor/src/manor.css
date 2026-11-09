@@ -253,7 +253,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 .family-fragment-memory .discovery-modal { border-color:#b69a61; box-shadow:0 0 40px #b68e4620,0 30px 110px #000d; }
 .discovery-modal h2 { margin:13px 0 6px; color:#e2d6bf; font:500 clamp(30px,5vw,48px)/1.05 var(--serif); }
 .discovery-story { margin:17px auto 23px; max-width:470px; color:#bfb29b; font:17px/1.6 var(--serif); white-space:pre-line; }
-.discovery-description { color:#b6a991; font:15px/1.5 var(--serif); }
+.discovery-description { color:#b6a991; font:15px/1.5 var(--serif); white-space:pre-line; }
 .discovery-whisper { margin:12px 0; color:#c6a875; font:italic 21px var(--serif); }
 .discovery-art { display:block; width:min(260px,62vw); height:210px; object-fit:contain; margin:18px auto 11px; border:1px solid #bda77588; background:#080807; box-shadow:0 0 40px #bf99522d; }
 .item-art-placeholder { display:grid; place-items:center; border:1px double #a58a5b66; color:#b99d68; }

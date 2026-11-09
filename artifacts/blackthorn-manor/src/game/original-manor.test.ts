@@ -212,7 +212,7 @@ test("Keeper's Chamber reward order is fragment, Fear, then Keeper's Key", () =>
   assert.ok(found.clues.includes("keepers-records"));
   assert.equal(getChoiceFearText("keepers-chamber-hooded-figure"), "As the remains collapse, a sudden wave of unease washes over you.");
   assert.equal(getItem("unknown-key")?.name, "Keeper's Key");
-  assert.equal(getItem("unknown-key")?.description, "An old metal key from the Keeper's remains. Its lock is not yet known.");
+  assert.equal(getItem("unknown-key")?.description, "An old metal key from the Keeper’s remains.\n\nIts lock is not yet known");
   assert.equal(getAuthoredFamilyFragmentMemoranda("keepers-records")?.title, "Keeper's Records");
 
   const staged = stageDiscoveries(before, found, {

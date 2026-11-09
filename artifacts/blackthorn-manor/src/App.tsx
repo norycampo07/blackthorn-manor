@@ -315,6 +315,9 @@ function Game() {
     if (panel === 'inventory' && game?.pocketsNewItemIds?.length) {
       persist({ ...game, pocketsNewItemIds: [] });
     }
+    if (panel === 'clues' && memorandaUnreadIdsRef.current.length) {
+      markMemorandaEntriesRead(memorandaUnreadIdsRef.current);
+    }
     setPanel(null);
   };
   const markMemorandaEntriesRead = (ids: string[]) => {
@@ -333,6 +336,9 @@ function Game() {
     if (next === 'map') markGuidance({ mapOpened: true });
     if (panel === 'inventory' && next !== 'inventory' && game?.pocketsNewItemIds?.length) {
       persist({ ...game, pocketsNewItemIds: [] });
+    }
+    if (panel === 'clues' && next !== 'clues' && memorandaUnreadIdsRef.current.length) {
+      markMemorandaEntriesRead(memorandaUnreadIdsRef.current);
     }
     setPanel(next);
     setBattleRunning(false);

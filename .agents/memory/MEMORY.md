@@ -14,3 +14,4 @@
 - [Expansion discovery intent](expansion-progression-intent.md) — exclusive Lantern provenance, unanswered Winter Garden details, and torn pages as knowledge rather than pocket items.
 - [Map navigation intent](map-navigation-intent.md) — preserve unified blueprint zoom and node lock icons; keep the drawer unnumbered and avoid duplicate lock lists.
 - [Lore foundation and preservation](lore-foundation-rules.md) — use the adopted narrative foundation for new content, but preserve existing text unless explicitly selected for revision.
+- [Memoranda reading state](memoranda-reading-state.md) — keep newly acquired entries expanded for the whole drawer visit; collapse them when the drawer closes.

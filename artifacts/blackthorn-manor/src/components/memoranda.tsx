@@ -47,11 +47,6 @@ function MemorandaSection({ title, entries, unreadEntryIds, onReadEntries, testI
     const viewedIds = expandedUnreadKey.split('|');
     const timers = new Map<string, number>();
     const markViewed = (id: string) => {
-      setExpandedEntries(current => {
-        const next = new Set(current);
-        next.delete(id);
-        return next;
-      });
       onReadRef.current?.([id]);
       timers.delete(id);
     };
