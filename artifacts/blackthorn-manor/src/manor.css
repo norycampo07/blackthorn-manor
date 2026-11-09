@@ -250,6 +250,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 .item-charge { color:#a88f60; }.used-stamp { color:#a96f5b; }.legendary-stamp { color:#e0c580; }
 .discovery-backdrop,.transformation-backdrop { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:20px; background:#090807e8; backdrop-filter:blur(5px); animation:fade-in .28s ease; }
 .discovery-modal { position:relative; width:min(590px,100%); max-height:90vh; overflow:auto; padding:36px clamp(22px,5vw,55px); border:1px solid #a58d5c99; background:radial-gradient(ellipse at top,#383126,#211e19 70%); box-shadow:0 30px 110px #000d; text-align:center; animation:rise-in .4s ease both; }
+.family-fragment-memory .discovery-modal { border-color:#b69a61; box-shadow:0 0 40px #b68e4620,0 30px 110px #000d; }
 .discovery-modal h2 { margin:13px 0 6px; color:#e2d6bf; font:500 clamp(30px,5vw,48px)/1.05 var(--serif); }
 .discovery-story { margin:17px auto 23px; max-width:470px; color:#bfb29b; font:17px/1.6 var(--serif); white-space:pre-line; }
 .discovery-description { color:#b6a991; font:15px/1.5 var(--serif); }

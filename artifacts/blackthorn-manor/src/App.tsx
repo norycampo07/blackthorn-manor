@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   advanceMysteriousVision, chooseWindingPassage, combatTurn, createGame, enterRoom, getChoiceDiscoveryText, getChoiceDiscoveryTitle, getChoiceReward, getItem, getLeaderboard, getMonster, getRandomWhisper, getWindingPassageInscription,
-  getRoom, interact, isExitAvailable, loadGame, restartGame, saveGame, submitScore, testLuck, getDisplayItem, usePotion,
+  getRoom, interact, isExitAvailable, loadGame, getChoiceFearText, raiseFear, restartGame, saveGame, submitScore, testLuck, getDisplayItem, usePotion,
   beginPendingEncounter, queueLuckEncounter, startWindingPuzzle, type CombatAction, type GameState, type WindingPassageDirection,
 } from '@/game/engine';
 import { ITEM_LOCK_MESSAGES, ROOMS, type StoryChoice } from '@/game/content';
@@ -392,6 +392,30 @@ function Game() {
     if (discoveryDialog.kind === 'item') markGuidance({ itemTaken: true });
     if (discoveryDialog.kind === 'fragment') markGuidance({ fragmentAdded: true });
     let next = acceptDiscovery(game);
+    if (discoveryDialog.kind === 'fragment' && discoveryDialog.clueId === 'keepers-records'
+      && next.pendingDiscovery?.kind === 'item' && next.pendingDiscovery.itemId === 'unknown-key') {
+      next = raiseFear(next, 1, getChoiceFearText('keepers-chamber-hooded-figure'));
+      if (next.phase === 'dead') next = { ...next, pendingDiscovery: undefined };
+      const result = next;
+      if (result.fear <= game.fear) {
+        persist(result);
+        setDiscoveryDialog(result.pendingDiscovery ?? null);
+        return;
+      }
+      transitionLocked.current = true;
+      if (!saveGame(result)) notify('This browser could not keep a save file.');
+      setToast('');
+      setLucky(false);
+      setPanel(null);
+      setDiscoveryDialog(null);
+      fearCommit.current = () => {
+        persist(result);
+        setDiscoveryDialog(result.pendingDiscovery ?? null);
+      };
+      setFearTransition({ fromFear: game.fear, toFear: result.fear, eventId: Date.now() });
+      if (soundEnabled) playTone([54, 42], 0.13, 0.06, 0.12, true);
+      return;
+    }
     if (investigation) next = markInvestigationCompleteIfReady(next, investigation);
     if (game.mysteriousVisionStage === 'door-confirmation') {
       next = { ...next, mysteriousVisionStage: 'burning-sensation' };
@@ -515,11 +539,15 @@ Whatever secrets remain within are lost forever.`,
     if (scene) { openInvestigation(scene.id, launcher); return; }
     if (game.discoveries.includes(choice.id) && choice.id !== 'kitchen-cupboard') {
       const reward = getChoiceReward(choice.id);
+      const keeperFragment = choice.id === 'keepers-chamber-hooded-figure'
+        ? getAuthoredFamilyFragmentMemoranda('keepers-records')
+        : undefined;
       setDiscoveryDialog({
         kind: 'review',
-        title: choice.label,
-        story: getChoiceDiscoveryText(choice.id) || choice.description,
-        itemId: reward.itemId,
+        title: keeperFragment ? 'What Remains' : choice.label,
+        story: keeperFragment?.text ?? getChoiceDiscoveryText(choice.id) ?? choice.description,
+        ...(keeperFragment ? { memoryCategory: 'family-fragment' as const } : {}),
+        itemId: keeperFragment ? undefined : reward.itemId,
         usedItemId: choice.requires,
       });
       return;
@@ -527,7 +555,7 @@ Whatever secrets remain within are lost forever.`,
     const next = interact(game, choice.id);
     let dialog: DiscoveryModal | undefined;
     if (next.pendingEncounter?.stage === 'intro') {
-      dialog = newReward(game, next, next.lastEvent?.message || choice.description);
+      dialog = newReward(game, next, next.lastEvent?.message || choice.description, choice.id);
     } else if (next.pendingLuck && choice.discoveryBeforeLuck) {
       dialog = {
         kind: 'discovery',
@@ -538,12 +566,14 @@ Whatever secrets remain within are lost forever.`,
         following: [{ kind: 'luck', title: next.pendingLuck.title, story: next.pendingLuck.story }],
       };
     } else if (next.pendingLuck) {
-      dialog = newReward(game, next, next.pendingLuck.story);
+      dialog = newReward(game, next, next.pendingLuck.story, choice.id);
     } else if (choice.id === 'kitchen-cupboard') {
       dialog = { kind: 'discovery', title: choice.label, story: next.lastEvent?.message || choice.description };
     } else if (next.phase !== 'dead' && next.discoveries.includes(choice.id)) {
-      const story = getChoiceDiscoveryText(choice.id) || next.lastEvent?.message || choice.description;
-      dialog = { ...(newReward(game, next, story) ?? {
+      const story = choice.id === 'keepers-chamber-hooded-figure'
+        ? getChoiceDiscoveryText(choice.id) || choice.description
+        : getChoiceDiscoveryText(choice.id) || next.lastEvent?.message || choice.description;
+      dialog = { ...(newReward(game, next, story, choice.id) ?? {
         kind: 'discovery', title: getChoiceDiscoveryTitle(choice.id) || choice.label, story,
         discoveryId: choice.id, completesChoiceId: choice.id,
       }), usedItemId: choice.requires };
@@ -566,7 +596,10 @@ Whatever secrets remain within are lost forever.`,
     const dialog = luckResult(game, next, reward);
     if (dialog.following) dialog.following = dialog.following.map(entry => ({
       ...entry,
-      story: entry.clueId === 'hidden-heir-page' ? HIDDEN_HEIR_PAGE_POPUP_TEXT : dialog.story,
+      story: entry.clueId === 'hidden-heir-page' ? HIDDEN_HEIR_PAGE_POPUP_TEXT
+        : entry.clueId === 'an-older-architecture'
+          ? 'The architecture of the Ancient Entrance differs noticeably from that of the Blackthorn Wing.'
+          : dialog.story,
     }));
     setBattleRunning(false);
     setToast('');
@@ -584,16 +617,15 @@ Whatever secrets remain within are lost forever.`,
     transitionLocked.current = false;
     commit?.();
   };
-  const newReward = (previous: GameState, next: GameState, story: string): DiscoveryModal | undefined => {
+  const newReward = (previous: GameState, next: GameState, story: string, choiceId?: string): DiscoveryModal | undefined => {
     if (next.phase === 'dead' || next.phase === 'ending') return undefined;
     if (next.pendingEncounter?.stage === 'intro') return {
       kind: 'encounter', title: 'BEYOND THE NARROW CRACK', story: next.lastEvent?.message ?? story,
     };
-    const rewards: DiscoveryModal[] = [
-      ...next.inventory.filter(id => !previous.inventory.includes(id)).map(itemId => ({
+    const itemRewards: DiscoveryModal[] = next.inventory.filter(id => !previous.inventory.includes(id)).map(itemId => ({
         kind: 'item' as const, title: 'ITEM FOUND', story, itemId,
-      })),
-       ...next.clues.filter(id => !previous.clues.includes(id)).map(clueId => {
+      }));
+    const clueRewards: DiscoveryModal[] = next.clues.filter(id => !previous.clues.includes(id)).map(clueId => {
          const note = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[clueId];
          const fragment = getAuthoredFamilyFragmentMemoranda(clueId);
          const journalEntry = note?.entry ?? (fragment ? {
@@ -601,14 +633,17 @@ Whatever secrets remain within are lost forever.`,
          } : undefined);
          return {
            kind: cluePresentationKind(clueId),
-           title: cluePresentationKind(clueId) === 'fragment' ? 'FAMILY FRAGMENT DISCOVERED' : note?.entry.title ?? pretty(clueId),
+           title: clueId === 'keepers-records' ? 'What Remains'
+             : cluePresentationKind(clueId) === 'fragment' ? 'FAMILY FRAGMENT DISCOVERED' : note?.entry.title ?? pretty(clueId),
            story, clueId,
            ...(journalEntry ? {
              journalKey: note?.journalKey ?? `clue:${clueId}`,
              journalEntry,
            } : {}),
          };
-       }),
+       });
+    const rewards: DiscoveryModal[] = [
+      ...(choiceId === 'keepers-chamber-hooded-figure' ? [...clueRewards, ...itemRewards] : [...itemRewards, ...clueRewards]),
       ...(next.pendingLuck ? [{ kind: 'luck' as const, title: next.pendingLuck.title, story: next.pendingLuck.story }] : []),
     ];
     const [first, ...following] = rewards;

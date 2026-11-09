@@ -26,6 +26,7 @@ export type PendingDiscovery = {
   kind: "locked" | "discovery" | "item" | "fragment" | "review" | "examine" | "luck" | "luck-result" | "encounter";
   title: string;
   story: string;
+  memoryCategory?: "family-fragment";
   itemId?: string;
   clueId?: string;
   usedItemId?: string;
@@ -130,12 +131,18 @@ function migratePendingDiscoveryPresentation(reward: PendingDiscovery | undefine
   if (!reward) return undefined;
   const following = reward.following?.map(entry => migratePendingDiscoveryPresentation(entry)!).filter(Boolean);
   const authoredNote = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[reward.clueId ?? ""];
+  if (reward.clueId === "keepers-records" && reward.kind === "fragment") {
+    return { ...reward, title: "What Remains", following: following?.length ? following : undefined };
+  }
   if (reward.clueId && INVESTIGATION_NOTE_CLUES.has(reward.clueId) && authoredNote) {
     const title = reward.clueId.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
     return {
       ...reward,
       kind: "discovery",
       title,
+      story: reward.clueId === "an-older-architecture"
+        ? "The architecture of the Ancient Entrance differs noticeably from that of the Blackthorn Wing."
+        : reward.story,
       journalKey: authoredNote.journalKey,
       journalEntry: authoredNote.entry,
       following: following?.length ? following : undefined,
@@ -192,6 +199,10 @@ function addFear(state: GameState, amount: number, cause: string): GameState {
     };
   }
   return withEvent(next, "fear", `${cause} +${amount} FEAR`, amount);
+}
+
+export function raiseFear(state: GameState, amount: number, cause: string): GameState {
+  return addFear(state, amount, cause);
 }
 
 function maybeWhisper(state: GameState, force = false): GameState {
@@ -386,7 +397,7 @@ const choiceEffects: Record<string, ChoiceEffect> = {
   },
   "ancient-entrance-pillars": {
     luckEvent: "ancient-entrance-pillars", title: "An Older Architecture",
-    text: "The pillars are unlike anything found within the Blackthorn Wing.\n\nTheir proportions are different. Their construction feels older.\nWhatever builders raised this hall worked according to principles no longer seen elsewhere within the estate.",
+    text: "The architecture of the Ancient Entrance differs noticeably from that of the Blackthorn Wing.",
   },
   "stone-halls-wall-panel": {
     clue: "defaced-figure", title: "Defaced Figure",
@@ -426,7 +437,7 @@ const choiceEffects: Record<string, ChoiceEffect> = {
     text: "The desk has been left untouched for centuries.\n\nOne item, however, remains intact.",
   },
   "keepers-chamber-hooded-figure": {
-    item: "unknown-key", clue: "keepers-records", fear: 1, title: "The Last Keeper",
+    item: "unknown-key", clue: "keepers-records", title: "The Last Keeper",
     text: "The solitary figure remains motionless before the chamber wall.\nAs your hand touches its shoulder, the cloak collapses at the slightest contact.\n\nBeneath the falling dust and fabric, something solid remains.\nA metal key and an old journal rest among the remains.",
     fearText: "As the remains collapse, a sudden wave of unease washes over you.",
   },
@@ -479,6 +490,10 @@ export function getChoiceDiscoveryText(choiceId: string) {
 
 export function getChoiceDiscoveryTitle(choiceId: string) {
   return choiceEffects[choiceId]?.title;
+}
+
+export function getChoiceFearText(choiceId: string) {
+  return choiceEffects[choiceId]?.fearText ?? choiceEffects[choiceId]?.text ?? "";
 }
 
 export function getChoiceReward(choiceId: string) {

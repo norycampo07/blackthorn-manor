@@ -4,11 +4,14 @@ import { ROOMS } from "./content";
 import {
   createGame,
   enterRoom,
+  getChoiceFearText,
   getChoicePrimaryOutcome,
   getChoiceReward,
+  getItem,
   interact,
   isExitAvailable,
   loadGame,
+  raiseFear,
   saveGame,
   type GameState,
 } from "./engine";
@@ -17,6 +20,7 @@ import { getProgressiveMapDrawer, isMapDrawerRoomDiscovered } from "./map-naviga
 import { getMapRoomGroups, getProgressiveMapDrawer } from "./map-navigation";
 import { ORIGINAL_MANOR_ROOMS } from "./original-manor-content";
 import { artForRoom } from "./artwork";
+import { getAuthoredFamilyFragmentMemoranda } from "./memoranda-content";
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
@@ -198,6 +202,65 @@ test("Phase 2 actions use the common Fear and Luck reward flows", () => {
   const eyeLuck = interact(ritualState, "ritual-chamber-red-eye");
   assert.equal(eyeLuck.pendingLuck?.id, "ritual-red-eye");
   assert.ok(eyeLuck.discoveries.includes("ritual-chamber-red-eye"));
+});
+
+test("Keeper's Chamber reward order is fragment, Fear, then Keeper's Key", () => {
+  const before = fresh("keepers-chamber");
+  const found = interact(before, "keepers-chamber-hooded-figure");
+  assert.equal(found.fear, before.fear);
+  assert.ok(found.inventory.includes("unknown-key"));
+  assert.ok(found.clues.includes("keepers-records"));
+  assert.equal(getChoiceFearText("keepers-chamber-hooded-figure"), "As the remains collapse, a sudden wave of unease washes over you.");
+  assert.equal(getItem("unknown-key")?.name, "Keeper's Key");
+  assert.equal(getItem("unknown-key")?.description, "An old metal key from the Keeper's remains. Its lock is not yet known.");
+  assert.equal(getAuthoredFamilyFragmentMemoranda("keepers-records")?.title, "Keeper's Records");
+
+  const staged = stageDiscoveries(before, found, {
+    kind: "fragment",
+    title: "What Remains",
+    clueId: "keepers-records",
+    story: "The solitary figure collapses.",
+    journalKey: "clue:keepers-records",
+    journalEntry: {
+      title: "Keeper's Records",
+      text: "Existing Memoranda text remains unchanged.",
+      category: "Family Fragments",
+      clueId: "keepers-records",
+    },
+    following: [{ kind: "item", title: "ITEM FOUND", story: "The solitary figure collapses.", itemId: "unknown-key" }],
+  });
+  assert.equal(staged.pendingDiscovery?.title, "What Remains");
+  const acceptedFragment = acceptDiscovery(staged);
+  assert.ok(acceptedFragment.clues.includes("keepers-records"));
+  assert.equal(acceptedFragment.pendingDiscovery?.kind, "item");
+  assert.ok(!acceptedFragment.inventory.includes("unknown-key"));
+
+  const fear = raiseFear(acceptedFragment, 1, getChoiceFearText("keepers-chamber-hooded-figure"));
+  assert.equal(fear.fear, before.fear + 1);
+  assert.equal(fear.pendingDiscovery?.kind, "item");
+  const acceptedKey = acceptDiscovery(fear);
+  assert.ok(acceptedKey.inventory.includes("unknown-key"));
+  assert.ok(acceptedKey.discoveries.includes("keepers-chamber-hooded-figure"));
+});
+
+test("saved pending cards migrate to the new Keeper title and Ancient Entrance note copy", () => {
+  let state = fresh("keepers-chamber");
+  state = {
+    ...state,
+    pendingDiscovery: { kind: "fragment", title: "FAMILY FRAGMENT DISCOVERED", clueId: "keepers-records", story: "Old card copy" },
+  };
+  assert.equal(saveGame(state), true);
+  assert.equal(loadGame()?.pendingDiscovery?.title, "What Remains");
+
+  state = {
+    ...fresh("ancient-entrance"),
+    pendingDiscovery: { kind: "fragment", title: "FAMILY FRAGMENT DISCOVERED", clueId: "an-older-architecture", story: "Old card copy" },
+  };
+  assert.equal(saveGame(state), true);
+  const migratedNote = loadGame()?.pendingDiscovery;
+  assert.equal(migratedNote?.kind, "discovery");
+  assert.equal(migratedNote?.title, "An Older Architecture");
+  assert.equal(migratedNote?.story, "The architecture of the Ancient Entrance differs noticeably from that of the Blackthorn Wing.");
 });
 
 test("the Sanctuary chest appears after Lord Blackthorn and has a one-time non-reward placeholder", () => {

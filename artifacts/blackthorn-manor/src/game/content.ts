@@ -55,7 +55,7 @@ export const ITEMS = [
   { id: "blue-potion", name: "Blue Potion", description: "Blue sediment turns slowly inside the sealed glass. Unidentified." },
   { id: "green-potion", name: "Green Potion", description: "An unfamiliar green draught. Its effect is unknown." },
   { id: "purple-potion", name: "Purple Potion", description: "The purple liquid moves against gravity. Unidentified." },
-  { id: "unknown-key", name: "Keeper's Key", description: "An old metal key recovered from the Keeper's remains. Its lock is not yet known." },
+  { id: "unknown-key", name: "Keeper's Key", description: "An old metal key from the Keeper's remains. Its lock is not yet known." },
   { id: "keepers-tome", name: "Keeper's Tome", description: "A weathered volume bound in dark leather. Its contents remain unread." },
   { id: "true-eye", name: "True Eye", description: "A dark, ancient eye whose purpose remains unclear." },
 ] as const;

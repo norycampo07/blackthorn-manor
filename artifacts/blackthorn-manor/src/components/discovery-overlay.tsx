@@ -33,14 +33,14 @@ export function DiscoveryOverlay({ dialog, onClose, guided = false, game, fading
         : dialog.kind === 'review' ? 'Close Discovery'
           : dialog.kind === 'examine' ? 'Return to Inventory' : 'Continue';
   return (
-    <div className={`discovery-backdrop ${legendary ? 'legendary-reveal' : ''} ${fading ? 'luck-fading' : ''}`} role="presentation">
+    <div className={`discovery-backdrop ${legendary ? 'legendary-reveal' : ''} ${fading ? 'luck-fading' : ''} ${dialog.kind === 'review' && dialog.memoryCategory === 'family-fragment' ? 'family-fragment-memory' : ''}`} role="presentation">
       <section className="discovery-modal" role="dialog" aria-modal="true" aria-labelledby="discovery-title" onKeyDown={event => {
         if (event.key === 'Tab') { event.preventDefault(); closeButton.current?.focus(); }
       }}>
-        <span className="eyebrow">{dialog.kind === 'locked' ? 'THE HOUSE WITHHOLDS' : dialog.kind === 'review' ? 'OPTION MEMORY' : legendary ? 'THE HOUSE WHISPERS' : investigationNote ? 'INVESTIGATION NOTE' : dialog.kind === 'discovery' ? 'DISCOVERY' : dialog.kind === 'luck' ? 'LUCK EVENT' : dialog.title}</span>
+        <span className="eyebrow">{dialog.kind === 'locked' ? 'THE HOUSE WITHHOLDS' : dialog.kind === 'review' ? dialog.memoryCategory === 'family-fragment' ? 'FAMILY FRAGMENT · OPTION MEMORY' : 'OPTION MEMORY' : dialog.kind === 'fragment' ? 'FAMILY FRAGMENT DISCOVERED' : legendary ? 'THE HOUSE WHISPERS' : investigationNote ? 'INVESTIGATION NOTE' : dialog.kind === 'discovery' ? 'DISCOVERY' : dialog.kind === 'luck' ? 'LUCK EVENT' : dialog.title}</span>
         {legendary && <p className="discovery-whisper">“{itemWhispers[dialog.itemId!]}”</p>}
         {dialog.itemId && <ItemArt id={dialog.itemId} className="discovery-art" />}
-        <h2 id="discovery-title">{dialog.kind === 'item' || dialog.kind === 'examine' ? item?.name ?? dialog.title : dialog.kind === 'fragment' ? getAuthoredFamilyFragmentMemoranda(dialog.clueId ?? '')?.title ?? dialog.journalEntry?.title ?? pretty(dialog.clueId ?? 'family-fragment') : dialog.title}</h2>
+        <h2 id="discovery-title">{dialog.kind === 'item' || dialog.kind === 'examine' ? item?.name ?? dialog.title : dialog.kind === 'fragment' ? dialog.title !== 'FAMILY FRAGMENT DISCOVERED' ? dialog.title : getAuthoredFamilyFragmentMemoranda(dialog.clueId ?? '')?.title ?? dialog.journalEntry?.title ?? pretty(dialog.clueId ?? 'family-fragment') : dialog.title}</h2>
         {dialog.kind === 'item' && item && <p className="discovery-description">{item.description}</p>}
         <p className="discovery-story">{dialog.story}</p>
         {dialog.effects?.length ? <ul className="discovery-effects">{dialog.effects.map(effect => <li key={effect}>{effect}</li>)}</ul> : null}
