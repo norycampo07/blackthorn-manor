@@ -359,15 +359,15 @@ const choiceEffects: Record<string, ChoiceEffect> = {
   "ballroom-floor": { fear: 1, text: "The scrape of shoes crosses the floor beside you. Dust stirs in an empty place, then settles." },
   "music-stand": { fear: 1, text: "A single note sounds behind you. The instrument remains still. You wait for another note. It does not come." },
   "ancient-entrance-upper-walkways": {
-    title: "Ruined walkways rise high above the hall.",
+    title: "Distant Figure",
     text: "Your attention drifts toward the upper reaches of the hall.\n\nAmong the ruined walkways high above, a distant figure stands motionless. Too far away to make out clearly, the figure appears to be watching the hall below.\n\nFor several moments, the figure never moves.\nWhen you look again, it is gone.\nThe walkway stands empty.\n\nPerhaps it was never there at all.",
   },
   "ancient-entrance-broken-statue": {
-    title: "Fragments of a damaged statue rest against the wall.",
+    title: "Forgotten Monument",
     text: "Only portions of the statue remain intact.\n\nThe figure it once depicted can no longer be identified. The head and much of the upper body have been lost, leaving weathered fragments scattered around its base.\nWhoever stood here was important enough to be remembered in stone.",
   },
   "ancient-entrance-pillars": {
-    luckEvent: "ancient-entrance-pillars", title: "Massive pillars support the ancient hall.",
+    luckEvent: "ancient-entrance-pillars", title: "An Older Architecture",
     text: "The pillars are unlike anything found within the Blackthorn Wing.\n\nTheir proportions are different. Their construction feels older.\nWhatever builders raised this hall worked according to principles no longer seen elsewhere within the estate.",
   },
   "stone-halls-wall-panel": {

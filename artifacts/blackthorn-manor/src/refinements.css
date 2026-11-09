@@ -56,6 +56,31 @@
 .combat-art .monster-title p { font-size: clamp(13px, 1.3vw, 17px); line-height: 1.4; margin: 0; }
 .combat-art .combat-art-footer { position: static; margin: 0 6% 16px; gap: 12px; flex-wrap: wrap; line-height: 1.6; }
 .combat-controls { align-self: start; box-sizing: border-box; width: 100%; }
+.map-connectors { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.map-connectors line { fill: none; stroke: #8c7b55; stroke-width: 1; opacity: .68; vector-effect: non-scaling-stroke; }
+.map-connectors line.unexplored { opacity: .3; }
+.full-map-group-heading { margin: 0; border-bottom: 1px solid #9c80503b; }
+.full-map-group-title { width: 100%; justify-content: flex-start; gap: 9px; padding: 11px 0 8px; border: 0; background: transparent; color: #a28e65; text-align: left; cursor: pointer; }
+.full-map-group-title:hover { color: var(--gold-bright); }
+.full-map-group-title:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+.full-map-group-title svg { width: 13px; height: 13px; flex: 0 0 auto; transition: transform .18s ease; }
+.full-map-group-title[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.full-map-group-rooms .full-map-room:last-child { border-bottom-color: transparent; }
+.side-section.pockets-sidebar-new { border-bottom-color: #bd995a88; animation: pockets-section-glow 1.8s ease-in-out infinite alternate; }
+@keyframes pockets-section-glow {
+  to { box-shadow: 0 0 18px #bf914e55, inset 0 0 14px #bf914e18; }
+}
+.clue-row { font-size: 15px; }
+.panel-items article b, .memoranda-entry-title b { font: 500 18px var(--serif); }
+.new-item-stamp { animation: new-item-tag-glow 3s ease-out both; }
+@keyframes new-item-tag-glow {
+  0%, 100% { color: #edca83; box-shadow: none; }
+  10%, 85% { color: #fff0b5; box-shadow: 0 0 12px #e7bc6677; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-section.pockets-sidebar-new { animation: none; box-shadow: 0 0 10px #bf914e44; }
+  .new-item-stamp { animation: none; }
+}
 @media (max-width: 760px) {
   .combat-art { height: 48svh; width: 100%; flex-shrink: 0; border-right: 0; }
   .combat-art .monster-title { margin: 8px 5% 6px; }

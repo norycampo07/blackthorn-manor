@@ -37,7 +37,7 @@ export function DiscoveryOverlay({ dialog, onClose, guided = false, game, fading
       <section className="discovery-modal" role="dialog" aria-modal="true" aria-labelledby="discovery-title" onKeyDown={event => {
         if (event.key === 'Tab') { event.preventDefault(); closeButton.current?.focus(); }
       }}>
-        <span className="eyebrow">{dialog.kind === 'locked' ? 'THE HOUSE WITHHOLDS' : dialog.kind === 'review' ? 'OPTION MEMORY' : legendary ? 'THE HOUSE WHISPERS' : investigationNote ? 'INVESTIGATION NOTE' : dialog.kind === 'discovery' && dialog.clueId ? 'DISCOVERY' : dialog.title}</span>
+        <span className="eyebrow">{dialog.kind === 'locked' ? 'THE HOUSE WITHHOLDS' : dialog.kind === 'review' ? 'OPTION MEMORY' : legendary ? 'THE HOUSE WHISPERS' : investigationNote ? 'INVESTIGATION NOTE' : dialog.kind === 'discovery' ? 'DISCOVERY' : dialog.kind === 'luck' ? 'LUCK EVENT' : dialog.title}</span>
         {legendary && <p className="discovery-whisper">“{itemWhispers[dialog.itemId!]}”</p>}
         {dialog.itemId && <ItemArt id={dialog.itemId} className="discovery-art" />}
         <h2 id="discovery-title">{dialog.kind === 'item' || dialog.kind === 'examine' ? item?.name ?? dialog.title : dialog.kind === 'fragment' ? getAuthoredFamilyFragmentMemoranda(dialog.clueId ?? '')?.title ?? dialog.journalEntry?.title ?? pretty(dialog.clueId ?? 'family-fragment') : dialog.title}</h2>

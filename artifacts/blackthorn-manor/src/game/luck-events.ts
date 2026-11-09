@@ -43,7 +43,7 @@ export const LUCK_ENCOUNTERS: LuckEncounter[] = [
     failure: "A falling stone strikes your shoulder before you dive clear. The central arch collapses, and dust fills the hall.",
     clue: "an-older-architecture", clueOnFailure: "an-older-architecture",
     damage: 1, choiceId: "ancient-entrance-pillars", actionOnly: true },
-  { id: "crypt-burial-alcoves", room: "crypts-and-catacombs", title: "AMONG THE ALCOVES",
+  { id: "crypt-burial-alcoves", room: "crypts-and-catacombs", title: "Among the Alcoves",
     story: "Not every alcove has remained untouched by time.\nOccasionally, a useful item may be discovered among the forgotten remains.",
     success: "Among the forgotten remains, you find an intact potion.",
     failure: "The alcoves offer nothing but dust and silence.",

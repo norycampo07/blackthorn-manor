@@ -69,6 +69,8 @@ test("known secret routes reveal by their existing clue or unlock without exposi
   });
   const trophyDrawer = getProgressiveMapDrawer(trophy);
   const knownIds = trophyDrawer.regions.flatMap(region => region.rooms.map(room => room.id));
+  assert.equal(trophyDrawer.regions.find(region => region.id === "decline-wing")?.title, "Decline Wing");
+  assert.deepEqual(trophyDrawer.regions.find(region => region.id === "decline-wing")?.rooms.map(room => room.id), ["trophy-room", "hidden-passage"]);
   assert.ok(knownIds.includes("hidden-passage"));
   assert.ok(!knownIds.includes("barricaded-hall"));
   assert.ok(!knownIds.includes("tower-observatory"));
