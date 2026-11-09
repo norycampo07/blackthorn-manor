@@ -42,7 +42,7 @@ test("the progressive drawer starts with only the known region and keeps a reach
 
   assert.deepEqual(drawer.regions.map(region => region.title), ["Blackthorn Wing"]);
   assert.deepEqual(drawer.regions[0]?.rooms.map(room => room.id), ["front-gate"]);
-  assert.deepEqual(drawer.unmappedExits.map(room => room.id), ["entrance-hall"]);
+  assert.deepEqual(drawer.unmappedExits.map(room => room.id), ["entrance-hall", "ancient-entrance"]);
 });
 
 test("undiscovered room and region names stay hidden while each available exit remains usable", () => {

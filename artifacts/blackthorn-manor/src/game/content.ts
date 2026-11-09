@@ -77,7 +77,7 @@ export const ROOMS: Room[] = [
   {
     id: "front-gate", title: "Front Gate", subtitle: "Where the storm let you in",
     description: "Rain lashes the ironwork hard enough to sound like fingernails. Beyond the gate, Blackthorn Manor watches from its hilltop, every dark window reflecting a different flash of lightning.\n\nThe gate swings shut behind you without a hand upon it. In the mud, a second set of footprints already leads toward the house.",
-    atmosphere: "Storm / Arrival", exits: ["entrance-hall"],
+    atmosphere: "Storm / Arrival", exits: ["entrance-hall", "ancient-entrance"], // TEMPORARY QA shortcut; remove after expansion testing.
     choices: [{ id: "gate-footprints", label: "Study the footprints", description: "They are the same size as yours. One set approaches the house; the other leaves it." }],
   },
   {
