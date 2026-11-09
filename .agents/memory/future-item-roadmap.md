@@ -1,10 +1,16 @@
 ---
 name: Future item roadmap
-description: Reference-only equipment concepts and constraints for future Blackthorn Manor content.
+description: Confirmed future battle rewards and reference-only equipment concepts.
 ---
 
-Planned equipment concepts such as Chainmail, Skull Ring, Keeper's Token, Consecrated Medallion, and Architect's Compass are not part of the Original Manor implementation. Their exact sources and effects remain tentative. Future items should reuse existing inventory, reward, combat modifier, and equipment handling systems; no new item system is anticipated.
+Keeper's Tome, Chainmail, and Skull Ring are intended rewards from random battles in the Winding Passages. Combat and these battle drops remain deferred during Phase 3A.
 
-**Why:** The user supplied the roadmap as informational only and explicitly excluded its items from current Original Manor development.
+**Why:** The user explicitly specified their source, then confirmed that combat should remain deferred.
 
-**How to apply:** Do not implement these items during Original Manor work. Treat their proposed sources and benefits as ideas until separately specified, and build future additions on the existing item framework unless a later specification says otherwise.
+**How to apply:** Add their acquisition only when Winding Passages combat is approved. Item definitions or supplied artwork do not authorize adding battles or granting the rewards early.
+
+Other equipment concepts, including Keeper's Token, Consecrated Medallion, and Architect's Compass, remain reference-only. Their sources and effects are tentative.
+
+**Why:** The user supplied the broader roadmap as informational only, rather than implementation approval.
+
+**How to apply:** Wait for separate approval and reuse existing inventory, reward, combat modifier, and equipment handling systems; no new item system is anticipated.

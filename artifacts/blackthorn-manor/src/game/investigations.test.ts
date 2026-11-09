@@ -90,8 +90,8 @@ test("drawer and fragment persist through actual save/load without duplicate rew
   assert.equal(restored.journalEntries?.["library-desk:compartment"].category, "Family Fragments");
   assert.ok(restored.clues.includes("family-fragment-i"));
   assert.ok(restored.inventory.includes("ancient-diary"));
-  assert.ok(!restored.discoveries.includes("library-diary"));
-  assert.ok(!isInvestigationComplete(restored, scene.id));
+  assert.ok(restored.discoveries.includes("library-diary"));
+  assert.ok(isInvestigationComplete(restored, scene.id));
   assert.equal(investigate(restored, scene.id, "compartment"), restored);
 });
 test("the complete desk loop preserves gameplay stats, room, inventory ownership and journal on refresh", () => {
@@ -120,7 +120,7 @@ test("desk choice never grants the diary instantly, while the revealed compartme
   const opened = acceptAll(found);
   assert.equal(opened.inventory.filter(id => id === "ancient-diary").length, 1);
   assert.equal(opened.score, state.score + 100);
-  assert.ok(!opened.discoveries.includes("library-diary"));
+  assert.ok(opened.discoveries.includes("library-diary"));
   assert.equal(investigate(opened, scene.id, "compartment"), opened);
 });
 
@@ -246,7 +246,7 @@ test("authored note migration updates only the five selected existing notes", ()
   assert.equal(restored.journalEntries?.["library-bookshelf:missing-volume"]?.text, "Keep this unrelated note unchanged.");
   assert.deepEqual(restored.investigationProgress, state.investigationProgress);
   assert.deepEqual(restored.clues, state.clues);
-  assert.deepEqual(restored.discoveries, []);
+  assert.deepEqual(restored.discoveries, state.discoveries);
   assert.equal(restored.score, state.score);
   assert.equal(restored.pendingDiscovery, undefined);
 });
@@ -262,7 +262,7 @@ test("existing saves with the Distant Note receive the separate fitting note", (
   assert.equal(note?.title, "An Unusual Fitting");
   assert.equal(note?.category, "Investigation Notes");
   assert.match(note?.text ?? "", /No source could be identified/);
-  assert.deepEqual(restored.discoveries, ["library-distant-note"]);
+  assert.deepEqual(restored.discoveries, ["library-distant-note", "library-bookshelves"]);
   assert.deepEqual(restored.investigationProgress, {});
   assert.deepEqual(restored.clues, state.clues);
   assert.equal(restored.score, state.score);

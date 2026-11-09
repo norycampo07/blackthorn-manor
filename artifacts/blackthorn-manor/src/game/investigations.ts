@@ -186,7 +186,10 @@ function hotspotAwardsProgress(hotspot: InvestigationHotspot): boolean {
 /** An asset action is complete once its reward-bearing hotspots and rewards are resolved. */
 export function isInvestigationComplete(state: GameState, sceneId: string): boolean {
   const scene = INVESTIGATIONS.find(entry => entry.id === sceneId);
-  if (!scene || state.pendingDiscovery?.investigationId === scene.id) return false;
+  if (!scene) return false;
+  // Existing scenes may intentionally complete at a primary reward while optional evidence remains.
+  if (state.discoveries.includes(scene.replaceChoiceId ?? scene.id)) return true;
+  if (state.pendingDiscovery?.investigationId === scene.id) return false;
   const progress = new Set(state.investigationProgress?.[scene.id] ?? []);
   const required = new Set(scene.hotspots.filter(hotspotAwardsProgress).map(hotspot => hotspot.id));
   for (const reward of scene.completionRewards ?? []) {
@@ -237,8 +240,7 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
   const newItem = hotspot.itemId && !state.inventory.includes(hotspot.itemId);
   const newFragment = hotspot.clueId && !state.clues.includes(hotspot.clueId);
   const requiredItem = roomById(scene.roomId)?.choices.find(choice => choice.id === scene.replaceChoiceId)?.requires;
-  const completesChoiceId = hotspot.completesChoiceId === scene.replaceChoiceId
-    ? undefined : hotspot.completesChoiceId;
+  const completesChoiceId = hotspot.completesChoiceId;
   const next: GameState = {
     ...state,
     investigationProgress: {
@@ -366,25 +368,28 @@ export function migrateInvestigationJournal(state: GameState): GameState {
     const primary = INVESTIGATIONS.flatMap(scene => scene.hotspots.map(hotspot => ({ scene, hotspot }))).find(({ hotspot }) =>
       hotspot.completesChoiceId && (reward.kind === "item" ? Boolean(reward.itemId) && hotspot.itemId === reward.itemId
         : reward.kind === "discovery" ? Boolean(reward.discoveryId) && hotspot.discoveryId === reward.discoveryId : false));
-    const primaryCompletionId = primary?.hotspot.completesChoiceId;
-    const explicitCompletionId = reward.completesChoiceId === primary?.scene.replaceChoiceId
-      ? undefined : reward.completesChoiceId;
-    const completionId = explicitCompletionId ?? (primaryCompletionId !== primary?.scene.replaceChoiceId
-      ? primaryCompletionId : undefined);
+    const completionId = reward.completesChoiceId ?? primary?.hotspot.completesChoiceId;
     return { ...reward, completesChoiceId: completionId, following: following.length ? following : undefined };
   };
+  const discoveries = new Set(state.discoveries);
+  for (const scene of INVESTIGATIONS) {
+    for (const hotspot of scene.hotspots.filter(h => h.completesChoiceId)) {
+      if ((hotspot.itemId && state.inventory.includes(hotspot.itemId))
+        || (hotspot.discoveryId && discoveries.has(hotspot.discoveryId))) {
+        discoveries.add(hotspot.completesChoiceId!);
+      }
+    }
+  }
   const pendingDiscovery = state.pendingDiscovery ? removeObsoleteReward(state.pendingDiscovery) : undefined;
+  for (const reward of pendingDiscovery ? [pendingDiscovery, ...(pendingDiscovery.following ?? [])] : []) {
+    if (reward.completesChoiceId && reward.kind === "item" && reward.itemId && !state.inventory.includes(reward.itemId)) {
+      discoveries.delete(reward.completesChoiceId);
+    }
+  }
   let migrated: GameState = {
-    ...state, clues: [...clues], journalEntries, pendingDiscovery,
+    ...state, clues: [...clues], journalEntries, discoveries: [...discoveries], pendingDiscovery,
   };
   for (const scene of INVESTIGATIONS) {
-    if (scene.replaceChoiceId && migrated.discoveries.includes(scene.replaceChoiceId)
-      && !isInvestigationComplete(migrated, scene.id)) {
-      migrated = {
-        ...migrated,
-        discoveries: migrated.discoveries.filter(id => id !== scene.replaceChoiceId),
-      };
-    }
     migrated = markInvestigationCompleteIfReady(migrated, scene.id);
   }
   return migrated;

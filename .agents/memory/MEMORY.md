@@ -10,7 +10,7 @@
 - [Investigation intent](investigation-intent.md) — replace instant discoveries, preserve their relic rewards, and never name hidden mechanisms before discovery.
 - [Test runner access](test-runner-access.md) — an installed runner can be present in the pnpm store without being available through pnpm exec.
 - [Expansion boundary](expansion-boundary.md) — Phase 3A adds puzzle/vision but defers combat; no bridge; Decline Wing stops at Barricaded Hall; keep the journal quote unexplained.
-- [Future item roadmap](future-item-roadmap.md) — equipment concepts are reference-only, excluded from Original Manor work, and should reuse existing item systems.
+- [Future item roadmap](future-item-roadmap.md) — Winding Passages battle drops remain deferred; other equipment concepts are reference-only; reuse existing item systems.
 - [Expansion discovery intent](expansion-progression-intent.md) — exclusive Lantern provenance, unanswered Winter Garden details, and torn pages as knowledge rather than pocket items.
 - [Map navigation intent](map-navigation-intent.md) — preserve unified blueprint zoom and node lock icons; keep the drawer unnumbered and avoid duplicate lock lists.
 - [Lore foundation and preservation](lore-foundation-rules.md) — use the adopted narrative foundation for new content, but preserve existing text unless explicitly selected for revision.
