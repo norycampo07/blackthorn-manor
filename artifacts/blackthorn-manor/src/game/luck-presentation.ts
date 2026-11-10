@@ -25,12 +25,11 @@ export function luckResult(
   const rewardQueue = reward
     ? [{ ...reward, following: undefined }, ...(reward.following ?? [])]
     : [];
+  const following = [...rewardQueue, ...queuedAfterResult];
   return {
     kind: 'luck-result', title: titles[Math.floor(Math.random() * titles.length)],
     story: event ? `${event.story}\n\n${success ? event.success : event.failure}` : 'The Manor holds its breath.',
     effects,
-    following: [...rewardQueue, ...queuedAfterResult].length
-      ? [...rewardQueue, ...queuedAfterResult]
-      : undefined,
+    following: following.length ? following : undefined,
   };
 }

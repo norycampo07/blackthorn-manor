@@ -396,7 +396,7 @@ function Game() {
       applyResult(game, beginPendingEncounter(game));
       return;
     }
-    if (discoveryDialog.kind === 'luck') { useLuck(); return; }
+    if (discoveryDialog.kind === 'luck' && game.pendingLuck) { useLuck(); return; }
     if (discoveryDialog.kind === 'item') markGuidance({ itemTaken: true });
     if (discoveryDialog.kind === 'fragment') markGuidance({ fragmentAdded: true });
     let next = acceptDiscovery(game);

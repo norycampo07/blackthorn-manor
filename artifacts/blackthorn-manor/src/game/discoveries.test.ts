@@ -98,3 +98,46 @@ test("already-awarded legacy pending discoveries never duplicate score", () => {
   assert.equal(accepted.score, 125);
   assert.deepEqual(accepted.inventory, ["matchbox"]);
 });
+
+test("saved consumed Luck offers are removed without losing their result, rewards, or progress", () => {
+  const obsoleteOffer: PendingDiscovery = { kind: "luck", title: "Old offer", story: "Already resolved." };
+  const item: PendingDiscovery = { kind: "item", title: "ITEM FOUND", itemId: "rope", story: "Queued reward.", rewardScore: 100 };
+  const state = {
+    ...createGame("Returning Heir"), roomId: "master-bedroom",
+    inventory: ["brass-key"], score: 125, luckEventsSeen: ["bedroom-key"],
+    pendingDiscovery: {
+      kind: "luck-result" as const, title: "FORTUNE FAVORS YOU", story: "Resolved result.",
+      following: [obsoleteOffer, item],
+    },
+  };
+  saveGame(state);
+  const restored = loadGame()!;
+  assert.equal(restored.pendingDiscovery?.kind, "luck-result");
+  assert.equal(restored.pendingDiscovery?.following?.length, 1);
+  assert.equal(restored.pendingDiscovery?.following?.[0]?.itemId, "rope");
+  assert.deepEqual(restored.inventory, ["brass-key"]);
+  assert.deepEqual(restored.luckEventsSeen, ["bedroom-key"]);
+  assert.equal(restored.score, 125);
+  const queuedItem = acceptDiscovery(restored);
+  assert.equal(queuedItem.pendingDiscovery?.itemId, "rope");
+  const taken = acceptDiscovery(queuedItem);
+  assert.equal(taken.pendingDiscovery, undefined);
+  assert.deepEqual(taken.inventory, ["brass-key", "rope"]);
+  assert.equal(taken.score, 225);
+
+  saveGame({ ...state, pendingDiscovery: obsoleteOffer });
+  assert.equal(loadGame()?.pendingDiscovery, undefined);
+  saveGame({ ...state, pendingDiscovery: { ...obsoleteOffer, following: [item] } });
+  assert.equal(loadGame()?.pendingDiscovery?.itemId, "rope");
+});
+
+test("saved unresolved Luck offers remain available to test", () => {
+  const state = {
+    ...createGame("Returning Heir"),
+    pendingLuck: { id: "gate-hedge", title: "BENEATH THE THORNS", story: "The gate moves." },
+    pendingDiscovery: { kind: "luck" as const, title: "BENEATH THE THORNS", story: "The gate moves." },
+  };
+  saveGame(state);
+  assert.equal(loadGame()?.pendingDiscovery?.kind, "luck");
+  assert.equal(loadGame()?.pendingLuck?.id, "gate-hedge");
+});

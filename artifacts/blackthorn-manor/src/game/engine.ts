@@ -131,9 +131,21 @@ export type LeaderboardEntry = {
   monstersDefeated: number;
 };
 
-function migratePendingDiscoveryPresentation(reward: PendingDiscovery | undefined): PendingDiscovery | undefined {
+function migratePendingDiscoveryPresentation(
+  reward: PendingDiscovery | undefined,
+  hasPendingLuck: boolean,
+): PendingDiscovery | undefined {
   if (!reward) return undefined;
-  const following = reward.following?.map(entry => migratePendingDiscoveryPresentation(entry)!).filter(Boolean);
+  const following = reward.following?.flatMap(entry => {
+    const migrated = migratePendingDiscoveryPresentation(entry, hasPendingLuck);
+    return migrated ? [{ ...migrated, following: undefined }, ...(migrated.following ?? [])] : [];
+  });
+  // Older saves can contain the consumed offer again after its Luck result.
+  // Remove only that obsolete offer; keep the result and any unclaimed rewards.
+  if (reward.kind === "luck" && !hasPendingLuck) {
+    const [first, ...rest] = following ?? [];
+    return first ? { ...first, following: rest.length ? rest : undefined } : undefined;
+  }
   const authoredNote = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[reward.clueId ?? ""];
   if (reward.clueId === "keepers-records" && reward.kind === "fragment") {
     return { ...reward, title: "What Remains", following: following?.length ? following : undefined };
@@ -1223,7 +1235,7 @@ export function loadGame(): GameState | null {
     });
     return reconcileExpansionJournal({
       ...migrated,
-      pendingDiscovery: migratePendingDiscoveryPresentation(migrated.pendingDiscovery),
+      pendingDiscovery: migratePendingDiscoveryPresentation(migrated.pendingDiscovery, Boolean(migrated.pendingLuck)),
     });
   } catch {
     return null;
