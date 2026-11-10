@@ -1,144 +1,142 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, Undo2 } from 'lucide-react';
 import { getMonster, type GameState } from '@/game/engine';
 import { artForEncounter } from '@/game/artwork';
 import { getEncounterContent } from '@/game/encounters';
+import { paginateMeasuredNarrative, type NarrativePage } from './encounter-pagination';
 import './encounter-scene.css';
 
 type Props = { game: GameState; onBegin: () => void; onLeave: () => void };
 
+/** Rendered inside the actual room-image container, not a duplicate viewport grid. */
+export function EncounterArtwork({ monsterId }: { monsterId: string }) {
+  const art = artForEncounter(monsterId);
+  return (
+    <figure className="es-stage" aria-hidden="true">
+      {art && <img className="es-art" src={art} alt="" draggable={false} />}
+    </figure>
+  );
+}
+
+/** Encounter mode replaces the normal right-rail contents. */
 export function EncounterScene({ game, onBegin, onLeave }: Props) {
   const dialogRef = useRef<HTMLElement>(null);
   const id = game.pendingEncounter?.monsterId;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!id) return;
+    window.scrollTo({ top: 0, behavior: 'instant' });
     document.body.classList.add('encounter-active');
-    dialogRef.current?.querySelector<HTMLElement>('[data-es-focusable]')?.focus({ preventScroll: true });
+    dialogRef.current?.querySelector<HTMLElement>('[data-testid="button-begin-combat"]')?.focus({ preventScroll: true });
     return () => document.body.classList.remove('encounter-active');
   }, [id]);
   if (!id) return null;
-  const monster = getMonster(id);
   const content = getEncounterContent(id);
-  const art = artForEncounter(id);
-  const name = monster?.name ?? 'Someone';
+  const name = getMonster(id)?.name ?? 'Someone';
 
   return (
-    <div className="es-root" data-testid="encounter-scene">
-      <div className="es-scrim" aria-hidden="true" />
-      <div className="es-layout">
-        <figure className="es-stage" aria-hidden={!art}>
-          {art ? <img className="es-art" src={art} alt={name} draggable={false} /> : <div className="es-noart" />}
-        </figure>
-
-      <section ref={dialogRef} className="es-copy" role="dialog" aria-modal="true" aria-labelledby="es-name"
+    <>
+      {createPortal(<div className="es-scrim" aria-hidden="true" />, document.body)}
+      <section ref={dialogRef} className="es-copy" role="dialog" aria-modal="true"
+        aria-labelledby="es-name" data-testid="encounter-scene"
         onKeyDown={event => {
           if (event.key !== 'Tab') return;
-          const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[data-es-focusable]'));
-          if (!focusable.length) return;
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-          if (event.shiftKey && document.activeElement === first) {
+          const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[data-es-focusable]'));
+          const first = controls[0];
+          const last = controls.at(-1);
+          if (!first || !last) return;
+          const current = document.activeElement;
+          if (event.shiftKey && (current === first || !controls.includes(current as HTMLElement))) {
             event.preventDefault();
             last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
+          } else if (!event.shiftKey && (current === last || !controls.includes(current as HTMLElement))) {
             event.preventDefault();
             first.focus();
           }
         }}>
-        <span className="eyebrow">Monster Encounter</span>
-        <h1 id="es-name" data-testid="text-encounter-name">{name}</h1>
-        <p className="es-desc">{content.description}</p>
-        <div className="es-rule" aria-hidden="true" />
-        <EncounterNarrative text={content.narrative} />
-        <div className="es-actions">
-          <button data-es-focusable className="es-begin" onClick={onBegin} data-testid="button-begin-combat">Begin Combat <ArrowRight size={16} /></button>
-          <button data-es-focusable className="es-leave" onClick={onLeave} data-testid="button-leave-encounter"><Undo2 size={14} /> Leave</button>
-        </div>
+        <header className="es-heading">
+          <span className="eyebrow">Monster Encounter</span>
+          <h1 id="es-name" data-testid="text-encounter-name">{name}</h1>
+          <p className="es-desc">{content.description}</p>
+          <div className="es-rule" aria-hidden="true" />
+        </header>
+        <EncounterNarrative key={id} text={content.narrative} />
+        <footer className="es-actions">
+          <button data-es-focusable className="es-begin" onClick={onBegin} data-testid="button-begin-combat">
+            Begin Combat <ArrowRight size={16} />
+          </button>
+          <button data-es-focusable className="es-leave" onClick={onLeave} data-testid="button-leave-encounter">
+            <Undo2 size={14} /> Leave
+          </button>
+        </footer>
       </section>
-      </div>
-    </div>
+    </>
   );
 }
 
 function EncounterNarrative({ text }: { text: string }) {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [characterBudget, setCharacterBudget] = useState(190);
-  const [pageIndex, setPageIndex] = useState(0);
+  const areaRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const measureTextRef = useRef<HTMLDivElement>(null);
+  const measurePagerRef = useRef<HTMLSpanElement>(null);
+  const [pages, setPages] = useState<NarrativePage[]>([{ start: 0, end: text.length }]);
+  const [readingOffset, setReadingOffset] = useState(0);
 
   useLayoutEffect(() => {
-    const element = contentRef.current;
-    if (!element) return;
-    const updateBudget = () => {
-      const width = element.clientWidth;
-      const height = Math.max(0, element.clientHeight - 38); // reserve room for the inline continuation control
-      const charsPerLine = Math.max(12, Math.floor(width / 7.2));
-      const linesPerPage = Math.max(3, Math.floor(height / 22));
-      setCharacterBudget(Math.max(64, Math.floor(charsPerLine * linesPerPage * 0.58)));
+    let disposed = false;
+    let frame = 0;
+    const measure = () => {
+      const area = areaRef.current;
+      const probe = measureRef.current;
+      const probeText = measureTextRef.current;
+      const probePager = measurePagerRef.current;
+      if (disposed || !area || !probe || !probeText || !probePager || area.clientHeight <= 0) return;
+      const next = paginateMeasuredNarrative(text, (candidate, hasMore) => {
+        probeText.textContent = candidate.trim();
+        probePager.style.display = hasMore ? 'flex' : 'none';
+        return probe.getBoundingClientRect().height <= area.clientHeight;
+      });
+      setPages(previous => previous.length === next.length
+        && previous.every((page, index) => page.start === next[index].start && page.end === next[index].end)
+        ? previous : next);
     };
-    updateBudget();
-    const observer = new ResizeObserver(updateBudget);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    measure();
+    const observer = new ResizeObserver(schedule);
+    if (areaRef.current) observer.observe(areaRef.current);
+    document.fonts.ready.then(() => { if (!disposed) schedule(); });
+    document.fonts.addEventListener('loadingdone', schedule);
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', schedule);
+    };
+  }, [text]);
 
-  const pages = useMemo(() => paginateNarrative(text, characterBudget), [text, characterBudget]);
-  useEffect(() => setPageIndex(current => Math.min(current, pages.length - 1)), [pages.length]);
+  const index = Math.max(0, pages.findIndex(page => readingOffset >= page.start && readingOffset < page.end));
+  const page = pages[index];
+  const nextPage = pages[index + 1];
 
   return (
-    <div ref={contentRef} className="es-narrative" aria-live="polite" aria-atomic="true">
-      {(pages[pageIndex] ?? '').split(/\n\n+/).filter(Boolean).map((paragraph, index) => (
-        <p key={`${pageIndex}-${index}`}>{paragraph}</p>
-      ))}
-      {pageIndex < pages.length - 1 && (
-        <button className="es-continue" data-es-focusable onClick={() => setPageIndex(index => index + 1)}>
+    <div ref={areaRef} className="es-narrative" tabIndex={-1} aria-label="Encounter narrative">
+      <div className="es-narrative-page" aria-live="polite" aria-atomic="true">
+        <div className="es-narrative-text">{text.slice(page.start, page.end).trim()}</div>
+        {nextPage && <button className="es-continue" data-es-focusable data-testid="button-continue-encounter"
+          onClick={() => {
+            setReadingOffset(nextPage.start);
+            areaRef.current?.focus({ preventScroll: true });
+          }}>
           Continue Reading <ArrowRight size={13} aria-hidden="true" />
-        </button>
-      )}
+        </button>}
+      </div>
+      <div ref={measureRef} className="es-narrative-measure" aria-hidden="true" inert>
+        <div ref={measureTextRef} className="es-narrative-text" />
+        <span ref={measurePagerRef} className="es-continue">Continue Reading <ArrowRight size={13} /></span>
+      </div>
     </div>
   );
-}
-
-function paginateNarrative(text: string, characterBudget: number): string[] {
-  const paragraphs = text.split(/\n\s*\n/).map(paragraph => paragraph.trim()).filter(Boolean);
-  if (!paragraphs.length) return [''];
-
-  const units = paragraphs.flatMap(paragraph => {
-    if (paragraph.length <= characterBudget) return [paragraph];
-    const sentences = paragraph.split(/(?<=[.!?])\s+/).filter(Boolean);
-    const pieces: string[] = [];
-    for (const sentence of sentences.length ? sentences : [paragraph]) {
-      if (sentence.length <= characterBudget) {
-        pieces.push(sentence);
-        continue;
-      }
-      let piece = '';
-      for (const word of sentence.split(/\s+/)) {
-        const candidate = piece ? `${piece} ${word}` : word;
-        if (piece && candidate.length > characterBudget) {
-          pieces.push(piece);
-          piece = word;
-        } else {
-          piece = candidate;
-        }
-      }
-      if (piece) pieces.push(piece);
-    }
-    return pieces;
-  });
-
-  const pages: string[] = [];
-  let current: string[] = [];
-  let length = 0;
-  for (const unit of units) {
-    const addedLength = unit.length + (current.length ? 2 : 0);
-    if (current.length && length + addedLength > characterBudget) {
-      pages.push(current.join('\n\n'));
-      current = [];
-      length = 0;
-    }
-    current.push(unit);
-    length += unit.length + (current.length > 1 ? 2 : 0);
-  }
-  if (current.length) pages.push(current.join('\n\n'));
-  return pages;
 }

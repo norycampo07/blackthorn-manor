@@ -43,4 +43,4 @@ Encounter introductions stay in the room as an overlay: leave the status rail vi
 
 **Why:** The user wants the monster to feel present in the room, not like a separate page, while preserving the existing manor layout and explicit combat choice.
 
-**How to apply:** Keep encounter art contain-fit and non-interactive, avoid a floating framed dialog, and reserve the bottom of the narrow encounter rail for its two actions.
+**How to apply:** Keep encounter art contain-fit and non-interactive, avoid a floating framed dialog, and reserve the bottom of the narrow encounter rail for its two actions. Use the real room-art and sidebar containers rather than a second viewport grid: duplicated geometry drifted at responsive breakpoints. Page only on measured rendered-text overflow, after fonts and resizing; character budgets created unnecessary paging and empty space.

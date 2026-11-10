@@ -13,7 +13,7 @@ import { FearCinematic } from '@/components/fear-cinematic';
 import { ItemArt } from '@/components/item-art';
 import { CombatControls } from '@/components/combat-controls';
 import { BattleScene } from '@/components/battle-scene';
-import { EncounterScene } from '@/components/encounter-scene';
+import { EncounterArtwork, EncounterScene } from '@/components/encounter-scene';
 import { FearDisplay } from '@/components/fear-display';
 import { defeatNarrative } from '@/game/combat-lore';
 import { luckResult } from '@/game/luck-presentation';
@@ -876,21 +876,21 @@ Whatever secrets remain within are lost forever.`,
 
   const items = game.inventory.map(id => getDisplayItem(game, id)).filter((item): item is NonNullable<typeof item> => Boolean(item));
   const locks = knownLocks(game);
-  const activeScene = investigation && game.phase === 'playing' ? INVESTIGATIONS.find(scene => scene.id === investigation && scene.roomId === game.roomId) : undefined;
+  const activeScene = investigation && game.phase === 'playing' && !encounterIntro ? INVESTIGATIONS.find(scene => scene.id === investigation && scene.roomId === game.roomId) : undefined;
   const roomScenes = investigationsForRoom(room.id).filter(scene => !scene.replaceChoiceId);
   const journal = Object.entries(game.journalEntries ?? {});
   const familyClues = game.clues.filter(isFamilyFragmentClue);
   const fragmentDetails = (id: string) => getAuthoredFamilyFragmentMemoranda(id)
     ?? journal.find(([, entry]) => entry.category === 'Family Fragments' && (entry.clueId === id || entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === id))?.[1];
   return (<>
-    <main inert={Boolean(activeScene || encounterIntro)} aria-hidden={activeScene || encounterIntro ? true : undefined} aria-busy={Boolean(fearTransition || luckTransition || encounterIntro)} className={`game-screen fear-level-${game.fear}`}>
-      <header className="game-top">
+    <main inert={Boolean(activeScene)} aria-hidden={activeScene ? true : undefined} aria-busy={Boolean(fearTransition || luckTransition)} className={`game-screen fear-level-${game.fear}`}>
+      <header className="game-top" inert={encounterIntro} aria-hidden={encounterIntro || undefined}>
         <button className="wordmark" onClick={() => !transitionLocked.current && setScreen('title')}><span className="brand-mark small">B</span> BLACKTHORN <i>MANOR</i></button>
         <div className="chapter-mark"><span>THE INHERITANCE</span><b>·</b><span>{room.title.toUpperCase()}</span></div>
         <div className="top-actions"><button onClick={() => setSoundEnabled(value => !value)} aria-label={soundEnabled ? 'Mute audio cues' : 'Enable audio cues'}>{soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}<span>Sound</span></button><button onClick={save} aria-label="Save progress"><Save size={16} /><span>Save</span></button><button onClick={load} aria-label="Load saved game"><BookOpen size={16} /><span>Load</span></button><button onClick={restart} aria-label="Restart story"><ArrowLeft size={16} /><span>Restart</span></button></div>
       </header>
-      <div className="game-grid">
-        <aside className="character-rail">
+      <div className={`game-grid ${encounterIntro ? 'encounter-layout' : ''}`}>
+        <aside className="character-rail" inert={encounterIntro} aria-hidden={encounterIntro || undefined}>
           <div className="rail-heading"><span>THE HEIR</span><span className="tiny-rule" /></div>
           <div className="heir-initial">{game.username.slice(0, 1).toUpperCase()}</div><h2>{game.username}</h2><p className="heir-kicker">RETURNED BLOODLINE</p>
           <div className="stat-block" {...tooltip(TOOLTIPS.stamina)} tabIndex={0}><div className="stat-label"><span><Heart size={14} /> STAMINA</span><b>{game.stamina} / {game.maxStamina ?? 25}</b></div><div className="pip-row">{Array.from({ length: Math.ceil((game.maxStamina ?? 25) / 2.5) }, (_, index) => <i className={index < Math.ceil(game.stamina / ((game.maxStamina ?? 25) / Math.ceil((game.maxStamina ?? 25) / 2.5))) ? 'pip filled' : 'pip'} key={index} />)}</div></div>
@@ -902,8 +902,8 @@ Whatever secrets remain within are lost forever.`,
         </aside>
 
         <section className="story-column">
-          <div className="room-image"><RoomArt key={room.id} id={room.id} /><div className="room-image-overlay" /><div className="room-image-label"><span>BLACKTHORN ESTATE</span><span>—</span><span>{room.atmosphere.toUpperCase()}</span></div>{room.id !== 'mysterious-room' && <button className={`map-trigger ${!guidance.mapOpened ? 'guidance-glow' : ''}`} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map size={15} /> Manor map</button>}</div>
-          <article className="story-card">
+          <div className="room-image"><RoomArt key={room.id} id={room.id} /><div className="room-image-overlay" /><div className="room-image-label"><span>BLACKTHORN ESTATE</span><span>—</span><span>{room.atmosphere.toUpperCase()}</span></div>{room.id !== 'mysterious-room' && <button inert={encounterIntro} className={`map-trigger ${!guidance.mapOpened ? 'guidance-glow' : ''}`} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map size={15} /> Manor map</button>}{encounterIntro && game.pendingEncounter && <EncounterArtwork monsterId={game.pendingEncounter.monsterId} />}</div>
+          <article className="story-card" inert={encounterIntro} aria-hidden={encounterIntro || undefined}>
             <div className="story-meta"><span>{room.subtitle.toUpperCase()}</span><span className="story-line" /><span>VISIT {String(game.visitedRooms.filter(id => id === room.id).length).padStart(2, '0')}</span></div>
             <h1>{room.title}</h1><p className="story-copy">{room.description}</p>
             <div className="choice-list"><div className="choice-prompt">CHOOSE YOUR WAY</div>{currentChoices.map((choice: StoryChoice, index) => {
@@ -929,6 +929,9 @@ Whatever secrets remain within are lost forever.`,
         </section>
 
         <aside className="right-rail">
+          {encounterIntro ? <EncounterScene key={game.pendingEncounter?.monsterId} game={game}
+            onBegin={() => { setBattleRunning(false); applyResult(game, beginPendingEncounter(game)); }}
+            onLeave={() => { setDiscoveryDialog(null); persist(leavePendingEncounter(game)); }} /> : <>
           <Relics inventory={game.inventory} />
           <div className="map-card map-zoom-anchor"><div className={`map-zoom-surface ${mapOverflowPreviewOpen ? 'overflow-active' : ''}`}><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-frame" style={{ height: MAP_FRAME_HEIGHT }}><div className="mini-map" ref={miniMapRef}>
             {mapConnectorLayout && <svg className="map-connectors" aria-hidden="true" viewBox={`0 0 ${mapConnectorLayout.width} ${mapConnectorLayout.height}`} preserveAspectRatio="none">
@@ -972,11 +975,12 @@ Whatever secrets remain within are lost forever.`,
           <div className="side-section"><div className="side-heading"><span>POCKETS ({items.length})</span><button className={game.pocketsNewItemIds?.length ? 'pockets-unread' : ''} aria-label="Open Items" onClick={() => openPanel('inventory')}>ITEMS</button></div>{items.length ? <ul className="pocket-list">{items.slice(0, 4).map(item => <li key={item.id}>{item.name}</li>)}</ul> : <p className="side-empty">Nothing but the name you came with.</p>}</div>
           <div className="side-section"><div className="side-heading"><span>FRAGMENTS ({familyClues.length})</span><button className={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => openPanel('clues')}>MEMORANDA</button></div>{familyClues.length ? familyClues.slice(0, 2).map(clue => <div className="clue-row" key={clue}><span className="clue-mark" /><span>{fragmentDetails(clue)?.title ?? pretty(clue)}</span></div>) : <p className="side-empty">The family story is still obscured.</p>}</div>
           <div className={`whisper-note ${whisperHighlighted ? 'whisper-note-highlighted' : ''}`} aria-live="polite"><span>THE HOUSE WHISPERS</span><p>“{game.whisper || 'The house is listening.'}”</p><span className="whisper-byline">— THE HOUSE</span></div>
+          </>}
         </aside>
       </div>
 
-      <nav className="mobile-tools" aria-label="Game tools">{room.id !== 'mysterious-room' && <button className={!guidance.mapOpened ? 'guidance-glow' : ''} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map /><span>Map</span></button>}<button className={game.pocketsNewItemIds?.length ? 'pockets-unread' : ''} aria-label={game.pocketsNewItemIds?.length ? 'Open Pockets — new item' : 'Open Pockets'} onClick={() => openPanel('inventory')}><KeyRound /><span>Items</span></button><button className={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => openPanel('clues')}><BookOpen /><span>Clues</span></button><button onClick={() => setPanel('achievements')}><BadgeCheck /><span>Deeds</span></button><button onClick={useLuck}><Sparkles /><span>Luck</span></button></nav>
-       {panel && <div className="panel-backdrop" onClick={closePanel}><section className="side-panel" role="dialog" aria-modal="true" aria-label={panel === 'map' ? 'The manor map' : panel === 'inventory' ? 'Inventory' : panel === 'clues' ? 'Memoranda' : 'Achievements'} onClick={event => event.stopPropagation()}><header><span>{panel === 'map' ? 'THE MANOR MAP' : panel === 'inventory' ? 'WHAT YOU CARRY' : panel === 'clues' ? 'MEMORANDA' : 'DEEDS THE HOUSE REMEMBERS'}</span><button onClick={closePanel} aria-label="Close panel"><X /></button></header>
+      <nav className="mobile-tools" inert={encounterIntro} aria-hidden={encounterIntro || undefined} aria-label="Game tools">{room.id !== 'mysterious-room' && <button className={!guidance.mapOpened ? 'guidance-glow' : ''} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map /><span>Map</span></button>}<button className={game.pocketsNewItemIds?.length ? 'pockets-unread' : ''} aria-label={game.pocketsNewItemIds?.length ? 'Open Pockets — new item' : 'Open Pockets'} onClick={() => openPanel('inventory')}><KeyRound /><span>Items</span></button><button className={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => openPanel('clues')}><BookOpen /><span>Clues</span></button><button onClick={() => setPanel('achievements')}><BadgeCheck /><span>Deeds</span></button><button onClick={useLuck}><Sparkles /><span>Luck</span></button></nav>
+       {panel && <div className="panel-backdrop" inert={encounterIntro} aria-hidden={encounterIntro || undefined} onClick={closePanel}><section className="side-panel" role="dialog" aria-modal="true" aria-label={panel === 'map' ? 'The manor map' : panel === 'inventory' ? 'Inventory' : panel === 'clues' ? 'Memoranda' : 'Achievements'} onClick={event => event.stopPropagation()}><header><span>{panel === 'map' ? 'THE MANOR MAP' : panel === 'inventory' ? 'WHAT YOU CARRY' : panel === 'clues' ? 'MEMORANDA' : 'DEEDS THE HOUSE REMEMBERS'}</span><button onClick={closePanel} aria-label="Close panel"><X /></button></header>
           {panel === 'map' ? <div className="full-map">{mapDrawer.regions.map(group => {
             const collapsedGroup = collapsedMapGroups.has(group.id);
             return <section className={`full-map-group ${collapsedGroup ? 'is-collapsed' : ''}`} key={group.id} aria-labelledby={`map-group-${group.id}`}>
@@ -1021,7 +1025,6 @@ Whatever secrets remain within are lost forever.`,
       {itemUseVisual}
     </main>
     {activeScene && <InvestigationLayer key={activeScene.id} game={game} scene={activeScene} onInvestigate={investigateHotspot} onExited={closeInvestigation} blocked={Boolean(discoveryDialog || fearTransition || luckTransition)} />}
-    {encounterIntro && <EncounterScene game={game} onBegin={() => { setBattleRunning(false); applyResult(game, beginPendingEncounter(game)); }} onLeave={() => { setDiscoveryDialog(null); persist(leavePendingEncounter(game)); }} />}
     {discoveryDialog && !victory && !encounterIntro && <DiscoveryOverlay game={game} dialog={discoveryDialog} guided={discoveryGuided} onClose={closeDiscovery} fading={luckTransition} />}
     {fearTransition && <FearCinematic key={fearTransition.eventId} {...fearTransition} onComplete={finishFear} />}
     {luckTransition && <LuckCinematic onComplete={finishLuck} />}
