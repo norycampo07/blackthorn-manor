@@ -41,6 +41,8 @@ test("the Original Manor registers ten new rooms and revises existing routes wit
   for (const id of ids) assert.ok(ROOMS.some(room => room.id === id), `${id} is registered`);
 
   const room = (id: string) => ROOMS.find(entry => entry.id === id)!;
+  assert.deepEqual(room("front-gate").exits, ["entrance-hall"]);
+  assert.ok(!room("ancient-entrance").exits.includes("front-gate"));
   assert.deepEqual(room("secret-tunnel").exits, ["cellar", "front-gate", "ancient-entrance"]);
   assert.ok(room("ancient-entrance").exits.includes("secret-tunnel"));
   assert.deepEqual(room("chapel").exits, ["library", "master-bedroom"]);

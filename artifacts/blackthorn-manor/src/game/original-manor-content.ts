@@ -21,7 +21,7 @@ Despite the age of the structure, little here feels accidental.
 
 You linger briefly within the hall before continuing onward.`,
     atmosphere: "Stone / Threshold",
-    exits: ["stone-halls", "foundations", "secret-tunnel", "front-gate"], // TEMPORARY QA shortcut; remove after expansion testing.
+    exits: ["stone-halls", "foundations", "secret-tunnel"],
     choices: [
       {
         id: "ancient-entrance-upper-walkways",
