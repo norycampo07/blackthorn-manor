@@ -40,6 +40,7 @@ test("Family Fragment drawer IDs use saved journal keys so unread entries expand
   };
   assert.equal(getFamilyFragmentMemorandaId("passage-inscription", entries), "winding-passages-arches:passage-inscription");
   assert.equal(getFamilyFragmentMemorandaId("blackthorn-fall", {}), "clue:blackthorn-fall");
+  assert.equal(getFamilyFragmentMemorandaId("unlisted-family-fragment", {}), "clue:unlisted-family-fragment");
 });
 
 test("Original Manor Investigation Notes are authored and stay out of Family Fragments", () => {

@@ -661,6 +661,7 @@ Whatever secrets remain within are lost forever.`,
     const clueRewards: DiscoveryModal[] = next.clues.filter(id => !previous.clues.includes(id)).map(clueId => {
          const note = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[clueId];
          const fragment = getAuthoredFamilyFragmentMemoranda(clueId);
+         const isFamilyFragment = cluePresentationKind(clueId) === 'fragment';
          const journalEntry = note?.entry ?? (fragment ? {
            title: fragment.title, text: fragment.text, category: 'Family Fragments' as const, clueId,
          } : undefined);
@@ -669,9 +670,9 @@ Whatever secrets remain within are lost forever.`,
            title: clueId === 'keepers-records' ? 'What Remains'
              : cluePresentationKind(clueId) === 'fragment' ? 'FAMILY FRAGMENT DISCOVERED' : note?.entry.title ?? pretty(clueId),
            story, clueId,
-           ...(journalEntry ? {
+           ...(journalEntry || isFamilyFragment ? {
              journalKey: note?.journalKey ?? `clue:${clueId}`,
-             journalEntry,
+             ...(journalEntry ? { journalEntry } : {}),
            } : {}),
          };
        });

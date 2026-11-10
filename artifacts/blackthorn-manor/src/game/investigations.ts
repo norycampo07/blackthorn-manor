@@ -1,5 +1,5 @@
 import type { GameState } from "./engine";
-import { stageDiscoveries } from "./discoveries";
+import { markMemorandaEntryUnread, stageDiscoveries } from "./discoveries";
 import { roomById } from "./content";
 import { RELIC_INVESTIGATIONS } from "./relic-investigations";
 import { EXPANSION_INVESTIGATIONS } from "./expansion-investigations";
@@ -239,6 +239,9 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
   const savedJournalEntry = journalEntry && !isRetiredMemorandaEntry(journalEntry) ? journalEntry : undefined;
   const newItem = hotspot.itemId && !state.inventory.includes(hotspot.itemId);
   const newFragment = hotspot.clueId && !state.clues.includes(hotspot.clueId);
+  const newJournalEntry = Boolean(
+    savedJournalEntry && !state.journalEntries?.[journalKey] && !newFragment,
+  );
   const requiredItem = roomById(scene.roomId)?.choices.find(choice => choice.id === scene.replaceChoiceId)?.requires;
   const completesChoiceId = hotspot.completesChoiceId;
   const next: GameState = {
@@ -298,8 +301,9 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
       investigationId: sceneId,
     });
   }
+  const recorded = newJournalEntry ? markMemorandaEntryUnread(next, journalKey) : next;
   const [first, ...following] = rewards;
-  const result = first ? stageDiscoveries(state, next, { ...first, following }) : next;
+  const result = first ? stageDiscoveries(state, recorded, { ...first, following }) : recorded;
   return markInvestigationCompleteIfReady(result, scene.id);
 }
 

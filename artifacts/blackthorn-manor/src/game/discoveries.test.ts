@@ -74,6 +74,24 @@ test("discovery-only clue acceptance preserves progression across reload without
   assert.deepEqual(accepted.journalEntries, {});
 });
 
+test("new Family Fragments without authored copy still get the fallback Memoranda unread ID", () => {
+  const state = {
+    ...createGame("Test Heir"),
+    pendingDiscovery: {
+      kind: "fragment" as const,
+      title: "FAMILY FRAGMENT DISCOVERED",
+      clueId: "unlisted-family-fragment",
+      journalKey: "clue:unlisted-family-fragment",
+      story: "A clue is preserved.",
+    },
+  };
+  const accepted = acceptDiscovery(state);
+  assert.deepEqual(accepted.clues, ["unlisted-family-fragment"]);
+  assert.equal(accepted.memorandaUnread, true);
+  assert.deepEqual(accepted.memorandaNewEntryIds, ["clue:unlisted-family-fragment"]);
+  assert.deepEqual(accepted.journalEntries, {});
+});
+
 test("legacy saved Family Fragment popups for converted clues migrate to Discovery", () => {
   const state = {
     ...createGame("Returning Heir"),

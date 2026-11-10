@@ -1,7 +1,16 @@
 import { getItem, getRoom, getChoicePrimaryOutcome, type GameState, type PendingDiscovery } from "./engine";
 import { reconcileExpansionJournal } from "./expansion-journal";
-import { cluePresentationKind } from "./memoranda-policy";
+import { cluePresentationKind, isRetiredMemorandaEntry } from "./memoranda-policy";
 import { isPotionItemId } from "./potion-drops";
+
+/** Add a visible Memoranda entry to the unread state without changing its content. */
+export function markMemorandaEntryUnread(state: GameState, entryId: string): GameState {
+  return {
+    ...state,
+    memorandaUnread: true,
+    memorandaNewEntryIds: [...new Set([...(state.memorandaNewEntryIds ?? []), entryId])],
+  };
+}
 
 /** Keep discovered rewards in the saved confirmation queue, not in pockets. */
 export function stageDiscoveries(previous: GameState, next: GameState, dialog?: PendingDiscovery): GameState {
@@ -83,7 +92,10 @@ export function acceptDiscovery(state: GameState): GameState {
   const newClue = (dialog.kind === "fragment" || dialog.kind === "discovery") && dialog.clueId && !state.clues.includes(dialog.clueId)
     ? dialog.clueId : undefined;
   const memorandaEntryIsNew = Boolean(
-    newClue && dialog.journalKey && dialog.journalEntry
+    newClue && dialog.journalKey && (
+      dialog.journalEntry && !isRetiredMemorandaEntry(dialog.journalEntry)
+      || !dialog.journalEntry && cluePresentationKind(dialog.clueId ?? "") === "fragment"
+    )
   );
   const [following, ...rest] = dialog.following ?? [];
   const pendingDiscovery: PendingDiscovery | undefined = following
@@ -99,7 +111,7 @@ export function acceptDiscovery(state: GameState): GameState {
       : undefined;
   const requiredItem = dialog.completesChoiceId
     ? getRoom(state.roomId)?.choices.find(choice => choice.id === dialog.completesChoiceId)?.requires : undefined;
-  return reconcileExpansionJournal({
+  const accepted: GameState = {
     ...state,
     inventory: newItem ? [...state.inventory, newItem] : state.inventory,
     itemCharges: dialog.kind === "item" && dialog.itemId && dialog.itemQuantity
@@ -108,10 +120,8 @@ export function acceptDiscovery(state: GameState): GameState {
     clues: newClue ? [...state.clues, newClue] : state.clues,
     journalEntries: newClue && dialog.journalKey && dialog.journalEntry
       ? { ...(state.journalEntries ?? {}), [dialog.journalKey]: dialog.journalEntry } : state.journalEntries,
-    memorandaUnread: Boolean(state.memorandaUnread || memorandaEntryIsNew),
-    memorandaNewEntryIds: memorandaEntryIsNew
-      ? [...new Set([...(state.memorandaNewEntryIds ?? []), dialog.journalKey!])]
-      : state.memorandaNewEntryIds ?? [],
+    memorandaUnread: state.memorandaUnread,
+    memorandaNewEntryIds: state.memorandaNewEntryIds ?? [],
     pocketsNewItemIds: newItem || dialog.kind === "item" && dialog.itemId && dialog.itemQuantity
       ? [...new Set([...(state.pocketsNewItemIds ?? []), (newItem || dialog.itemId)!])]
       : state.pocketsNewItemIds ?? [],
@@ -127,5 +137,8 @@ export function acceptDiscovery(state: GameState): GameState {
       ...(dialog.completesChoiceId ? [dialog.completesChoiceId] : []),
     ])],
     usedItems: requiredItem || dialog.usedItemId ? [...new Set([...state.usedItems, ...[requiredItem, dialog.usedItemId].filter((id): id is string => Boolean(id))])] : state.usedItems,
-  });
+  };
+  return reconcileExpansionJournal(
+    memorandaEntryIsNew ? markMemorandaEntryUnread(accepted, dialog.journalKey!) : accepted,
+  );
 }

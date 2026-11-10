@@ -49,10 +49,41 @@ test("all lore has exact text and independent persistent discovery markers", () 
   let state = library();
   for (const id of ["ledger", "atlas", "letter"]) state = investigate(state, scene.id, id);
   assert.deepEqual(state.investigationProgress?.[scene.id], ["ledger", "atlas", "letter"]);
+  assert.equal(state.memorandaUnread, true);
+  assert.deepEqual(state.memorandaNewEntryIds, [
+    "library-desk:ledger", "library-desk:atlas", "library-desk:letter",
+  ]);
   for (const hotspot of scene.hotspots.filter(entry => entry.journal && !entry.requires)) {
     assert.deepEqual(state.journalEntries?.[`${scene.id}:${hotspot.id}`], hotspot.journal);
   }
   assert.equal(investigate(state, scene.id, "ledger"), state);
+});
+test("every new note-only investigation entry is marked unread under its drawer ID", () => {
+  const noteHotspots = INVESTIGATIONS.flatMap(scene => scene.hotspots
+    .filter(hotspot => hotspot.journal?.category === "Investigation Notes" && !hotspot.clueId
+      && !isRetiredMemorandaEntry(hotspot.journal))
+    .map(hotspot => ({ scene, hotspot })));
+  assert.ok(noteHotspots.length > 0);
+
+  for (const { scene, hotspot } of noteHotspots) {
+    const base = createGame("Memoranda Heir");
+    const roomRequirement = getRoom(scene.roomId)?.choices
+      .find(choice => choice.id === scene.replaceChoiceId)?.requires;
+    const inventory = [...new Set([roomRequirement, hotspot.requiredItem].filter((id): id is string => Boolean(id)))];
+    const prerequisites = [...new Set([...(hotspot.requires ?? []), ...(hotspot.interactionRequires ?? [])])];
+    const state = {
+      ...base,
+      roomId: scene.roomId,
+      inventory,
+      investigationProgress: { [scene.id]: prerequisites },
+    };
+    const found = investigate(state, scene.id, hotspot.id);
+    const entryId = `${scene.id}:${hotspot.id}`;
+    assert.notEqual(found, state, entryId);
+    assert.equal(found.journalEntries?.[entryId]?.category, "Investigation Notes", entryId);
+    assert.equal(found.memorandaUnread, true, entryId);
+    assert.ok(found.memorandaNewEntryIds?.includes(entryId), entryId);
+  }
 });
 test("key is queued and only collected and scored on acceptance, including when acquired elsewhere", () => {
   const before = library();
