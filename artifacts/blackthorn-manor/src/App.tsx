@@ -871,14 +871,8 @@ Whatever secrets remain within are lost forever.`,
     );
   }
 
-  if (game.pendingEncounter?.stage === 'intro' && (!game.pendingDiscovery || game.pendingDiscovery.kind === 'encounter')) {
-    return <main className="combat-screen">
-      <header className="game-top"><span className="wordmark"><span className="brand-mark small">B</span> BLACKTHORN <i>MANOR</i></span><span className="top-status">YOU ARE NOT ALONE</span><div className="top-actions"><button onClick={save}><Save size={16} /> Save</button><button onClick={load}><BookOpen size={16} /> Load</button></div></header>
-      <EncounterScene game={game} onBegin={() => { setBattleRunning(false); applyResult(game, beginPendingEncounter(game)); }} onLeave={() => { setDiscoveryDialog(null); persist(leavePendingEncounter(game)); }} />
-      {fearTransition && <FearCinematic key={fearTransition.eventId} {...fearTransition} onComplete={finishFear} />}
-      {toast && <div className="game-toast" role="status">{toast}</div>}
-    </main>;
-  }
+  const encounterIntro = game.pendingEncounter?.stage === 'intro'
+    && (!game.pendingDiscovery || game.pendingDiscovery.kind === 'encounter');
 
   const items = game.inventory.map(id => getDisplayItem(game, id)).filter((item): item is NonNullable<typeof item> => Boolean(item));
   const locks = knownLocks(game);
@@ -889,7 +883,7 @@ Whatever secrets remain within are lost forever.`,
   const fragmentDetails = (id: string) => getAuthoredFamilyFragmentMemoranda(id)
     ?? journal.find(([, entry]) => entry.category === 'Family Fragments' && (entry.clueId === id || entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === id))?.[1];
   return (<>
-    <main inert={Boolean(activeScene)} aria-hidden={activeScene ? true : undefined} aria-busy={Boolean(fearTransition || luckTransition)} className={`game-screen fear-level-${game.fear}`}>
+    <main inert={Boolean(activeScene || encounterIntro)} aria-hidden={activeScene || encounterIntro ? true : undefined} aria-busy={Boolean(fearTransition || luckTransition || encounterIntro)} className={`game-screen fear-level-${game.fear}`}>
       <header className="game-top">
         <button className="wordmark" onClick={() => !transitionLocked.current && setScreen('title')}><span className="brand-mark small">B</span> BLACKTHORN <i>MANOR</i></button>
         <div className="chapter-mark"><span>THE INHERITANCE</span><b>·</b><span>{room.title.toUpperCase()}</span></div>
@@ -1027,7 +1021,8 @@ Whatever secrets remain within are lost forever.`,
       {itemUseVisual}
     </main>
     {activeScene && <InvestigationLayer key={activeScene.id} game={game} scene={activeScene} onInvestigate={investigateHotspot} onExited={closeInvestigation} blocked={Boolean(discoveryDialog || fearTransition || luckTransition)} />}
-    {discoveryDialog && !victory && <DiscoveryOverlay game={game} dialog={discoveryDialog} guided={discoveryGuided} onClose={closeDiscovery} fading={luckTransition} />}
+    {encounterIntro && <EncounterScene game={game} onBegin={() => { setBattleRunning(false); applyResult(game, beginPendingEncounter(game)); }} onLeave={() => { setDiscoveryDialog(null); persist(leavePendingEncounter(game)); }} />}
+    {discoveryDialog && !victory && !encounterIntro && <DiscoveryOverlay game={game} dialog={discoveryDialog} guided={discoveryGuided} onClose={closeDiscovery} fading={luckTransition} />}
     {fearTransition && <FearCinematic key={fearTransition.eventId} {...fearTransition} onComplete={finishFear} />}
     {luckTransition && <LuckCinematic onComplete={finishLuck} />}
     {lucky && <LuckyEffect />}
