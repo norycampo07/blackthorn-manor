@@ -232,13 +232,15 @@ for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 
         assert.equal(state.pendingDiscovery?.clueId, "adrian-blackthorn-journal");
         assert.equal(state.pendingDiscovery?.journalEntry?.title, "Adrian Blackthorn's Journal");
         assert.equal(state.pendingDiscovery?.story, "Three damaged journal pages have been reconstructed into a recovered journal entry written by Adrian Blackthorn.");
+        assert.ok(!(state.memorandaNewEntryIds ?? []).some(id => id.startsWith("torn-journal-page-")));
         state = reload(state);
         assert.equal(state.pendingDiscovery?.clueId, "adrian-blackthorn-journal");
       }
       state = acceptAll(state);
       if (n < 2) {
         assert.equal(state.journalEntries?.["adrian-blackthorn-journal"], undefined);
-        assert.ok(!state.memorandaUnread);
+        assert.equal(state.memorandaUnread, true);
+        assert.ok(state.memorandaNewEntryIds?.includes(TORN_PAGES[order[n]][0]));
         assert.equal(state.clues.filter(id => id.startsWith("torn-journal-page")).length, n + 1);
         assert.equal(state.inventory.filter(id => id.startsWith("torn-journal-page")).length, 0);
         assert.equal(Object.values(state.journalEntries ?? {}).filter(entry => entry.clueId?.startsWith("torn-journal-page")).length, n + 1);
@@ -248,6 +250,7 @@ for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 
     assert.equal(state.clues.filter(id => id.startsWith("torn-journal-page")).length, 0);
     assert.equal(Object.values(state.journalEntries ?? {}).filter(entry => entry.clueId?.startsWith("torn-journal-page")).length, 0);
     assert.equal(state.memorandaUnread, true);
+    assert.ok(state.memorandaNewEntryIds?.includes("adrian-blackthorn-journal"));
     assert.equal(state.journalEntries?.["adrian-blackthorn-journal"]?.title, "Adrian Blackthorn's Journal");
     assert.equal(state.journalEntries?.["adrian-blackthorn-journal"]?.subtitle, "Reconstructed from recovered journal pages.");
     assert.equal(state.journalEntries?.["adrian-blackthorn-journal"]?.category, "Family Fragments");

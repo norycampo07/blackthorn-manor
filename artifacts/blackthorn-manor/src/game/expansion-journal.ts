@@ -81,6 +81,7 @@ export function reconcileExpansionJournal(state: GameState): GameState {
     } : { ...reward, following: undefined });
   }
   if (complete) {
+    next.memorandaNewEntryIds = (state.memorandaNewEntryIds ?? []).filter(id => !pageIds.has(id));
     next.journalEntries["adrian-blackthorn-journal"] = {
       title: "Adrian Blackthorn's Journal",
       subtitle: "Reconstructed from recovered journal pages.",
@@ -90,6 +91,7 @@ export function reconcileExpansionJournal(state: GameState): GameState {
     };
     if (!state.journalEntries?.["adrian-blackthorn-journal"] && !state.clues.includes("adrian-blackthorn-journal")) {
       next.memorandaUnread = true;
+      next.memorandaNewEntryIds = [...new Set([...(next.memorandaNewEntryIds ?? []), "adrian-blackthorn-journal"])];
       queued.unshift({
         kind: "fragment", title: "FAMILY FRAGMENT DISCOVERED", clueId: "adrian-blackthorn-journal",
         journalKey: "adrian-blackthorn-journal", journalEntry: next.journalEntries["adrian-blackthorn-journal"],

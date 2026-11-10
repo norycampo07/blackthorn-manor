@@ -84,7 +84,6 @@ export function acceptDiscovery(state: GameState): GameState {
     ? dialog.clueId : undefined;
   const memorandaEntryIsNew = Boolean(
     newClue && dialog.journalKey && dialog.journalEntry
-    && !dialog.clueId?.startsWith("torn-journal-page-"),
   );
   const [following, ...rest] = dialog.following ?? [];
   const pendingDiscovery: PendingDiscovery | undefined = following
