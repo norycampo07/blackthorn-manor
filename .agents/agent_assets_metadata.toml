@@ -21,3 +21,18 @@ uri = "file://artifacts/blackthorn-manor-promo/public/audio/bg_music.mp3"
 type = "audio"
 title = "gothic piano bed"
 description = "Generated music: Slow Victorian gothic instrumental scoring a mysterious game trailer. Solo grand piano in a minor key with subtle low strings and a soft cello drone, 66 BPM, atmospheric, curious and…"
+logical_id = "4cb0a4c5-8525-4213-ad14-69d37d37aaee"
+
+[[outputs]]
+id = "GDY6h6LUgJiCw7bag3xty"
+uri = "file://attached_assets/battle-scene-container-overlay.jpg"
+type = "image"
+title = "Battle Scene Illustration Container Overlay"
+description = "Annotated 1440 × 900 battle screenshot showing the outer illustration stage, usable padded image area, heading region, maximum combat-log overlay, and the 70 px top allowance."
+logical_id = "ddc25d1a-8b9f-4134-a1ed-119f72a243dd"
+content_hash = "sha256:f930ae48810363889b68315525bf3d7cd437b539bcdd95ada8bb592e26d3fc76"
+size = 251510
+mtime_ms = 1794289477491
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ad9faa72-40c4-4bc5-8ade-28e8b1bdded4/ddc25d1a-8b9f-4134-a1ed-119f72a243dd/2f8d4e6f-f5f5-4ef7-84d5-4f254db81872"
+storage_version_token = "1794289510155370"
+content_type = "image/jpeg"
