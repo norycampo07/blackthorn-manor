@@ -19,7 +19,8 @@ export function luckResult(
     if (delta) effects.push(`${delta > 0 ? '+' : '−'}${Math.abs(delta)} ${label}`);
   }
   const deferredScore = (reward ? [reward, ...(reward.following ?? [])] : [])
-    .filter(entry => entry.kind === 'item').reduce((sum, entry) => sum + (entry.itemId === 'blackthorn-dagger' ? 150 : 100), 0);
+    .filter(entry => entry.kind === 'item' && entry.itemId && !previous.inventory.includes(entry.itemId))
+    .reduce((sum, entry) => sum + (entry.rewardScore ?? (entry.itemId === 'blackthorn-dagger' ? 150 : 100)), 0);
   const score = next.score - previous.score - deferredScore;
   if (score) effects.push(`+${score} HOUSE SCORE`);
   const rewardQueue = reward

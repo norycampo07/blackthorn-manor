@@ -1,7 +1,9 @@
+import { isPotionItemId } from "./potion-drops";
+
 export type LuckEncounter = {
   id: string; room: string; title: string; story: string; success: string; failure: string;
   item?: string; clue?: string; clueOnFailure?: string; damage?: number; fear?: number; secret?: boolean;
-  randomItems?: string[]; actionOnly?: boolean; choiceId?: string;
+  randomPotionTable?: boolean; actionOnly?: boolean; choiceId?: string;
   repeatable?: boolean;
 };
 export const HIDDEN_HEIR_PAGE_POPUP_TEXT = "Someone went to great lengths to remove this page.\n\nOr perhaps to preserve it.";
@@ -29,7 +31,7 @@ export const LUCK_ENCOUNTERS: LuckEncounter[] = [
     story: "You reach among the old supplies and sealed jars.",
     success: "One intact potion survives among the spoiled preserves.",
     failure: "The cupboard contains old supplies and spoiled preserves.\n\nNothing useful remains.",
-    randomItems: ["clear-potion", "green-potion", "blue-potion", "purple-potion"], actionOnly: true },
+    randomPotionTable: true, actionOnly: true },
   { id: "staircase-runner", room: "grand-staircase", title: "THE SLIPPING RUNNER",
     story: "The worn stair runner slides beneath your foot. Your hand reaches for the balustrade.",
     success: "You catch the rail before your footing gives way.",
@@ -48,7 +50,7 @@ export const LUCK_ENCOUNTERS: LuckEncounter[] = [
     story: "Not every alcove has remained untouched by time.\nOccasionally, a useful item may be discovered among the forgotten remains.",
     success: "Among the forgotten remains, you find an intact potion.",
     failure: "The alcoves offer nothing but dust and silence.",
-    randomItems: ["clear-potion", "blue-potion", "green-potion", "purple-potion"],
+    randomPotionTable: true,
     choiceId: "crypts-burial-alcoves", actionOnly: true },
   { id: "winding-passages-wrong-turn-luck", room: "winding-passages", title: "A Narrow Chance",
     story: "A sealed vial of Holy Water rests among the fallen stones.",
@@ -64,5 +66,6 @@ export const LUCK_ENCOUNTERS: LuckEncounter[] = [
 ];
 export function availableLuckEvents(room: string, seen: string[], inventory: string[], clues: string[]) {
   return LUCK_ENCOUNTERS.filter(event => !event.actionOnly && event.room === room && !seen.includes(event.id)
-    && (!event.item || !inventory.includes(event.item)) && (!event.clue || !clues.includes(event.clue)));
+    && (!event.item || isPotionItemId(event.item) || !inventory.includes(event.item))
+    && (!event.clue || !clues.includes(event.clue)));
 }

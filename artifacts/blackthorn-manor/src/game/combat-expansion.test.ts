@@ -113,11 +113,11 @@ test("Winding loot is acceptance-based, persists, stacks potion doses, and equip
   for (let round = 0; round < 4; round++) {
     const battle = fixed(.01, () => chooseWindingPassage(state, "center"));
     let won = finish(battle, .01);
-    assert.equal(won.inventory.includes("clear-potion"), round > 0);
-    assert.equal(won.pendingDiscovery?.itemId, "clear-potion");
+    assert.equal(won.inventory.includes("green-potion"), round > 0);
+    assert.equal(won.pendingDiscovery?.itemId, "green-potion");
     saveGame(won);
     won = acceptDiscovery(loadGame()!);
-    assert.equal(won.itemCharges["clear-potion"], round + 1);
+    assert.equal(won.itemCharges["green-potion"], round + 1);
     if (round < 3) {
       const equipment = won.pendingDiscovery?.itemId!;
       assert.ok(equipment);

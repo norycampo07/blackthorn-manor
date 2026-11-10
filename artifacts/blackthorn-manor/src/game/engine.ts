@@ -17,6 +17,7 @@ import { DISCOVERY_ONLY_CLUES, INVESTIGATION_NOTE_CLUES } from "./memoranda-poli
 import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE, getAuthoredFamilyFragmentMemoranda } from "./memoranda-content";
 import { MYSTERIOUS_ROOM_GATE, ORIGINAL_MANOR_ROOM_IDS } from "./original-manor-content";
 import { WINDING_EQUIPMENT, WINDING_MONSTERS } from "./encounters";
+import { drawRandomPotion, isPotionItemId } from "./potion-drops";
 
 export type GamePhase = "playing" | "combat" | "dead" | "ending";
 export type Ending = "bad" | "good" | "true";
@@ -352,7 +353,7 @@ export function enterRoom(state: GameState, roomId: string): GameState {
 
 type ChoiceEffect = {
   item?: string;
-  randomItems?: string[];
+  randomPotionTable?: boolean;
   clue?: string;
   fear?: number;
   monster?: string;
@@ -444,7 +445,7 @@ const choiceEffects: Record<string, ChoiceEffect> = {
     text: "Looking over the edge reveals nothing beyond darkness.\n\nNo matter how long you stare into the depths, it is impossible to judge how far the shaft descends.",
   },
   "ancient-well-offering-shelf": {
-    randomItems: ["clear-potion", "blue-potion", "green-potion", "purple-potion"],
+    randomPotionTable: true,
     title: "Forgotten Offerings",
     text: "A narrow shelf has been built into the stone beside the well.\n\nMost of the objects once left here have long since decayed.\nOne item, however, remains untouched.",
   },
@@ -524,7 +525,7 @@ export function getChoiceReward(choiceId: string) {
   const choice = ROOMS.flatMap(room => room.choices).find(entry => entry.id === choiceId);
   if (choice?.placeholder) return { itemId: undefined, clueId: undefined };
   const effect = choiceEffects[choiceId];
-  return { itemId: effect?.item ?? effect?.randomItems?.[0], clueId: effect?.clue };
+  return { itemId: effect?.item, clueId: effect?.clue };
 }
 
 /** One meaningful outcome per room action; optional rewards never complete it. */
@@ -536,7 +537,7 @@ export function getChoicePrimaryOutcome(choiceId: string): { kind: "item" | "fra
   if (effect?.monster) return { kind: "encounter", id: effect.monster };
   if (effect?.unlock) return { kind: "fragment", id: effect.unlock };
   if (effect?.item) return { kind: "item", id: effect.item };
-  if (effect?.randomItems?.length) return { kind: "item" };
+  if (effect?.randomPotionTable) return { kind: "item" };
   if (effect?.clue) return { kind: "fragment", id: effect.clue };
   return { kind: "discovery" };
 }
@@ -596,9 +597,6 @@ export function interact(state: GameState, choiceId: string): GameState {
     if (!event || (state.luckEventsSeen ?? []).includes(effect.luckEvent)) {
       return withEvent(state, "story", effect.text);
     }
-    if (event.randomItems?.length && event.randomItems.every(id => state.inventory.includes(id))) {
-      return withEvent(state, "story", "Your pockets already hold each kind of intact vial found here. You leave the supplies undisturbed.");
-    }
     const discoveries = event.choiceId
       ? [...new Set([...state.discoveries, event.choiceId])]
       : state.discoveries;
@@ -632,20 +630,26 @@ export function interact(state: GameState, choiceId: string): GameState {
     score: state.score + (effect.score ?? 0),
     lastEvent: { type: "story", message: effect.text, ...(effect.score ? { amount: effect.score } : {}) },
   };
-  const availableRandomItems = effect.randomItems?.filter(id => !next.inventory.includes(id));
-  const rewardItem = effect.item && !next.inventory.includes(effect.item)
+  const rewardItem = effect.item && (isPotionItemId(effect.item) || !next.inventory.includes(effect.item))
     ? effect.item
-    : availableRandomItems?.length
-      ? availableRandomItems[Math.floor(Math.random() * availableRandomItems.length)]
+    : effect.randomPotionTable
+      ? drawRandomPotion()
       : undefined;
   if (rewardItem) {
-    const bonus = rewardItem === "blackthorn-dagger" ? 150 : 100;
+    const isNewItem = !next.inventory.includes(rewardItem);
+    const bonus = isNewItem ? rewardItem === "blackthorn-dagger" ? 150 : 100 : 0;
     next = {
       ...next,
-      inventory: [...next.inventory, rewardItem],
-      itemCharges: rewardItem === "matchbox" ? { ...next.itemCharges, matchbox: 7 } : next.itemCharges,
+      inventory: isNewItem ? [...next.inventory, rewardItem] : next.inventory,
+      itemCharges: isPotionItemId(rewardItem)
+        ? { ...next.itemCharges, [rewardItem]: (isNewItem ? 0 : next.itemCharges[rewardItem] ?? 1) + 1 }
+        : rewardItem === "matchbox" ? { ...next.itemCharges, matchbox: 7 } : next.itemCharges,
       score: next.score + bonus,
-      lastEvent: { type: "item", message: `Found ${itemById(rewardItem)?.name ?? rewardItem}. +${bonus} SECRET ITEM`, amount: bonus },
+      lastEvent: {
+        type: "item",
+        message: `Found ${itemById(rewardItem)?.name ?? rewardItem}.${bonus ? ` +${bonus} SECRET ITEM` : isPotionItemId(rewardItem) && !isNewItem ? " Another dose added." : ""}`,
+        ...(bonus ? { amount: bonus } : {}),
+      },
     };
   }
   if (effect.unlock) next = { ...next, clues: [...new Set([...next.clues, effect.unlock])] };
@@ -1083,14 +1087,22 @@ export function testLuck(state: GameState): GameState {
   if (success) {
     next.luckSuccesses += 1;
     next.score += 25 + (event.secret ? 1 : 0);
-    const randomItemPool = event.randomItems?.filter(itemId => !state.inventory.includes(itemId));
-    const rewardItem = event.item ?? (randomItemPool?.length
-      ? randomItemPool[Math.floor(Math.random() * randomItemPool.length)]
-      : undefined);
-    if (rewardItem && !next.inventory.includes(rewardItem)) {
-      next.inventory = [...next.inventory, rewardItem];
-      next.itemCharges = { ...next.itemCharges, [rewardItem]: rewardItem === "matchbox" ? 7 : rewardItem.endsWith("-potion") ? 1 : next.itemCharges[rewardItem] ?? 1 };
-      next.score += 100;
+    const rewardItem = event.item ?? (event.randomPotionTable ? drawRandomPotion() : undefined);
+    if (rewardItem && (isPotionItemId(rewardItem) || !next.inventory.includes(rewardItem))) {
+      const isNewItem = !next.inventory.includes(rewardItem);
+      next.inventory = isNewItem ? [...next.inventory, rewardItem] : next.inventory;
+      if (isPotionItemId(rewardItem)) {
+        next.itemCharges = {
+          ...next.itemCharges,
+          [rewardItem]: (isNewItem ? 0 : next.itemCharges[rewardItem] ?? 1) + 1,
+        };
+      } else {
+        next.itemCharges = {
+          ...next.itemCharges,
+          [rewardItem]: rewardItem === "matchbox" ? 7 : next.itemCharges[rewardItem] ?? 1,
+        };
+      }
+      if (isNewItem) next.score += 100;
     }
     if (event.clue) next.clues = [...new Set([...next.clues, event.clue])];
     return updateAchievements(withEvent(next, "luck", `${next.lastLuck!.message}${event.secret ? " +1 HOUSE SCORE" : ""}. +25 LUCK`, 25 + (event.secret ? 1 : 0)));
@@ -1205,8 +1217,7 @@ export function combatTurn(state: GameState, action: CombatAction, itemId?: stri
       if (!encounter.source) next = interact(next, encounter.choiceId);
       else if (encounter.source === "room") next = { ...next, discoveries: [...new Set([...next.discoveries, encounter.choiceId])] };
       else if (encounter.source === "winding") {
-        const potions = ["clear-potion", "blue-potion", "green-potion", "purple-potion"];
-        const potionId = potions[Math.floor(Math.random() * potions.length)]!;
+        const potionId = drawRandomPotion();
         const available = WINDING_EQUIPMENT.filter(id => !next.inventory.includes(id));
         const equipment = available.length && Math.random() < 0.2 ? available[Math.floor(Math.random() * available.length)] : undefined;
         next = { ...next, windingPuzzleStage: undefined, pendingDiscovery: {

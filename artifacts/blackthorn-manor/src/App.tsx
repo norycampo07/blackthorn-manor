@@ -30,6 +30,7 @@ import {
 import { cluePresentationKind, isFamilyFragmentClue, isRetiredMemorandaEntry } from '@/game/memoranda-policy';
 import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE, getAuthoredFamilyFragmentMemoranda } from '@/game/memoranda-content';
 import { HIDDEN_HEIR_PAGE_POPUP_TEXT } from '@/game/luck-events';
+import { isPotionItemId, POTION_ITEM_IDS } from '@/game/potion-drops';
 import { HoverTooltips } from '@/components/hover-tooltips';
 import { TOOLTIPS, tooltip } from '@/game/tooltips';
 import { knownLocks } from '@/game/map-state';
@@ -638,9 +639,24 @@ Whatever secrets remain within are lost forever.`,
   const newReward = (previous: GameState, next: GameState, story: string, choiceId?: string): DiscoveryModal | undefined => {
     if (next.phase === 'dead' || next.phase === 'ending') return undefined;
     if (next.pendingDiscovery) return next.pendingDiscovery;
-    const itemRewards: DiscoveryModal[] = next.inventory.filter(id => !previous.inventory.includes(id)).map(itemId => ({
+    const itemRewards: DiscoveryModal[] = [
+      ...next.inventory.filter(id => !previous.inventory.includes(id) && !isPotionItemId(id)).map(itemId => ({
         kind: 'item' as const, title: 'ITEM FOUND', story, itemId,
-      }));
+      })),
+      ...POTION_ITEM_IDS.flatMap(itemId => {
+        const previousQuantity = previous.inventory.includes(itemId) ? previous.itemCharges[itemId] ?? 1 : 0;
+        const nextQuantity = next.inventory.includes(itemId) ? next.itemCharges[itemId] ?? 1 : 0;
+        const itemQuantity = nextQuantity - previousQuantity;
+        return itemQuantity > 0 ? [{
+          kind: 'item' as const,
+          title: 'ITEM FOUND',
+          story,
+          itemId,
+          itemQuantity,
+          ...(previous.inventory.includes(itemId) ? { rewardScore: 0 } : {}),
+        }] : [];
+      }),
+    ];
     const clueRewards: DiscoveryModal[] = next.clues.filter(id => !previous.clues.includes(id)).map(clueId => {
          const note = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[clueId];
          const fragment = getAuthoredFamilyFragmentMemoranda(clueId);

@@ -15,4 +15,4 @@
 - [Map navigation intent](map-navigation-intent.md) — preserve unified blueprint zoom and node lock icons; keep the drawer unnumbered and avoid duplicate lock lists.
 - [Lore foundation and preservation](lore-foundation-rules.md) — use the adopted narrative foundation for new content, but preserve existing text unless explicitly selected for revision.
 - [Memoranda reading state](memoranda-reading-state.md) — keep newly acquired entries expanded for the whole drawer visit; collapse them when the drawer closes.
-- [Potion economy feedback](potion-economy-review.md) — players report scarce Green Potions; gather more playtest feedback before rebalancing rewards or placement.
+- [Potion economy](potion-economy-review.md) — use the approved global 40/30/20/10 potion weights; all potion rewards stack and random drops allow owned types.
