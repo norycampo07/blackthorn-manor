@@ -109,7 +109,7 @@ test("passive dodge avoids damage without spending Luck or extra clicks", () => 
   assert.ok(next.lastLuck?.message.includes("DODGE"));
   assert.equal(next.combat!.outcome!.heading, "LUCKY DODGE");
 });
-test("boss phases, item weaknesses and endings remain intact", () => {
+test("boss phases and item weaknesses remain while defeat returns to exploration", () => {
   const state = startCombat({ ...createGame("Test Heir"), inventory: ["blackthorn-dagger", "clear-potion", "ancient-diary", "family-seal-ring", "red-gem"], itemCharges: { "clear-potion": 1 }, fear: 2 }, "lord-blackthorn");
   assert.equal(state.combat!.enemyStamina, 15);
   assert.equal(state.combat!.enemyMaxStamina, 15);
@@ -121,9 +121,16 @@ test("boss phases, item weaknesses and endings remain intact", () => {
   }
   assert.equal(demon.combat!.enemyPhase, "demon"); assert.equal(demon.combat!.enemyMaxStamina, 10);
   assert.ok(demon.combat!.dialogue?.includes("Please..."));
-  let ending = random(0.99, () => combatTurn(acknowledged(demon), "item", "blackthorn-dagger"));
-  ending = random(0.99, () => combatTurn(acknowledged(ending), "item", "blackthorn-dagger"));
-  assert.equal(ending.ending, "true"); assert.equal(ending.lastCombatDialogue, "I was too late...");
+  const penultimate = random(0.99, () => combatTurn(acknowledged(demon), "item", "blackthorn-dagger"));
+  const beforeDefeat = acknowledged(penultimate);
+  const defeated = random(0.99, () => combatTurn(beforeDefeat, "item", "blackthorn-dagger"));
+  assert.equal(defeated.phase, "playing");
+  assert.equal(defeated.ending, undefined);
+  assert.deepEqual(defeated.endingsUnlocked, beforeDefeat.endingsUnlocked);
+  assert.equal(defeated.score, beforeDefeat.score);
+  assert.ok(defeated.defeatedMonsters.includes("lord-blackthorn"));
+  assert.equal(defeated.pendingDiscovery?.clueId, "blackthorn-fall");
+  assert.equal(defeated.lastCombatDialogue, "I was too late...");
   assert.ok(!combatDialogue("shadow-hound", "human", "start").includes('"'));
 });
 test("loading an older human-phase fight preserves its health instead of refilling it", () => {

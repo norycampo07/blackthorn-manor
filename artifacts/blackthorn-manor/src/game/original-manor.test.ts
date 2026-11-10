@@ -277,6 +277,36 @@ test("the Sanctuary chest appears after Lord Blackthorn and has a one-time non-r
   assert.ok(!state.discoveries.includes("sanctuary-broken-chest"));
 });
 
+test("legacy Lord Blackthorn ending saves resume exploration with the ordered post-boss rewards", () => {
+  const previous = fresh("ritual-chamber");
+  const oldEnding: GameState = {
+    ...previous,
+    phase: "ending",
+    ending: "good",
+    score: 1500,
+    fear: 3,
+    stamina: 20,
+    defeatedMonsters: ["lord-blackthorn"],
+    endingsUnlocked: ["good"],
+  };
+  assert.equal(saveGame(oldEnding), true);
+
+  const resumed = loadGame()!;
+  assert.equal(resumed.phase, "playing");
+  assert.equal(resumed.ending, undefined);
+  assert.equal(resumed.score, 600);
+  assert.equal(resumed.pendingDiscovery?.kind, "fragment");
+  assert.equal(resumed.pendingDiscovery?.clueId, "blackthorn-fall");
+  assert.equal(resumed.pendingDiscovery?.following?.[0]?.itemId, "true-eye");
+
+  const fragment = acceptDiscovery(resumed);
+  assert.ok(fragment.clues.includes("blackthorn-fall"));
+  assert.equal(fragment.pendingDiscovery?.itemId, "true-eye");
+  const eye = acceptDiscovery(fragment);
+  assert.ok(eye.inventory.includes("true-eye"));
+  assert.equal(eye.phase, "playing");
+});
+
 test("legacy saves receive safe defaults and Explorer excludes the currently unreachable room", () => {
   let legacy = fresh("stone-halls");
   legacy = {

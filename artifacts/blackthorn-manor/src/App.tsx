@@ -681,7 +681,9 @@ Whatever secrets remain within are lost forever.`,
         showItemUse(itemId);
       }
       const defeated = isFinalEnemyDefeat(game, next) ? game.combat?.monsterId : undefined;
-      if (defeated && next.phase === 'playing') setVictory(`${defeatNarrative(defeated, next.lastCombatDialogue)}\n\n+100 HOUSE SCORE`);
+      if (defeated && next.phase === 'playing') setVictory(
+        `${defeatNarrative(defeated, next.lastCombatDialogue)}${defeated === 'lord-blackthorn' ? '' : '\n\n+100 HOUSE SCORE'}`,
+      );
       if (next.phase === 'ending') setEndingStage(0);
     }, { combatAction: action });
     if (isFinalEnemyDefeat(game, next)) {

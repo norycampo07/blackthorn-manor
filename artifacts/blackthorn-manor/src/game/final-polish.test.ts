@@ -29,9 +29,14 @@ test('dying human and demon forms do not queue their missed threshold dialogue',
   assert.equal(demon.combat?.enemyPhase, 'demon');
   assert.deepEqual(demon.combat?.dialogueMilestones, []);
   assert.ok(demon.combat?.dialogue?.includes('"Please..."'));
-  const ending = random(.99, () => combatTurn(combat('lord-blackthorn', 2, 'demon'), 'item', 'blackthorn-dagger'));
-  assert.equal(ending.phase, 'ending');
-  assert.equal(ending.lastCombatDialogue, 'I was too late...');
+  const defeated = random(.99, () => combatTurn(combat('lord-blackthorn', 2, 'demon'), 'item', 'blackthorn-dagger'));
+  assert.equal(defeated.phase, 'playing');
+  assert.equal(defeated.ending, undefined);
+  assert.equal(defeated.pendingDiscovery?.kind, 'fragment');
+  assert.equal(defeated.pendingDiscovery?.clueId, 'blackthorn-fall');
+  assert.equal(defeated.pendingDiscovery?.following?.[0]?.kind, 'item');
+  assert.equal(defeated.pendingDiscovery?.following?.[0]?.itemId, 'true-eye');
+  assert.equal(defeated.lastCombatDialogue, 'I was too late...');
 });
 test('offering a Luck encounter changes no stats before the player tests fate', () => {
   const before = { ...createGame('Polish Test'), roomId: 'tower-observatory' };

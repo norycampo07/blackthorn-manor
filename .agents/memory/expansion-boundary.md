@@ -32,3 +32,9 @@ The approved Original Manor graph makes Ancient Entrance ↔ Secret Tunnel recip
 **Why:** The user explicitly approved those route and achievement decisions while reviewing the rooms-only phase.
 
 **How to apply:** Preserve these boundaries when implementing later Original Manor phases; the room shell alone must not grant access to The Mysterious Room or credit it toward exploration completion.
+
+Lord Blackthorn's defeat is a transition into ongoing exploration, not a game ending. It awards the Family Fragment “Blackthorn's Fall” before True Eye, preserves the defeat flag, and does not grant an ending, ending score, or ending-screen flow. Legacy saves that ended here resume in the Ritual Chamber with the old ending score bonus removed and any missing rewards queued for acceptance; historical leaderboard and global ending records are retained.
+
+**Why:** The user explicitly approved this post-boss progression and removed the ending outcome from the Lord Blackthorn encounter.
+
+**How to apply:** Keep reward cards acceptance-based and ordered fragment first, item second. Preserve the separate Mysterious Room requirements (completed puzzle, Keeper defeated, and True Eye). Do not erase historical meta records whose earlier provenance cannot be distinguished from the migrated run.

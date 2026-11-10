@@ -36,6 +36,10 @@ export const AUTHORED_FAMILY_FRAGMENT_MEMORANDA: Record<string, AuthoredMemorand
     title: "Blackthorn Portrait",
     text: "For generations, visitors remarked that the old portrait's gaze seemed to follow them across the room.\n\nWhether this was imagination, a trick of light, or something else remains uncertain.",
   },
+  "blackthorn-fall": {
+    title: "Blackthorn's Fall",
+    text: "Lord Blackthorn fell in the Ritual Chamber, but the Manor did not fall silent with him.\n\nThe confrontation marked a turning point, not an ending. The questions preserved in the House remain unanswered.",
+  },
   "keepers-records": {
     title: "Keeper's Records",
     text: "Fragments of a deteriorated ledger suggest that the Original Manor itself was structured in the form of a seal.\n\nLarge sections of the record have been lost to age. The purpose of the seal and what it was intended to contain are no longer preserved.\nSeveral surviving entries express concern over an unidentified counter-action that the Keepers did not anticipate.\n\nNear the edge of one surviving page, a later note appears in different handwriting.\n\n\"What is it sealing from?\"",

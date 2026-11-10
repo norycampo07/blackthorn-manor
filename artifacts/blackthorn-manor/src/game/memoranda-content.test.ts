@@ -14,6 +14,7 @@ test("authored Family Fragments keep stable clue IDs", () => {
     "hidden-heir-page": "Hidden Heir Page",
     "first-heir-name": "First Heir Name",
     "blackthorn-portrait": "Blackthorn Portrait",
+    "blackthorn-fall": "Blackthorn's Fall",
     "keepers-records": "Keeper's Records",
     "those-who-came-before": "Those Who Came Before",
   };

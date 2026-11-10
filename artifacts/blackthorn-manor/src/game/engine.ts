@@ -14,7 +14,7 @@ import { availableLuckEvents, LUCK_ENCOUNTERS } from "./luck-events";
 import { INVESTIGATIONS, migrateInvestigationJournal, type JournalEntry } from "./investigations";
 import { reconcileExpansionJournal } from "./expansion-journal";
 import { DISCOVERY_ONLY_CLUES, INVESTIGATION_NOTE_CLUES } from "./memoranda-policy";
-import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE } from "./memoranda-content";
+import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE, getAuthoredFamilyFragmentMemoranda } from "./memoranda-content";
 import { MYSTERIOUS_ROOM_GATE, ORIGINAL_MANOR_ROOM_IDS } from "./original-manor-content";
 import { WINDING_EQUIPMENT, WINDING_MONSTERS } from "./encounters";
 
@@ -831,27 +831,80 @@ export function startCombat(state: GameState, monsterId: string): GameState {
   return { ...state, phase: "combat", combat, lastEvent: { type: "combat", message: `${monster.name} attacks.` } };
 }
 
-function finishBoss(state: GameState): GameState {
-  const requirements = ["blackthorn-dagger", "family-seal-ring", "ancient-diary", "red-gem"];
-  const ending: Ending = requirements.every((item) => state.inventory.includes(item)) ? "true" : "good";
-  const bonus = ending === "true" ? 1000 : 500;
-  const fearBonus = state.fear <= 2 ? 300 : state.fear <= 4 ? 200 : state.fear <= 6 ? 100 : 0;
-  const score = state.score + bonus + Math.max(0, state.stamina) * 10 + fearBonus;
-  const endingsUnlocked = [...new Set([...state.endingsUnlocked, ending])];
-  const message = ending === "true"
-    ? 'The diary opens to its final page. You are the heir. The House speaks clearly, for the first and only time: "Welcome home." The manor finally sleeps.'
-    : "The Blackthorn blade finds its mark. You escape before dawn as the storm breaks over the hill.";
+const BLACKTHORN_FALL_CLUE_ID = "blackthorn-fall";
+const BLACKTHORN_DEFEAT_STORY = "The Ritual Chamber falls quiet. The House does not.";
+
+function blackthornPostBossRewards(state: GameState): PendingDiscovery | undefined {
+  const queued = state.pendingDiscovery
+    ? [state.pendingDiscovery, ...(state.pendingDiscovery.following ?? [])]
+    : [];
+  const queuedClues = new Set(queued.map(reward => reward.clueId).filter(Boolean));
+  const queuedItems = new Set(queued.map(reward => reward.itemId).filter(Boolean));
+  const rewards: PendingDiscovery[] = [...queued];
+  const fragment = getAuthoredFamilyFragmentMemoranda(BLACKTHORN_FALL_CLUE_ID);
+
+  if (!state.clues.includes(BLACKTHORN_FALL_CLUE_ID) && !queuedClues.has(BLACKTHORN_FALL_CLUE_ID) && fragment) {
+    rewards.push({
+      kind: "fragment",
+      title: "FAMILY FRAGMENT DISCOVERED",
+      story: BLACKTHORN_DEFEAT_STORY,
+      clueId: BLACKTHORN_FALL_CLUE_ID,
+      journalKey: `clue:${BLACKTHORN_FALL_CLUE_ID}`,
+      journalEntry: {
+        title: fragment.title,
+        text: fragment.text,
+        category: "Family Fragments",
+        clueId: BLACKTHORN_FALL_CLUE_ID,
+      },
+    });
+  }
+
+  if (!state.inventory.includes("true-eye") && !queuedItems.has("true-eye")) {
+    rewards.push({
+      kind: "item",
+      title: "ITEM FOUND",
+      story: BLACKTHORN_DEFEAT_STORY,
+      itemId: "true-eye",
+      rewardScore: 0,
+    });
+  }
+
+  const flattened = rewards.map(({ following: _following, ...reward }) => reward);
+  const [first, ...following] = flattened;
+  return first ? { ...first, following: following.length ? following : undefined } : undefined;
+}
+
+function finishLordBlackthornDefeat(state: GameState): GameState {
   return updateAchievements({
     ...state,
-    phase: "ending",
-    ending,
-    score,
-    endingsUnlocked,
+    phase: "playing",
+    ending: undefined,
     defeatedMonsters: [...new Set([...state.defeatedMonsters, "lord-blackthorn"])],
     combat: undefined,
-    lastEvent: { type: "ending", message: `${message} +${bonus} ENDING`, amount: bonus },
-    whisper: ending === "true" ? "Welcome home." : undefined,
+    pendingDiscovery: blackthornPostBossRewards(state),
+    lastEvent: { type: "combat", message: BLACKTHORN_DEFEAT_STORY },
   });
+}
+
+function legacyLordBlackthornEndingScore(state: GameState): number {
+  const endingBonus = state.ending === "true" ? 1000 : 500;
+  const fearBonus = state.fear <= 2 ? 300 : state.fear <= 4 ? 200 : state.fear <= 6 ? 100 : 0;
+  return endingBonus + Math.max(0, state.stamina) * 10 + fearBonus;
+}
+
+function migrateLegacyLordBlackthornEnding(state: GameState): GameState {
+  if (state.phase !== "ending" || !Array.isArray(state.defeatedMonsters)
+    || !state.defeatedMonsters.includes("lord-blackthorn")) return state;
+  const { ending: _ending, ...continuingState } = state;
+  return {
+    ...continuingState,
+    phase: "playing",
+    score: Math.max(0, state.score - legacyLordBlackthornEndingScore(state)),
+    combat: undefined,
+    pendingDiscovery: blackthornPostBossRewards(state),
+    lastEvent: { type: "combat", message: BLACKTHORN_DEFEAT_STORY },
+    whisper: undefined,
+  };
 }
 
 function enemyHit(state: GameState, damage: number, monsterId: string, combat: Combat): GameState {
@@ -983,10 +1036,10 @@ function resolveExchange(state: GameState, action: CombatAction, itemId?: string
       return { ...next, phase: "dead", combat: undefined, deathWhisper: "The blade was closer than you believed.", lastEvent: { type: "death", message: "Your weapon cannot touch him. The manor takes its heir." } };
     }
   } else if (nextCombat.enemyStamina <= 0) {
+    if (combat.monsterId === "lord-blackthorn") return finishLordBlackthornDefeat(next);
     const defeated = [...new Set([...state.defeatedMonsters, combat.monsterId])];
-    const reward = combat.monsterId === "lord-blackthorn" ? 0 : 100;
-    next = updateAchievements({ ...next, phase: combat.monsterId === "lord-blackthorn" ? "ending" : "playing", combat: undefined, defeatedMonsters: defeated, score: next.score + reward });
-    if (combat.monsterId === "lord-blackthorn") return finishBoss(next);
+    const reward = 100;
+    next = updateAchievements({ ...next, phase: "playing", combat: undefined, defeatedMonsters: defeated, score: next.score + reward });
     next = withEvent(next, "combat", `${monster.name} is defeated. +${reward} MONSTER DEFEAT`, reward);
     if (monsterIdNeedsFear(combat.monsterId)) next = addFear(next, 1, "The last of the creature's terror clings to you.");
     return maybeWhisper(next);
@@ -1115,10 +1168,10 @@ export function combatTurn(state: GameState, action: CombatAction, itemId?: stri
     if (before.monsterId === "lord-blackthorn" && before.enemyPhase === "human") next = {
       ...next, combat: { ...next.combat, enemyPhase: "demon", enemyMaxStamina: 10, enemyStamina: 10, enemySkill: getMonster(before.monsterId)!.skill + 1 } };
     else {
-      next = updateAchievements({ ...next, phase: before.monsterId === "lord-blackthorn" ? "ending" : "playing", combat: undefined,
-        defeatedMonsters: [...new Set([...next.defeatedMonsters, before.monsterId])], score: next.score + (before.monsterId === "lord-blackthorn" ? 0 : 100) });
-      if (before.monsterId === "lord-blackthorn") next = finishBoss(next);
-      else next = withEvent(next, "combat", `${getMonster(before.monsterId)?.name} is defeated. +100 MONSTER DEFEAT`);
+      if (before.monsterId === "lord-blackthorn") next = finishLordBlackthornDefeat(next);
+      else next = updateAchievements({ ...next, phase: "playing", combat: undefined,
+        defeatedMonsters: [...new Set([...next.defeatedMonsters, before.monsterId])], score: next.score + 100 });
+      if (before.monsterId !== "lord-blackthorn") next = withEvent(next, "combat", `${getMonster(before.monsterId)?.name} is defeated. +100 MONSTER DEFEAT`);
     }
   }
   const phaseChanged = next.combat && next.combat.enemyPhase !== before.enemyPhase;
@@ -1200,7 +1253,7 @@ export function loadGame(): GameState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as GameState;
     if (!parsed || typeof parsed.username !== "string" || !roomById(parsed.roomId) || !Array.isArray(parsed.inventory)) return null;
-    const migrated = migrateInvestigationJournal({
+    const migrated = migrateLegacyLordBlackthornEnding(migrateInvestigationJournal({
       ...parsed,
       discoveries: [...new Set([
         ...(Array.isArray(parsed.discoveries) ? parsed.discoveries : []),
@@ -1233,7 +1286,7 @@ export function loadGame(): GameState | null {
       // whose human Blackthorn phase used six HP; new fights use the current definition.
       combat: parsed.combat ? { ...parsed.combat, enemyMaxStamina: parsed.combat.enemyMaxStamina ?? (parsed.combat.enemyPhase === "demon" ? 10 : parsed.combat.monsterId === "lord-blackthorn" ? 6 : getMonster(parsed.combat.monsterId)?.stamina ?? parsed.combat.enemyStamina),
         dialogueMilestones: parsed.combat.dialogueMilestones ?? [], dialogue: parsed.combat.dialogue ?? combatDialogue(parsed.combat.monsterId, parsed.combat.enemyPhase, "start") } : undefined,
-    });
+    }));
     return reconcileExpansionJournal({
       ...migrated,
       pendingDiscovery: migratePendingDiscoveryPresentation(migrated.pendingDiscovery, Boolean(migrated.pendingLuck)),
