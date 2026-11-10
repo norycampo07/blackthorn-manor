@@ -38,3 +38,9 @@ Persist completed outcomes before cosmetic delays; any zero-health portrait snap
 **Why:** Closing or refreshing during an animation must not lose earned progress or allow the final blow and its rewards to be credited twice.
 
 **How to apply:** Save the resolved outcome and confirmation queue first, then reveal them after the animation. Never autosave the temporary combat snapshot.
+
+Encounter introductions stay in the room as an overlay: leave the status rail visible, fit the full encounter illustration inside the room-art column, and replace the right utility rail with the encounter text and actions. Long narratives page inline so Begin Combat and Leave remain visible.
+
+**Why:** The user wants the monster to feel present in the room, not like a separate page, while preserving the existing manor layout and explicit combat choice.
+
+**How to apply:** Keep encounter art contain-fit and non-interactive, avoid a floating framed dialog, and reserve the bottom of the narrow encounter rail for its two actions.
