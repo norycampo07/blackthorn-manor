@@ -2,6 +2,7 @@ import { getItem, getRoom, getChoicePrimaryOutcome, type GameState, type Pending
 import { reconcileExpansionJournal } from "./expansion-journal";
 import { cluePresentationKind, isRetiredMemorandaEntry } from "./memoranda-policy";
 import { isPotionItemId } from "./potion-drops";
+import { getFamilyFragmentMemorandaId } from "./memoranda-content";
 
 /** Add a visible Memoranda entry to the unread state without changing its content. */
 export function markMemorandaEntryUnread(state: GameState, entryId: string): GameState {
@@ -91,12 +92,6 @@ export function acceptDiscovery(state: GameState): GameState {
     ? dialog.itemId : undefined;
   const newClue = (dialog.kind === "fragment" || dialog.kind === "discovery") && dialog.clueId && !state.clues.includes(dialog.clueId)
     ? dialog.clueId : undefined;
-  const memorandaEntryIsNew = Boolean(
-    newClue && dialog.journalKey && (
-      dialog.journalEntry && !isRetiredMemorandaEntry(dialog.journalEntry)
-      || !dialog.journalEntry && cluePresentationKind(dialog.clueId ?? "") === "fragment"
-    )
-  );
   const [following, ...rest] = dialog.following ?? [];
   const pendingDiscovery: PendingDiscovery | undefined = following
     ? { ...following, following: rest.length ? rest : undefined }
@@ -111,7 +106,7 @@ export function acceptDiscovery(state: GameState): GameState {
       : undefined;
   const requiredItem = dialog.completesChoiceId
     ? getRoom(state.roomId)?.choices.find(choice => choice.id === dialog.completesChoiceId)?.requires : undefined;
-  const accepted: GameState = {
+  const accepted = reconcileExpansionJournal({
     ...state,
     inventory: newItem ? [...state.inventory, newItem] : state.inventory,
     itemCharges: dialog.kind === "item" && dialog.itemId && dialog.itemQuantity
@@ -137,8 +132,16 @@ export function acceptDiscovery(state: GameState): GameState {
       ...(dialog.completesChoiceId ? [dialog.completesChoiceId] : []),
     ])],
     usedItems: requiredItem || dialog.usedItemId ? [...new Set([...state.usedItems, ...[requiredItem, dialog.usedItemId].filter((id): id is string => Boolean(id))])] : state.usedItems,
-  };
-  return reconcileExpansionJournal(
-    memorandaEntryIsNew ? markMemorandaEntryUnread(accepted, dialog.journalKey!) : accepted,
-  );
+  });
+  // A Family Fragment is already a visible drawer entry through its clue, even
+  // when it has no separately authored journal record (including older saved cards).
+  const visibleMemorandaEntry = dialog.journalEntry
+    ? !isRetiredMemorandaEntry(dialog.journalEntry)
+    : Boolean(newClue && cluePresentationKind(newClue) === "fragment");
+  const memorandaEntryId = newClue && accepted.clues.includes(newClue) && visibleMemorandaEntry
+    ? cluePresentationKind(newClue) === "fragment"
+      ? getFamilyFragmentMemorandaId(newClue, accepted.journalEntries ?? {})
+      : dialog.journalKey
+    : undefined;
+  return memorandaEntryId ? markMemorandaEntryUnread(accepted, memorandaEntryId) : accepted;
 }

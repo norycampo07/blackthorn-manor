@@ -6,7 +6,8 @@ import {
   isInvestigationComplete, markInvestigationCompleteIfReady,
 } from "./investigations";
 import { acceptDiscovery } from "./discoveries";
-import { isFamilyFragmentClue } from "./memoranda-policy";
+import { isFamilyFragmentClue, isRetiredMemorandaEntry } from "./memoranda-policy";
+import { getFamilyFragmentMemorandaId } from "./memoranda-content";
 
 function acceptAll(state: ReturnType<typeof createGame>) {
   const investigationId = state.pendingDiscovery?.investigationId;
@@ -58,14 +59,13 @@ test("all lore has exact text and independent persistent discovery markers", () 
   }
   assert.equal(investigate(state, scene.id, "ledger"), state);
 });
-test("every new note-only investigation entry is marked unread under its drawer ID", () => {
-  const noteHotspots = INVESTIGATIONS.flatMap(scene => scene.hotspots
-    .filter(hotspot => hotspot.journal?.category === "Investigation Notes" && !hotspot.clueId
-      && !isRetiredMemorandaEntry(hotspot.journal))
+test("every new investigation Memoranda entry keeps a visible unread ID across acceptance and reload", () => {
+  const journalHotspots = INVESTIGATIONS.flatMap(scene => scene.hotspots
+    .filter(hotspot => hotspot.journal && !isRetiredMemorandaEntry(hotspot.journal))
     .map(hotspot => ({ scene, hotspot })));
-  assert.ok(noteHotspots.length > 0);
+  assert.ok(journalHotspots.length > 0);
 
-  for (const { scene, hotspot } of noteHotspots) {
+  for (const { scene, hotspot } of journalHotspots) {
     const base = createGame("Memoranda Heir");
     const roomRequirement = getRoom(scene.roomId)?.choices
       .find(choice => choice.id === scene.replaceChoiceId)?.requires;
@@ -77,13 +77,76 @@ test("every new note-only investigation entry is marked unread under its drawer 
       inventory,
       investigationProgress: { [scene.id]: prerequisites },
     };
-    const found = investigate(state, scene.id, hotspot.id);
-    const entryId = `${scene.id}:${hotspot.id}`;
+    const found = acceptAll(investigate(state, scene.id, hotspot.id));
+    const entryId = hotspot.journal!.category === "Family Fragments"
+      ? getFamilyFragmentMemorandaId(hotspot.clueId!, found.journalEntries ?? {})
+      : `${scene.id}:${hotspot.id}`;
     assert.notEqual(found, state, entryId);
-    assert.equal(found.journalEntries?.[entryId]?.category, "Investigation Notes", entryId);
+    assert.equal(found.journalEntries?.[entryId]?.category, hotspot.journal!.category, entryId);
     assert.equal(found.memorandaUnread, true, entryId);
     assert.ok(found.memorandaNewEntryIds?.includes(entryId), entryId);
+    assert.equal(saveGame(found), true);
+    const restored = loadGame()!;
+    assert.ok(restored.memorandaNewEntryIds?.includes(entryId), entryId);
+    assert.equal(Object.values(restored.journalEntries ?? {}).filter(entry =>
+      entry.category === hotspot.journal!.category && entry.title === hotspot.journal!.title).length, 1, entryId);
+    const read = { ...restored, memorandaUnread: false, memorandaNewEntryIds: [] };
+    assert.equal(investigate(read, scene.id, hotspot.id), read, entryId);
   }
+});
+test("investigation completion rewards mark their final Family Fragment or Investigation Note row unread", () => {
+  for (const scene of INVESTIGATIONS) {
+    for (const reward of scene.completionRewards ?? []) {
+      if (!reward.journalEntry || !reward.journalKey || !reward.clueId) continue;
+      const target = reward.requiresHotspots.at(-1)!;
+      const state = {
+        ...createGame("Memoranda Heir"),
+        roomId: scene.roomId,
+        investigationProgress: { [scene.id]: reward.requiresHotspots.filter(id => id !== target) },
+      };
+      const found = acceptAll(investigate(state, scene.id, target));
+      const entryId = reward.journalEntry.category === "Family Fragments"
+        ? getFamilyFragmentMemorandaId(reward.clueId, found.journalEntries ?? {})
+        : reward.journalKey;
+      assert.equal(found.memorandaUnread, true, entryId);
+      assert.ok(found.memorandaNewEntryIds?.includes(entryId), entryId);
+      assert.equal(saveGame(found), true);
+      assert.ok(loadGame()!.memorandaNewEntryIds?.includes(entryId), entryId);
+    }
+  }
+});
+test("legacy duplicate note records retain one entry and preserve its unread marker", () => {
+  const state = library();
+  state.clues = ["effigy-inscription"];
+  state.journalEntries = {
+    "crypts-and-catacombs-effigy:skull": {
+      title: "Effigy Inscription", category: "Investigation Notes", text: "The original investigation note.",
+    },
+    "clue:effigy-inscription": {
+      title: "Effigy Inscription", category: "Investigation Notes", clueId: "effigy-inscription", text: "A migration duplicate.",
+    },
+  };
+  state.memorandaUnread = true;
+  state.memorandaNewEntryIds = ["clue:effigy-inscription"];
+  assert.equal(saveGame(state), true);
+  const restored = loadGame()!;
+  assert.equal(Object.values(restored.journalEntries ?? {}).filter(entry => entry.clueId === "effigy-inscription").length, 1);
+  assert.deepEqual(restored.memorandaNewEntryIds, ["crypts-and-catacombs-effigy:skull"]);
+  assert.equal(restored.memorandaUnread, true);
+});
+test("retired and removed records do not leave invisible unread markers", () => {
+  const state = library();
+  state.clues = ["red-bottle", "family-ledger"];
+  state.journalEntries = {
+    "old-key": { title: "Library Key", category: "Investigation Notes", text: "A retired record." },
+    "old-ledger": { title: "Family Ledger", category: "Family Fragments", clueId: "family-ledger", text: "An obsolete fragment." },
+  };
+  state.memorandaUnread = true;
+  state.memorandaNewEntryIds = ["old-key", "clue:red-bottle", "old-ledger", "clue:family-ledger"];
+  assert.equal(saveGame(state), true);
+  const restored = loadGame()!;
+  assert.deepEqual(restored.memorandaNewEntryIds, []);
+  assert.equal(restored.memorandaUnread, false);
 });
 test("key is queued and only collected and scored on acceptance, including when acquired elsewhere", () => {
   const before = library();
@@ -310,6 +373,8 @@ test("existing Crimson Eye owners migrate to Investigation Notes without changin
     },
   };
   state.score = 425;
+  state.memorandaUnread = true;
+  state.memorandaNewEntryIds = ["old-crimson-eye"];
   assert.equal(saveGame(state), true);
 
   const restored = loadGame()!;
@@ -319,6 +384,8 @@ test("existing Crimson Eye owners migrate to Investigation Notes without changin
   assert.equal(note?.clueId, "crimson-eye-opened");
   assert.match(note?.text ?? "", /could not be reproduced/);
   assert.equal(restored.journalEntries?.["old-crimson-eye"], undefined);
+  assert.deepEqual(restored.memorandaNewEntryIds, ["clue:crimson-eye-opened"]);
+  assert.equal(restored.memorandaUnread, true);
   assert.deepEqual(restored.clues, state.clues);
   assert.deepEqual(restored.discoveries, state.discoveries);
   assert.equal(restored.score, state.score);

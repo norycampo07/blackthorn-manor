@@ -74,22 +74,46 @@ test("discovery-only clue acceptance preserves progression across reload without
   assert.deepEqual(accepted.journalEntries, {});
 });
 
-test("new Family Fragments without authored copy still get the fallback Memoranda unread ID", () => {
+test("Blackthorn Wing fragments without authored records still become unread, including saved older cards", () => {
+  for (const clueId of ["returning-footprints", "mirror-memory", "ritual-memory", "counting-child", "warm-cradle", "music-box-tune"]) {
+    const state = {
+      ...createGame("Test Heir"),
+      pendingDiscovery: {
+        kind: "fragment" as const,
+        title: "FAMILY FRAGMENT DISCOVERED",
+        clueId,
+        story: "A clue is preserved.",
+      },
+    };
+    assert.equal(saveGame(state), true);
+    const accepted = acceptDiscovery(loadGame()!);
+    assert.deepEqual(accepted.clues, [clueId]);
+    assert.equal(accepted.memorandaUnread, true);
+    assert.deepEqual(accepted.memorandaNewEntryIds, [`clue:${clueId}`]);
+    assert.deepEqual(accepted.journalEntries, {});
+    assert.equal(saveGame(accepted), true);
+    assert.deepEqual(loadGame()!.memorandaNewEntryIds, [`clue:${clueId}`]);
+  }
+});
+
+test("legacy torn-page unread markers follow the normalized page record after reload", () => {
   const state = {
-    ...createGame("Test Heir"),
-    pendingDiscovery: {
-      kind: "fragment" as const,
-      title: "FAMILY FRAGMENT DISCOVERED",
-      clueId: "unlisted-family-fragment",
-      journalKey: "clue:unlisted-family-fragment",
-      story: "A clue is preserved.",
+    ...createGame("Returning Heir"),
+    clues: ["torn-journal-page-i"],
+    journalEntries: {
+      "butlers-office-key-panel:lower-compartment": {
+        title: "Torn Journal Page I", category: "Family Fragments" as const,
+        clueId: "torn-journal-page-i", text: "A damaged journal page.",
+      },
     },
+    memorandaUnread: true,
+    memorandaNewEntryIds: ["butlers-office-key-panel:lower-compartment"],
   };
-  const accepted = acceptDiscovery(state);
-  assert.deepEqual(accepted.clues, ["unlisted-family-fragment"]);
-  assert.equal(accepted.memorandaUnread, true);
-  assert.deepEqual(accepted.memorandaNewEntryIds, ["clue:unlisted-family-fragment"]);
-  assert.deepEqual(accepted.journalEntries, {});
+  assert.equal(saveGame(state), true);
+  const restored = loadGame()!;
+  assert.deepEqual(restored.memorandaNewEntryIds, ["torn-journal-page-i"]);
+  assert.equal(restored.memorandaUnread, true);
+  assert.ok(restored.journalEntries?.["torn-journal-page-i"]);
 });
 
 test("legacy saved Family Fragment popups for converted clues migrate to Discovery", () => {

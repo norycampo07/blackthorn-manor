@@ -234,7 +234,9 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
   if (progress.includes(hotspotId)) return state;
   const journalKey = `${sceneId}:${hotspotId}`;
   const fragment = hotspot.journal?.category === "Family Fragments";
-  const journalEntry = fragment ? { ...hotspot.journal!, clueId: hotspot.clueId } : hotspot.journal;
+  const journalEntry = hotspot.journal
+    ? { ...hotspot.journal, ...(hotspot.clueId ? { clueId: hotspot.clueId } : {}) }
+    : undefined;
   // Retired evidence still appears in the live investigation reading; it is not saved as a permanent Memoranda entry.
   const savedJournalEntry = journalEntry && !isRetiredMemorandaEntry(journalEntry) ? journalEntry : undefined;
   const newItem = hotspot.itemId && !state.inventory.includes(hotspot.itemId);
@@ -311,6 +313,8 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
 export function migrateInvestigationJournal(state: GameState): GameState {
   const clues = new Set(state.clues.filter(id => id !== "family-ledger"));
   const journalEntries: Record<string, JournalEntry> = {};
+  const convertedNoteKeys = new Map<string, string>();
+  const unreadIdRemap = new Map<string, string>();
   const authoredNoteKeys = new Set([
     "library-desk:ledger",
     "library-desk:atlas",
@@ -330,6 +334,7 @@ export function migrateInvestigationJournal(state: GameState): GameState {
     const entryClueId = entry.clueId ?? entry.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     if (entry.category !== "Investigation Notes" && AUTHORED_INVESTIGATION_NOTES_BY_CLUE[entryClueId]) {
       clues.add(entryClueId);
+      convertedNoteKeys.set(key, entryClueId);
       continue;
     }
     const category = (entry.category as string) === "Lore Fragments" ? "Family Fragments" : entry.category;
@@ -339,11 +344,13 @@ export function migrateInvestigationJournal(state: GameState): GameState {
       title: key === "library-desk:letter" ? "Letter to a Brother" : entry.title,
       ...(authored ? { text: authored.text } : {}),
     };
+    const configured = INVESTIGATIONS.flatMap(scene => scene.hotspots.map(h => ({ key: `${scene.id}:${h.id}`, clueId: h.clueId }))).find(h => h.key === key);
     if (category === "Family Fragments") {
-      const configured = INVESTIGATIONS.flatMap(scene => scene.hotspots.map(h => ({ key: `${scene.id}:${h.id}`, clueId: h.clueId }))).find(h => h.key === key);
       const clueId = entry.clueId ?? configured?.clueId ?? entry.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       clues.add(clueId);
       journalEntries[key].clueId = clueId;
+    } else if (configured?.clueId) {
+      journalEntries[key].clueId = entry.clueId ?? configured.clueId;
     }
   }
   const fittingKey = "library-bookshelf:lever";
@@ -355,9 +362,18 @@ export function migrateInvestigationJournal(state: GameState): GameState {
   }
   for (const [clueId, authored] of Object.entries(AUTHORED_INVESTIGATION_NOTES_BY_CLUE)) {
     if (!clues.has(clueId)) continue;
-    const existingKey = Object.entries(journalEntries).find(([, entry]) =>
-      entry.category === "Investigation Notes" && entry.clueId === clueId)?.[0] ?? authored.journalKey;
+    const existingEntries = Object.entries(journalEntries).filter(([, entry]) =>
+      entry.category === "Investigation Notes" && entry.clueId === clueId);
+    const existingKey = existingEntries[0]?.[0] ?? authored.journalKey;
     journalEntries[existingKey] = authored.entry;
+    for (const [key] of existingEntries) {
+      if (key === existingKey) continue;
+      delete journalEntries[key];
+      unreadIdRemap.set(key, existingKey);
+    }
+    for (const [key, convertedClue] of convertedNoteKeys) {
+      if (convertedClue === clueId) unreadIdRemap.set(key, existingKey);
+    }
   }
   // A save may have paused on the obsolete room reward before acceptance.
   const removeObsoleteReward = (reward: NonNullable<GameState["pendingDiscovery"]>): GameState["pendingDiscovery"] => {
@@ -390,8 +406,17 @@ export function migrateInvestigationJournal(state: GameState): GameState {
       discoveries.delete(reward.completesChoiceId);
     }
   }
+  const memorandaNewEntryIds = [...new Set((state.memorandaNewEntryIds ?? []).map(id => unreadIdRemap.get(id) ?? id))]
+    .filter(id => {
+      const entry = journalEntries[id] ?? state.journalEntries?.[id];
+      return id !== "clue:family-ledger"
+        && !(entry?.title === "Family Ledger" && entry.category !== "Investigation Notes")
+        && !isRetiredMemorandaEntry(entry ?? { clueId: id.replace(/^clue:/, "") });
+    });
   let migrated: GameState = {
     ...state, clues: [...clues], journalEntries, discoveries: [...discoveries], pendingDiscovery,
+    memorandaNewEntryIds,
+    memorandaUnread: memorandaNewEntryIds.length ? state.memorandaUnread : false,
   };
   for (const scene of INVESTIGATIONS) {
     migrated = markInvestigationCompleteIfReady(migrated, scene.id);

@@ -51,6 +51,17 @@ export function reconcileExpansionJournal(state: GameState): GameState {
   next.inventory = state.inventory.filter(id => !pageIds.has(id));
   next.itemCharges = Object.fromEntries(Object.entries(state.itemCharges).filter(([id]) => !pageIds.has(id)));
   const complete = TORN_PAGES.every(([, flag]) => next[flag]);
+  // Older acquisitions used the investigation hotspot key before pages were
+  // normalized into their standalone journal records. Keep unread IDs aligned.
+  next.memorandaNewEntryIds = [...new Set((state.memorandaNewEntryIds ?? []).flatMap(entryId => {
+    const pageIndex = TORN_PAGES.findIndex(([id], index) =>
+      entryId === id || entryId === `clue:${id}` || entryId === `${sources[index][0]}:${sources[index][1]}`
+      || state.journalEntries?.[entryId]?.clueId === id
+      || state.journalEntries?.[entryId]?.title === TORN_PAGE_DETAILS[id].title);
+    if (pageIndex < 0) return [entryId];
+    const pageId = TORN_PAGES[pageIndex][0];
+    return collected.has(pageId) ? [complete ? "adrian-blackthorn-journal" : pageId] : [];
+  }))];
   next.clues = [...new Set([
     ...state.clues.filter(id => !pageIds.has(id)),
     ...(complete ? ["adrian-blackthorn-journal"] : [...collected]),
@@ -81,7 +92,6 @@ export function reconcileExpansionJournal(state: GameState): GameState {
     } : { ...reward, following: undefined });
   }
   if (complete) {
-    next.memorandaNewEntryIds = (state.memorandaNewEntryIds ?? []).filter(id => !pageIds.has(id));
     next.journalEntries["adrian-blackthorn-journal"] = {
       title: "Adrian Blackthorn's Journal",
       subtitle: "Reconstructed from recovered journal pages.",
