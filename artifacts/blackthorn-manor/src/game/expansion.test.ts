@@ -3,7 +3,7 @@ import test from "node:test";
 import { ITEMS, ROOMS } from "./content";
 import { EXPANSION_ROOMS } from "./expansion-content";
 import { INVESTIGATIONS, investigate } from "./investigations";
-import { createGame, enterRoom, interact, isExitAvailable, loadGame, saveGame, type GameState } from "./engine";
+import { advanceOriginalManorCompletion, createGame, enterRoom, interact, isExitAvailable, loadGame, saveGame, type GameState } from "./engine";
 import { acceptDiscovery, stageDiscoveries } from "./discoveries";
 import { TORN_PAGES } from "./expansion-journal";
 import { isRetiredMemorandaEntry } from "./memoranda-policy";
@@ -49,6 +49,56 @@ test("new rooms have reciprocal routes, all are reachable, and the hall is a dea
   EXPANSION_ROOMS.forEach(room => assert.ok(reached.has(room.id), room.id));
   assert.deepEqual(ROOMS.find(r => r.id === "barricaded-hall")?.exits, ["hidden-passage"]);
   assert.equal(ROOMS.some(r => r.id === "decline-wing"), false);
+});
+
+test("Original Manor completion waits for the full vision route, saves its cards, and returns without ending the run", () => {
+  const oldRandom = Math.random;
+  Math.random = () => 0.99;
+  try {
+    const earlyHall = {
+      ...fresh("hidden-passage"),
+      discoveries: ["hidden-passage-unlocked"],
+    };
+    assert.equal(enterRoom(earlyHall, "barricaded-hall").originalManorCompletionStage, undefined);
+
+    const visionDoneButNotAcknowledged = {
+      ...fresh("hidden-passage"),
+      mysteriousRoomEntered: true,
+      roomEventFlags: ["mysterious-vision-complete"],
+    };
+    assert.equal(enterRoom(visionDoneButNotAcknowledged, "barricaded-hall").originalManorCompletionStage, undefined);
+
+    const ready = {
+      ...fresh("hidden-passage"),
+      mysteriousRoomEntered: true,
+      roomEventFlags: ["mysterious-vision-complete"],
+      discoveries: ["hidden-passage-unlocked"],
+    };
+    const hall = enterRoom(ready, "barricaded-hall");
+    assert.equal(hall.roomId, "barricaded-hall");
+    assert.equal(hall.originalManorCompletionStage, "chapter");
+    assert.equal(hall.phase, "playing");
+    assert.equal(hall.ending, undefined);
+
+    let resumed = reload(hall);
+    assert.equal(resumed.originalManorCompletionStage, "chapter");
+    resumed = advanceOriginalManorCompletion(resumed);
+    assert.equal(resumed.originalManorCompletionStage, "score");
+    resumed = advanceOriginalManorCompletion(resumed);
+    assert.equal(resumed.originalManorCompletionStage, "leaderboard");
+    resumed = advanceOriginalManorCompletion(resumed);
+    assert.equal(resumed.originalManorCompletionStage, undefined);
+    assert.equal(resumed.originalManorCompletionSeen, true);
+    assert.equal(resumed.phase, "playing");
+    resumed = reload(resumed);
+    assert.equal(resumed.originalManorCompletionSeen, true);
+
+    const returnedToPassage = enterRoom(resumed, "hidden-passage");
+    const returnedToHall = enterRoom(returnedToPassage, "barricaded-hall");
+    assert.equal(returnedToHall.originalManorCompletionStage, undefined);
+  } finally {
+    Math.random = oldRandom;
+  }
 });
 
 test("all eleven panel keys and five record cards remain examinable without creating Memoranda entries", () => {

@@ -27,6 +27,18 @@ Adrian Blackthorn's reconstructed journal's supplied Door quote must stand unexp
 
 **How to apply:** The three torn pages can be accepted in any order. Their reconstruction must not explain the quote or unlock further content. The Trophy Room mechanism is the only new investigation that changes progression in the earlier Decline Wing teaser; it does not constrain the separately approved Original Manor room graph.
 
+The Original Manor completion sequence is a chapter boundary, not a game ending. It only follows the completed Mysterious Room vision and accepted Hidden Passage opening when the player enters Barricaded Hall from Hidden Passage; an earlier visit to Barricaded Hall is not completion. Show the chapter record and existing leaderboard as informational views, then return to the same playable run.
+
+**Why:** The user approved an expansion completion sequence while explicitly excluding the true ending and existing game-ending flow.
+
+**How to apply:** Do not set the run to an ending phase, submit the active run as a final leaderboard result, or prevent further exploration. Preserve the barricade as the future-content teaser without explaining what lies beyond it.
+
+The burning vision keeps its existing three illustrations and their order. It should feel like fragmented burning memories through longer holds, soft transitions, drift, smoke, embers, dark distortion, heat shimmer, and an opening warmth pulse—not a video, cinematic, or exposition sequence.
+
+**Why:** The user explicitly requested a stronger vision atmosphere while retaining still artwork and adding no explanatory narrative.
+
+**How to apply:** Keep effects clearly perceptible but preserve legibility and reduced-motion behavior; do not add lore to explain the images.
+
 The approved Original Manor graph makes Ancient Entrance ↔ Secret Tunnel reciprocal. Ritual Chamber is reached from The Sanctuary after the accepted Stone Slab discovery or from Winding Passages after its puzzle is solved. The Mysterious Room stays excluded from the Explorer achievement until its puzzle, Keeper, and True Eye gate is implementable.
 
 **Why:** The user explicitly approved those route and achievement decisions while reviewing the rooms-only phase.

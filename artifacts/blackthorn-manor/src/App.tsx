@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  advanceMysteriousVision, chooseWindingPassage, combatTurn, createGame, enterRoom, getChoiceDiscoveryText, getChoiceDiscoveryTitle, getChoiceReward, getItem, getLeaderboard, getMonster, getRandomWhisper, getWindingPassageInscription,
+  advanceMysteriousVision, advanceOriginalManorCompletion, chooseWindingPassage, combatTurn, createGame, enterRoom, getChoiceDiscoveryText, getChoiceDiscoveryTitle, getChoiceReward, getItem, getLeaderboard, getMonster, getRandomWhisper, getWindingPassageInscription,
   getRoom, interact, isExitAvailable, loadGame, getChoiceFearText, raiseFear, restartGame, saveGame, submitScore, testLuck, getDisplayItem, usePotion,
   beginPendingEncounter, leavePendingEncounter, continueCombatDialogue, getChoiceEncounterMonster, queueLuckEncounter, startWindingPuzzle, type CombatAction, type GameState, type WindingPassageDirection,
 } from '@/game/engine';
@@ -22,6 +22,7 @@ import { Relics } from '@/components/relics';
 import { SurvivalRecord } from '@/components/survival-record';
 import { InvestigationLayer } from '@/components/investigation-layer';
 import { SpecialEventOverlay } from '@/components/special-event-overlay';
+import { OriginalManorCompletion } from '@/components/original-manor-completion';
 import { Memoranda } from '@/components/memoranda';
 import {
   INVESTIGATIONS, investigate, investigationsForRoom,
@@ -797,6 +798,22 @@ Whatever secrets remain within are lost forever.`,
   }
 
   if (!game || !room) return <main className="empty-recovery"><p>The story has slipped out of reach.</p><button className="primary-button" onClick={() => setScreen('title')}>Return to the threshold</button></main>;
+  if (game.originalManorCompletionStage) {
+    return <OriginalManorCompletion
+      stage={game.originalManorCompletionStage}
+      stats={{
+        playerName: game.username,
+        score: game.score,
+        areasExplored: new Set(game.visitedRooms).size,
+        fragmentsRecovered: game.clues.filter(isFamilyFragmentClue).length,
+        fearRemaining: game.fear,
+        monstersDefeated: new Set(game.defeatedMonsters).size,
+      }}
+      leaderboard={leaderboard}
+      onAdvance={() => persist(advanceOriginalManorCompletion(game))}
+      onReturn={() => persist(advanceOriginalManorCompletion(game))}
+    />;
+  }
   if (game.mysteriousVisionStage && game.mysteriousVisionStage !== 'door-confirmation') {
     return <SpecialEventOverlay stage={game.mysteriousVisionStage} onContinue={advanceVision} />;
   }

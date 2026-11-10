@@ -23,6 +23,7 @@ export type GamePhase = "playing" | "combat" | "dead" | "ending";
 export type Ending = "bad" | "good" | "true";
 export type CombatAction = "attack" | "luck" | "item" | "flee";
 export type MysteriousVisionStage = "burning-sensation" | "blackout" | "burned-hallway" | "quarantine-room" | "barricaded-room";
+export type OriginalManorCompletionStage = "chapter" | "score" | "leaderboard";
 
 export type PendingDiscovery = {
   kind: "locked" | "discovery" | "item" | "fragment" | "review" | "examine" | "luck" | "luck-result" | "encounter";
@@ -93,6 +94,8 @@ export type GameState = {
   windingPuzzleStage?: 0 | 1 | 2;
   mysteriousRoomEntered?: boolean;
   mysteriousVisionStage?: MysteriousVisionStage | "door-confirmation";
+  originalManorCompletionStage?: OriginalManorCompletionStage;
+  originalManorCompletionSeen?: boolean;
   journalEntries?: Record<string, JournalEntry>;
   TornJournalPageICollected?: boolean;
   TornJournalPageIICollected?: boolean;
@@ -319,6 +322,13 @@ export function enterRoom(state: GameState, roomId: string): GameState {
   }
   const firstVisit = !state.visitedRooms.includes(roomId);
   const entersMysteriousRoom = roomId === "mysterious-room";
+  const completesOriginalManor = roomId === "barricaded-hall"
+    && state.roomId === "hidden-passage"
+    && Boolean(state.mysteriousRoomEntered)
+    && Boolean(state.roomEventFlags?.includes("mysterious-vision-complete"))
+    && state.discoveries.includes("hidden-passage-unlocked")
+    && !state.originalManorCompletionSeen
+    && !state.originalManorCompletionStage;
   const collapsesKeeperChamber = state.roomId === "keepers-chamber" && roomId === "stone-halls"
     && state.inventory.includes("unknown-key")
     && !(state.collapsedRooms ?? []).includes("keepers-chamber");
@@ -331,6 +341,8 @@ export function enterRoom(state: GameState, roomId: string): GameState {
         ? [...new Set([...(state.collapsedRooms ?? []), ...ORIGINAL_MANOR_ROOM_IDS])]
         : state.collapsedRooms ?? [],
     mysteriousRoomEntered: state.mysteriousRoomEntered || entersMysteriousRoom,
+    originalManorCompletionStage: completesOriginalManor
+      ? "chapter" : state.originalManorCompletionStage,
     windingPuzzleStage: state.roomId === "winding-passages" && roomId !== "winding-passages" && !state.windingPassagesSolved
       ? undefined : state.windingPuzzleStage,
     visitedRooms: firstVisit ? [...state.visitedRooms, roomId] : state.visitedRooms,
@@ -349,6 +361,23 @@ export function enterRoom(state: GameState, roomId: string): GameState {
   }
   if (Math.random() < 0.14 && next.phase === "playing") next = queueLuckEncounter(next);
   return maybeWhisper(next);
+}
+
+export function advanceOriginalManorCompletion(state: GameState): GameState {
+  switch (state.originalManorCompletionStage) {
+    case "chapter":
+      return { ...state, originalManorCompletionStage: "score" };
+    case "score":
+      return { ...state, originalManorCompletionStage: "leaderboard" };
+    case "leaderboard":
+      return {
+        ...state,
+        originalManorCompletionStage: undefined,
+        originalManorCompletionSeen: true,
+      };
+    default:
+      return state;
+  }
 }
 
 type ChoiceEffect = {
