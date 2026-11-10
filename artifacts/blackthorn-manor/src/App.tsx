@@ -604,8 +604,14 @@ Whatever secrets remain within are lost forever.`,
     }
     const next = testLuck(game);
     if (next.lastLuck === game.lastLuck) { notify(next.lastEvent?.message ?? 'Fate is silent.'); return; }
-    const reward = newReward(game, next, '');
-    const dialog = luckResult(game, next, reward);
+    const queuedAfterLuck = game.pendingDiscovery?.kind === 'luck'
+      ? game.pendingDiscovery.following ?? []
+      : [];
+    // testLuck clears pendingLuck, but the active Luck card remains in
+    // pendingDiscovery until its result is staged. Exclude that stale card
+    // while deriving any new item/clue rewards from the Luck outcome.
+    const reward = newReward(game, { ...next, pendingDiscovery: undefined }, '');
+    const dialog = luckResult(game, next, reward, queuedAfterLuck);
     if (dialog.following) dialog.following = dialog.following.map(entry => ({
       ...entry,
       story: entry.clueId === 'hidden-heir-page' ? HIDDEN_HEIR_PAGE_POPUP_TEXT

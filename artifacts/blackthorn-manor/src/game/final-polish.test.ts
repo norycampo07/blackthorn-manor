@@ -69,6 +69,35 @@ test('Luck reward result precedes saved item confirmation and credits exactly on
   assert.equal(taken.score - before.score, 125);
   assert.equal(acceptDiscovery(taken).score, taken.score);
 });
+test('resolving an offered Luck card does not queue that same card again', () => {
+  const before: GameState = {
+    ...createGame('Polish Test'),
+    roomId: 'master-bedroom',
+    luck: 12,
+    pendingLuck: { id: 'bedroom-key', title: 'Floorboard', story: 'A board moves.' },
+    pendingDiscovery: {
+      kind: 'luck', title: 'Floorboard', story: 'A board moves.',
+      following: [{ kind: 'discovery', title: 'Queued clue', clueId: 'queued-clue', story: 'A clue already in the queue.' }],
+    },
+  };
+  const next = random(.01, () => testLuck(before));
+  const item = next.inventory.find(id => !before.inventory.includes(id));
+  const itemReward = item
+    ? { kind: 'item' as const, itemId: item, title: 'ITEM FOUND', story: '' }
+    : undefined;
+  const result = luckResult(before, next, itemReward, before.pendingDiscovery!.following);
+
+  assert.equal(result.kind, 'luck-result');
+  assert.equal(result.following?.some(entry => entry.kind === 'luck'), false);
+  assert.equal(result.following?.[0]?.kind, 'item');
+  assert.equal(result.following?.[1]?.clueId, 'queued-clue');
+
+  const staged = stageDiscoveries(before, next, result);
+  const acceptedResult = acceptDiscovery(staged);
+  assert.equal(acceptedResult.pendingDiscovery?.kind, 'item');
+  const acceptedItem = acceptDiscovery(acceptedResult);
+  assert.equal(acceptedItem.pendingDiscovery?.clueId, 'queued-clue');
+});
 test('survival records have consistent fields and accomplishment counts, without totals', () => {
   const state = { ...createGame('Long Named Heir'), phase: 'ending' as const, ending: 'true' as const,
     visitedRooms: ['front-gate', 'library', 'library'], clues: ['a', 'b', 'crimson-eye-opened', 'red-bottle'],
