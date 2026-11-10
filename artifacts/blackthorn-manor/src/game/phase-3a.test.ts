@@ -26,6 +26,10 @@ test("the Winding Passages scene records its inscription as a Family Fragment", 
   const scene = INVESTIGATIONS.find(entry => entry.id === "winding-passages-arches")!;
   assert.ok(scene);
   assert.equal(scene.hotspots.length, 5);
+  assert.equal(scene.asset, "images/investigate-winding-passages-arches.webp");
+  assert.deepEqual(scene.hotspots.find(hotspot => hotspot.id === "inscription-promised")?.bounds, [16, 17, 19, 10]);
+  assert.deepEqual(scene.hotspots.find(hotspot => hotspot.id === "inscription-nothing")?.bounds, [43, 17, 18, 10]);
+  assert.deepEqual(scene.hotspots.find(hotspot => hotspot.id === "inscription-unbound")?.bounds, [70, 17, 18, 10]);
 
   let state = fresh("winding-passages");
   for (const hotspot of ["inscription-unbound", "inscription-promised", "inscription-nothing"]) {
