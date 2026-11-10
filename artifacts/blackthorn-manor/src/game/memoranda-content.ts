@@ -138,6 +138,19 @@ export function getAuthoredFamilyFragmentMemoranda(clueId: string): AuthoredMemo
   return AUTHORED_FAMILY_FRAGMENT_MEMORANDA[clueId];
 }
 
+/** Match drawer fragment IDs to the journal keys used by the saved new-entry state. */
+export function getFamilyFragmentMemorandaId(
+  clueId: string,
+  entries: Record<string, { category?: string; clueId?: string; title?: string }>,
+): string {
+  const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const storedEntry = Object.entries(entries).find(([, entry]) =>
+    entry.category === "Family Fragments"
+    && (entry.clueId === clueId || Boolean(entry.title && slug(entry.title) === clueId)),
+  );
+  return storedEntry?.[0] ?? `clue:${clueId}`;
+}
+
 export function getAuthoredInvestigationNote(clueId: string): AuthoredInvestigationNote | undefined {
   return AUTHORED_INVESTIGATION_NOTES_BY_CLUE[clueId];
 }

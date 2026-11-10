@@ -27,6 +27,7 @@ function MemorandaSection({ title, entries, unreadEntryIds, onReadEntries, testI
   const entryKey = entryIds.join('|');
   const [sectionOpen, setSectionOpen] = useState(true);
   const [sectionStage, setSectionStage] = useState<GroupStage>('initial');
+  // Expansion is local to this mounted drawer visit; read-state changes only remove the NEW marker.
   const [expandedEntries, setExpandedEntries] = useState<Set<string>>(() => new Set(unread));
   const onReadRef = useRef(onReadEntries);
   const entryNodes = useRef(new Map<string, HTMLElement>());

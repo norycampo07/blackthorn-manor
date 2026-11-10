@@ -29,7 +29,7 @@ import {
   isInvestigationComplete, markInvestigationCompleteIfReady, type InvestigationHotspot,
 } from '@/game/investigations';
 import { cluePresentationKind, isFamilyFragmentClue, isRetiredMemorandaEntry } from '@/game/memoranda-policy';
-import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE, getAuthoredFamilyFragmentMemoranda } from '@/game/memoranda-content';
+import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE, getAuthoredFamilyFragmentMemoranda, getFamilyFragmentMemorandaId } from '@/game/memoranda-content';
 import { HIDDEN_HEIR_PAGE_POPUP_TEXT } from '@/game/luck-events';
 import { isPotionItemId, POTION_ITEM_IDS } from '@/game/potion-drops';
 import { HoverTooltips } from '@/components/hover-tooltips';
@@ -1041,7 +1041,7 @@ Whatever secrets remain within are lost forever.`,
             const isNew = game.pocketsNewItemIds?.includes(item.id) ?? false;
             return <article key={item.id} className={`inventory-item ${used ? 'used' : ''} ${legendary ? 'legendary-item' : ''} ${isNew ? 'inventory-item-new' : ''}`}><div className="inventory-art"><ItemArt id={item.id} /></div><div><b>{item.name}</b>{isNew && <small className="new-item-stamp">NEW</small>}<p>{description}</p>{chargeText && <small className="item-charge">{chargeText}</small>}{used && <small className="used-stamp">USED</small>}{legendary && <small className="legendary-stamp">LEGENDARY</small>}<button className="inventory-examine" aria-label={`Examine ${item.name}`} onClick={() => setDiscoveryDialog({ kind: 'examine', title: 'WHAT YOU CARRY', story: description, itemId: item.id })}>Examine <Eye size={12} /></button>{item.id.endsWith('-potion') && <button className="inventory-examine" disabled={charges === 0} onClick={() => drinkPotion(item.id)}>Use potion</button>}</div></article>;
           }) : <div className="panel-empty">Your pockets are empty.<br />The house has not offered anything yet.</div>}</div> : panel === 'clues' ? <Memoranda
-           fragments={game.clues.filter(isFamilyFragmentClue).map(id => ({ id, title: fragmentDetails(id)?.title ?? pretty(id), subtitle: fragmentDetails(id)?.subtitle, text: fragmentDetails(id)?.text ?? (game.discoveries.length ? 'A fragment preserved from this visit to Blackthorn Manor.' : 'A trace in the family history.') }))}
+            fragments={game.clues.filter(isFamilyFragmentClue).map(id => ({ id: getFamilyFragmentMemorandaId(id, game.journalEntries ?? {}), title: fragmentDetails(id)?.title ?? pretty(id), subtitle: fragmentDetails(id)?.subtitle, text: fragmentDetails(id)?.text ?? (game.discoveries.length ? 'A fragment preserved from this visit to Blackthorn Manor.' : 'A trace in the family history.') }))}
             notes={journal.filter(([, entry]) => entry.category === 'Investigation Notes' && !isRetiredMemorandaEntry(entry)).map(([id, entry]) => ({ id, title: entry.title, subtitle: entry.subtitle, text: entry.text }))}
             unreadEntryIds={game.memorandaNewEntryIds ?? []}
             onReadEntries={markMemorandaEntriesRead}

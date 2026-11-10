@@ -4,6 +4,7 @@ import {
   AUTHORED_FAMILY_FRAGMENT_MEMORANDA,
   AUTHORED_INVESTIGATION_NOTES_BY_CLUE,
   getAuthoredFamilyFragmentMemoranda,
+  getFamilyFragmentMemorandaId,
 } from "./memoranda-content";
 import { cluePresentationKind, isFamilyFragmentClue, isRetiredMemorandaEntry } from "./memoranda-policy";
 
@@ -27,6 +28,18 @@ test("authored Family Fragments keep stable clue IDs", () => {
     assert.equal(isRetiredMemorandaEntry({ title, clueId }), false, clueId);
     assert.equal(isFamilyFragmentClue(clueId), true, clueId);
   }
+});
+
+test("Family Fragment drawer IDs use saved journal keys so unread entries expand", () => {
+  const entries = {
+    "winding-passages-arches:passage-inscription": {
+      title: "Passage Inscription",
+      category: "Family Fragments",
+      clueId: "passage-inscription",
+    },
+  };
+  assert.equal(getFamilyFragmentMemorandaId("passage-inscription", entries), "winding-passages-arches:passage-inscription");
+  assert.equal(getFamilyFragmentMemorandaId("blackthorn-fall", {}), "clue:blackthorn-fall");
 });
 
 test("Original Manor Investigation Notes are authored and stay out of Family Fragments", () => {
