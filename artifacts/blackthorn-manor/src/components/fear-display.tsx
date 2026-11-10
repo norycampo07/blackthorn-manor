@@ -3,6 +3,7 @@ import './fear-display.css';
 
 const TILT = [-6, 4, -2, 7, -4, 3, -7, 2, 5, -3];
 const BLINK = [0.4, 2.1, 3.7, 1.2, 4.6, 2.8, 0.9, 3.3, 5.2, 1.7];
+const PERIOD = [6.1, 7.7, 5.8, 8.3, 7.1, 6.7, 9.2, 7.4, 8.7, 6.4];
 
 export function FearDisplay({ fear, className = '' }: { fear: number; className?: string }) {
   const gradientId = useId();
@@ -14,14 +15,16 @@ export function FearDisplay({ fear, className = '' }: { fear: number; className?
         {Array.from({ length: 10 }, (_, i) => {
           const eye = i < level;
           return (
-            <span key={i} className={`fd-cell ${eye ? 'fd-eye-cell' : 'fd-flame-cell'}`} style={{ '--tilt': `${TILT[i]}deg`, '--blink': `${BLINK[i]}s` } as React.CSSProperties}>
+            <span key={i} className={`fd-cell ${eye ? 'fd-eye-cell' : 'fd-flame-cell'}`} style={{ '--tilt': `${TILT[i]}deg`, '--blink': `${BLINK[i]}s`, '--blink-period': `${PERIOD[i]}s` } as React.CSSProperties}>
               {eye ? (
-                <svg viewBox="0 0 32 20" className="fd-eye">
-                  <path className="fd-sclera" d="M1 10 Q16 -3 31 10 Q16 23 1 10Z" />
-                  <circle className="fd-iris" cx="16" cy="10" r="6.4" />
-                  <ellipse className="fd-pupil" cx="16" cy="10" rx="1.3" ry="5.6" />
-                  <circle cx="18.4" cy="7.4" r="1" fill="#f3e6c4" opacity=".7" />
-                  <path className="fd-lid" d="M1 10 Q16 -3 31 10 Q16 -3 1 10Z" />
+                <svg viewBox="0 0 32 28" className="fd-eye">
+                  <g className="fd-eye-shape">
+                    <ellipse className="fd-sclera" cx="16" cy="14" rx="13" ry="12" />
+                    <path className="fd-veins" d="M4 10l5 2-1-5m1 5 3 2M27 8l-4 4 3 2m-3-2-3 1M6 21l5-3 1 4m-1-4 3-1M26 21l-4-3 1 5" />
+                    <circle className="fd-iris" cx="16" cy="14" r="6.4" />
+                    <ellipse className="fd-pupil" cx="16" cy="14" rx="1.4" ry="5.6" />
+                    <circle cx="18.4" cy="11.4" r="1" fill="#f3e6c4" opacity=".7" />
+                  </g>
                 </svg>
               ) : (
                 <svg viewBox="0 0 16 26" className="fd-flame">

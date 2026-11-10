@@ -223,7 +223,7 @@ export const MONSTERS: Monster[] = [
   { id: "shadow-hound", name: "Shadow Hound", skill: 8, stamina: 10, description: "A dog-shaped absence with too many joints.", fearAttack: 1, special: "Fast strikes: it may attack twice after a successful pounce." },
   { id: "bat-swarm", name: "Bat Swarm", skill: 6, stamina: 9, description: "A storm of wings, each one whispering a different name.", fearAttack: 1, special: "Multiple attacks: a cloud of wings can land a second blow." },
   { id: "hanging-lady", name: "The Hanging Lady", skill: 8, stamina: 11, description: "She hangs without a rope, turning slowly toward the sound of your pulse.", fearAttack: 2, special: "Fear damage: her gaze steals courage before it touches flesh." },
-  { id: "lord-blackthorn", name: "Lord Blackthorn", skill: 9, stamina: 12, description: "A pale man in an immaculate coat. His shadow wears a crown of horns.", fearAttack: 2, special: "Two phases: the human lord becomes a demon when wounded." },
+  { id: "lord-blackthorn", name: "Lord Blackthorn", skill: 9, stamina: 15, description: "A pale man in an immaculate coat. His shadow wears a crown of horns.", fearAttack: 2, special: "Two phases: the human lord becomes a demon when wounded." },
 ];
 
 export const WHISPERS = [

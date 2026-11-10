@@ -111,15 +111,32 @@ test("passive dodge avoids damage without spending Luck or extra clicks", () => 
 });
 test("boss phases, item weaknesses and endings remain intact", () => {
   const state = startCombat({ ...createGame("Test Heir"), inventory: ["blackthorn-dagger", "clear-potion", "ancient-diary", "family-seal-ring", "red-gem"], itemCharges: { "clear-potion": 1 }, fear: 2 }, "lord-blackthorn");
+  assert.equal(state.combat!.enemyStamina, 15);
+  assert.equal(state.combat!.enemyMaxStamina, 15);
   const holy = combatTurn(state, "item", "clear-potion");
-  assert.equal(holy.combat!.enemyStamina, 5); assert.equal(holy.fear, 1);
-  const demon = random(0.99, () => combatTurn(holy, "item", "blackthorn-dagger"));
+  assert.equal(holy.combat!.enemyStamina, 14); assert.equal(holy.fear, 1);
+  let demon = holy;
+  for (let i = 0; i < 4 && demon.combat?.enemyPhase === "human"; i++) {
+    demon = random(0.99, () => combatTurn(acknowledged(demon), "item", "blackthorn-dagger"));
+  }
   assert.equal(demon.combat!.enemyPhase, "demon"); assert.equal(demon.combat!.enemyMaxStamina, 10);
   assert.ok(demon.combat!.dialogue?.includes("Please..."));
   let ending = random(0.99, () => combatTurn(acknowledged(demon), "item", "blackthorn-dagger"));
   ending = random(0.99, () => combatTurn(acknowledged(ending), "item", "blackthorn-dagger"));
   assert.equal(ending.ending, "true"); assert.equal(ending.lastCombatDialogue, "I was too late...");
   assert.ok(!combatDialogue("shadow-hound", "human", "start").includes('"'));
+});
+test("loading an older human-phase fight preserves its health instead of refilling it", () => {
+  const old = startCombat(createGame("Existing Heir"), "lord-blackthorn");
+  old.combat = { ...old.combat!, enemyStamina: 3, enemyMaxStamina: 6 };
+  saveGame(old);
+  assert.equal(loadGame()!.combat!.enemyStamina, 3);
+  assert.equal(loadGame()!.combat!.enemyMaxStamina, 6);
+  // Very old saves did not store their maximum; six was the old human-phase cap.
+  Reflect.deleteProperty(old.combat, "enemyMaxStamina");
+  saveGame(old);
+  assert.equal(loadGame()!.combat!.enemyStamina, 3);
+  assert.equal(loadGame()!.combat!.enemyMaxStamina, 6);
 });
 test("a fatal victory still preserves the enemy's final words before death", () => {
   const state = startCombat({ ...createGame("Test Heir"), inventory: ["blackthorn-dagger"], fear: 9 }, "hanging-lady");

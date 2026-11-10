@@ -44,3 +44,15 @@ Encounter introductions stay in the room as an overlay: leave the status rail vi
 **Why:** The user wants the monster to feel present in the room, not like a separate page, while preserving the existing manor layout and explicit combat choice.
 
 **How to apply:** Keep encounter art contain-fit and non-interactive, avoid a floating framed dialog, and reserve the bottom of the narrow encounter rail for its two actions. Use the real room-art and sidebar containers rather than a second viewport grid: duplicated geometry drifted at responsive breakpoints. Page only on measured rendered-text overflow, after fonts and resizing; character budgets created unnecessary paging and empty space.
+
+Battle presentation separates player information on the left, the monster/art/combat log/HP in the center, and the current interaction on the right. Maximum HP determines track length; do not normalize every creature to an equally long bar.
+
+**Why:** The user wants “Me / Monster / Current interaction” to be immediately understandable, and stronger creatures to look more substantial without duplicating combat events in the dialogue area.
+
+**How to apply:** Keep outcomes in the central log, contain-fit full monster illustrations, and preserve a common HP-length scale. The shared FEAR display uses ten positions in one row.
+
+When maximum health tuning changes, ongoing saved fights retain their saved current and maximum HP; new encounters use the new values.
+
+**Why:** Refilling or resetting a fight on load would erase damage already earned by the player.
+
+**How to apply:** Preserve explicit saved combat health and use historical defaults for older saves missing their maximum, rather than silently applying new encounter tuning.

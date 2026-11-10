@@ -23,7 +23,6 @@ export function CombatControls({ game, running, guided, onAttack, onPause, onIte
   const monster = getMonster(combat.monsterId);
   const queue = combat.dialogueQueue ?? [];
   const speaking = queue.length > 0;
-  const out = combat.outcome;
   const started = combat.round > 0;
   const openItems = () => {
     if (running) onPause();
@@ -34,7 +33,7 @@ export function CombatControls({ game, running, guided, onAttack, onPause, onIte
   return (
     <div className="cc-root">
       <div className="eyebrow">{speaking ? speaker : 'Your next breath'}</div>
-      <h2>{speaking ? 'It speaks.' : combat.enemyStamina === 0 ? 'It falls still.' : running ? 'The fight is on.' : 'What will you do?'}</h2>
+      <h2>{speaking ? 'It speaks.' : combat.enemyStamina === 0 ? 'It falls still.' : 'What will you do?'}</h2>
 
       {speaking ? (
         <div className="cc-speech" aria-live="polite" data-testid="text-combat-dialogue">
@@ -43,13 +42,6 @@ export function CombatControls({ game, running, guided, onAttack, onPause, onIte
         </div>
       ) : (
         <>
-          {out && (
-            <div key={combat.round} className="cc-outcome" aria-live="polite">
-              <h3>{out.heading}</h3>
-              <p>{out.detail}</p>
-            </div>
-          )}
-          {combat.pauseReason && !running && <p className="cc-pause-reason">{combat.pauseReason}</p>}
           <div className="cc-actions">
             {running ? (
               <>

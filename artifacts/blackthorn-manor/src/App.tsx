@@ -14,7 +14,7 @@ import { ItemArt } from '@/components/item-art';
 import { CombatControls } from '@/components/combat-controls';
 import { BattleScene } from '@/components/battle-scene';
 import { EncounterArtwork, EncounterScene } from '@/components/encounter-scene';
-import { FearDisplay } from '@/components/fear-display';
+import { PlayerStatusRail } from '@/components/player-status-rail';
 import { defeatNarrative } from '@/game/combat-lore';
 import { luckResult } from '@/game/luck-presentation';
 import { LuckCinematic } from '@/components/luck-cinematic';
@@ -890,16 +890,7 @@ Whatever secrets remain within are lost forever.`,
         <div className="top-actions"><button onClick={() => setSoundEnabled(value => !value)} aria-label={soundEnabled ? 'Mute audio cues' : 'Enable audio cues'}>{soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}<span>Sound</span></button><button onClick={save} aria-label="Save progress"><Save size={16} /><span>Save</span></button><button onClick={load} aria-label="Load saved game"><BookOpen size={16} /><span>Load</span></button><button onClick={restart} aria-label="Restart story"><ArrowLeft size={16} /><span>Restart</span></button></div>
       </header>
       <div className={`game-grid ${encounterIntro ? 'encounter-layout' : ''}`}>
-        <aside className="character-rail" inert={encounterIntro} aria-hidden={encounterIntro || undefined}>
-          <div className="rail-heading"><span>THE HEIR</span><span className="tiny-rule" /></div>
-          <div className="heir-initial">{game.username.slice(0, 1).toUpperCase()}</div><h2>{game.username}</h2><p className="heir-kicker">RETURNED BLOODLINE</p>
-          <div className="stat-block" {...tooltip(TOOLTIPS.stamina)} tabIndex={0}><div className="stat-label"><span><Heart size={14} /> STAMINA</span><b>{game.stamina} / {game.maxStamina ?? 25}</b></div><div className="pip-row">{Array.from({ length: Math.ceil((game.maxStamina ?? 25) / 2.5) }, (_, index) => <i className={index < Math.ceil(game.stamina / ((game.maxStamina ?? 25) / Math.ceil((game.maxStamina ?? 25) / 2.5))) ? 'pip filled' : 'pip'} key={index} />)}</div></div>
-          <div className="stat-block" {...tooltip(TOOLTIPS.skill)} tabIndex={0}><div className="stat-label"><span><Swords size={14} /> SKILL</span><b>{game.skill} / {game.maxSkill ?? 10}</b></div><div className="strength-dash"><i style={{ width: `${Math.min(100, (game.skill / (game.maxSkill ?? 10)) * 100)}%` }} /></div></div>
-          <div className="stat-block" {...tooltip(TOOLTIPS.luck)} tabIndex={0}><div className="stat-label"><span><Sparkles size={14} /> LUCK</span><b>{game.luck}</b></div><div className="strength-dash luck-track"><i style={{ width: `${Math.min(100, game.luck * 10)}%` }} /></div></div>
-          <div className="stat-block score-stat" {...tooltip(TOOLTIPS.score)} tabIndex={0}><div className="stat-label"><span>HOUSE SCORE</span><b>{game.score.toLocaleString()}</b></div></div>
-           <FearDisplay fear={game.fear} />
-          <div className="rail-counts">{room.id !== 'mysterious-room' && <button onClick={() => openPanel('map')}><Compass size={15} /><span>AREAS EXPLORED</span><b>{new Set(game.visitedRooms).size}</b></button>}<div className="rail-info"><Swords size={15} /><span>ENEMIES DEFEATED</span><b>{game.defeatedMonsters.length}</b></div><button onClick={() => setPanel('achievements')}><BadgeCheck size={15} /><span>Achievements</span><b>{game.achievements.length}</b></button><button {...tooltip(TOOLTIPS.testLuck)} onClick={useLuck}><Sparkles size={15} /><span>Test luck</span><b>{game.luck}</b></button></div>
-        </aside>
+        <PlayerStatusRail game={game} inactive={encounterIntro} onMap={() => openPanel('map')} onAchievements={() => setPanel('achievements')} onTestLuck={useLuck} />
 
         <section className="story-column">
           <div className="room-image"><RoomArt key={room.id} id={room.id} /><div className="room-image-overlay" /><div className="room-image-label"><span>BLACKTHORN ESTATE</span><span>—</span><span>{room.atmosphere.toUpperCase()}</span></div>{room.id !== 'mysterious-room' && <button inert={encounterIntro} className={`map-trigger ${!guidance.mapOpened ? 'guidance-glow' : ''}`} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map size={15} /> Manor map</button>}{encounterIntro && game.pendingEncounter && <EncounterArtwork monsterId={game.pendingEncounter.monsterId} />}</div>

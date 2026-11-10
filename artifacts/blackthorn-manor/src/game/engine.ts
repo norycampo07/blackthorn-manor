@@ -814,11 +814,10 @@ export function beginPendingEncounter(state: GameState): GameState {
 export function startCombat(state: GameState, monsterId: string): GameState {
   const monster = monsterById(monsterId);
   if (!monster || state.phase === "dead" || state.phase === "ending") return state;
-  const boss = monsterId === "lord-blackthorn";
   const combat: Combat = {
     monsterId,
-    enemyStamina: boss ? 6 : monster.stamina,
-    enemyMaxStamina: boss ? 6 : monster.stamina,
+    enemyStamina: monster.stamina,
+    enemyMaxStamina: monster.stamina,
     enemySkill: monster.skill,
     enemyPhase: "human",
     log: [`${monster.name} blocks your way. ${monster.description}`],
@@ -1230,6 +1229,8 @@ export function loadGame(): GameState | null {
       pocketsNewItemIds: Array.isArray(parsed.pocketsNewItemIds) ? parsed.pocketsNewItemIds : [],
       investigationProgress: parsed.investigationProgress ?? {},
       journalEntries: parsed.journalEntries ?? {},
+      // Retain an ongoing fight's saved HP. Missing maxima belong to legacy fights,
+      // whose human Blackthorn phase used six HP; new fights use the current definition.
       combat: parsed.combat ? { ...parsed.combat, enemyMaxStamina: parsed.combat.enemyMaxStamina ?? (parsed.combat.enemyPhase === "demon" ? 10 : parsed.combat.monsterId === "lord-blackthorn" ? 6 : getMonster(parsed.combat.monsterId)?.stamina ?? parsed.combat.enemyStamina),
         dialogueMilestones: parsed.combat.dialogueMilestones ?? [], dialogue: parsed.combat.dialogue ?? combatDialogue(parsed.combat.monsterId, parsed.combat.enemyPhase, "start") } : undefined,
     });
