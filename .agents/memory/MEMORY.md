@@ -16,3 +16,4 @@
 - [Lore foundation and preservation](lore-foundation-rules.md) — use the adopted narrative foundation for new content, but preserve existing text unless explicitly selected for revision.
 - [Memoranda reading state](memoranda-reading-state.md) — keep newly acquired entries expanded for the whole drawer visit; collapse them when the drawer closes.
 - [Potion economy](potion-economy-review.md) — use the approved global 40/30/20/10 potion weights; all potion rewards stack and random drops allow owned types.
+- [Lead chapter ownership](lead-system-chapter-ownership.md) — Memoranda chapter assignment can differ from Map Drawer room regions; use the user's clarified grouping for Lead classification.
