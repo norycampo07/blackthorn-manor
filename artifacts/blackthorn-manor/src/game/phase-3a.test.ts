@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { advanceMysteriousVision, chooseWindingPassage, createGame, enterRoom, isExitAvailable, type GameState } from "./engine";
+import { advanceMysteriousVision, chooseWindingPassage, createGame, enterRoom, isExitAvailable, isRoomCollapsed, type GameState } from "./engine";
 import { acceptDiscovery } from "./discoveries";
 import { investigate, INVESTIGATIONS } from "./investigations";
 import { isMapDrawerRoomDiscovered } from "./map-navigation";
@@ -104,7 +104,7 @@ test("Effigy rewards preserve the Family Fragment and Investigation Note categor
   assert.equal(state.journalEntries?.[`${scene.id}:skull`].category, "Investigation Notes");
 });
 
-test("entering the Mysterious Room seals Original Manor routes, then Awakening returns the player to Trophy Room", () => {
+test("Mysterious Room collapse is temporary, includes Ritual Chamber, and ends on transfer", () => {
   let state: GameState = {
     ...fresh("winding-passages"),
     windingPassagesSolved: true,
@@ -114,7 +114,10 @@ test("entering the Mysterious Room seals Original Manor routes, then Awakening r
   assert.equal(isExitAvailable(state, "mysterious-room"), true);
   state = enterRoom(state, "mysterious-room");
   assert.equal(state.mysteriousRoomEntered, true);
-  assert.ok((state.collapsedRooms ?? []).includes("stone-halls"));
+  assert.deepEqual(state.collapsedRooms, []);
+  assert.equal(isRoomCollapsed(state, "stone-halls"), true);
+  assert.equal(isRoomCollapsed(state, "ritual-chamber"), true);
+  assert.equal(isRoomCollapsed(state, "mysterious-room"), false);
   assert.equal(isExitAvailable(state, "winding-passages"), false);
 
   state = { ...state, mysteriousVisionStage: "burning-sensation" };
@@ -128,6 +131,12 @@ test("entering the Mysterious Room seals Original Manor routes, then Awakening r
   assert.equal(state.fear, 0);
   assert.equal(state.maxStamina, 30);
   assert.equal(state.maxSkill, 12);
+  assert.equal(isRoomCollapsed(state, "stone-halls"), false);
+  assert.equal(isRoomCollapsed(state, "ritual-chamber"), false);
+  assert.equal(
+    isExitAvailable({ ...state, roomId: "winding-passages", windingPassagesSolved: true }, "ritual-chamber"),
+    true,
+  );
   state = acceptAll(state);
   assert.ok(state.discoveries.includes("hidden-passage-unlocked"));
   assert.ok(isMapDrawerRoomDiscovered(state, "hidden-passage"));

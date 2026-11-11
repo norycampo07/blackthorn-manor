@@ -15,7 +15,7 @@ import { INVESTIGATIONS, migrateInvestigationJournal, type JournalEntry } from "
 import { reconcileExpansionJournal } from "./expansion-journal";
 import { DISCOVERY_ONLY_CLUES, INVESTIGATION_NOTE_CLUES } from "./memoranda-policy";
 import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE, getAuthoredFamilyFragmentMemoranda } from "./memoranda-content";
-import { MYSTERIOUS_ROOM_GATE, ORIGINAL_MANOR_ROOM_IDS } from "./original-manor-content";
+import { MYSTERIOUS_ROOM_COLLAPSE_ROOM_IDS, MYSTERIOUS_ROOM_GATE } from "./original-manor-content";
 import { WINDING_EQUIPMENT, WINDING_MONSTERS } from "./encounters";
 import { drawRandomPotion, isPotionItemId } from "./potion-drops";
 
@@ -291,10 +291,18 @@ export function getRoom(roomId: string): Room | undefined {
   return roomById(roomId);
 }
 
+/** Persistent Keeper's Chamber collapse plus the temporary Mysterious Room lock. */
+export function isRoomCollapsed(state: GameState, roomId: string): boolean {
+  return (state.collapsedRooms ?? []).includes(roomId)
+    || (state.roomId === "mysterious-room"
+      && (MYSTERIOUS_ROOM_COLLAPSE_ROOM_IDS as readonly string[]).includes(roomId));
+}
+
 export function isExitAvailable(state: GameState, roomId: string): boolean {
   const current = roomById(state.roomId);
   if (!current?.exits.includes(roomId)) return false;
-  if (state.mysteriousRoomEntered && ORIGINAL_MANOR_ROOM_IDS.includes(roomId)) return false;
+  if (state.roomId === "mysterious-room"
+    && (MYSTERIOUS_ROOM_COLLAPSE_ROOM_IDS as readonly string[]).includes(roomId)) return false;
   if (roomId === "keepers-chamber" && state.roomId !== "keepers-chamber"
     && !state.visitedRooms.includes("keepers-chamber")
     && !state.discoveries.includes("keeper-chamber-opened")) return false;
@@ -337,9 +345,7 @@ export function enterRoom(state: GameState, roomId: string): GameState {
     roomId,
     collapsedRooms: collapsesKeeperChamber
       ? [...new Set([...(state.collapsedRooms ?? []), "keepers-chamber"])]
-      : entersMysteriousRoom
-        ? [...new Set([...(state.collapsedRooms ?? []), ...ORIGINAL_MANOR_ROOM_IDS])]
-        : state.collapsedRooms ?? [],
+      : state.collapsedRooms ?? [],
     mysteriousRoomEntered: state.mysteriousRoomEntered || entersMysteriousRoom,
     originalManorCompletionStage: completesOriginalManor
       ? "chapter" : state.originalManorCompletionStage,
@@ -1308,10 +1314,9 @@ export function loadGame(): GameState | null {
       luckEventsSeen: Array.isArray(parsed.luckEventsSeen) ? parsed.luckEventsSeen : [],
       knownLockedChoices: Array.isArray(parsed.knownLockedChoices) ? parsed.knownLockedChoices : [],
       collapsedRooms: Array.isArray(parsed.collapsedRooms)
-        ? [...new Set([
-          ...parsed.collapsedRooms.filter(id => id !== "keepers-chamber" || parsed.inventory.includes("unknown-key")),
-          ...((parsed.mysteriousRoomEntered || parsed.roomId === "mysterious-room") ? ORIGINAL_MANOR_ROOM_IDS : []),
-        ])]
+        ? [...new Set(parsed.collapsedRooms.filter(id =>
+          (id === "keepers-chamber" && parsed.inventory.includes("unknown-key"))
+          || !(MYSTERIOUS_ROOM_COLLAPSE_ROOM_IDS as readonly string[]).includes(id)))]
         : [],
       roomEventFlags: Array.isArray(parsed.roomEventFlags) ? parsed.roomEventFlags : [],
       windingPassagesSolved: parsed.windingPassagesSolved === true,

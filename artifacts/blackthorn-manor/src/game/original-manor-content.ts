@@ -310,5 +310,11 @@ export const MYSTERIOUS_ROOM_GATE = {
   trueEyeItemId: "true-eye",
 } as const;
 
-/** Room IDs in the Original Manor expansion, used for its one-way ending boundary. */
+/** Room IDs registered as part of the Original Manor expansion. */
 export const ORIGINAL_MANOR_ROOM_IDS = ORIGINAL_MANOR_ROOMS.map(room => room.id);
+
+/** Rooms temporarily marked collapsed while the player is inside the Mysterious Room. */
+export const MYSTERIOUS_ROOM_COLLAPSE_ROOM_IDS = [
+  ...ORIGINAL_MANOR_ROOM_IDS.filter(roomId => roomId !== "mysterious-room"),
+  "ritual-chamber",
+] as const;

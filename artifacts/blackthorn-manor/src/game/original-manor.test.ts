@@ -10,6 +10,7 @@ import {
   getItem,
   interact,
   isExitAvailable,
+  isRoomCollapsed,
   loadGame,
   raiseFear,
   saveGame,
@@ -183,6 +184,32 @@ test("legacy saves with an early Keeper's Chamber collapse reopen it unless the 
   assert.ok(!migrated.collapsedRooms?.includes("keepers-chamber"));
   assert.ok(migrated.roomEventFlags?.includes("caretaker-sighting-1"));
   assert.ok(migrated.discoveries.includes("ancient-entrance-upper-walkways"));
+});
+
+test("legacy Mysterious Room collapse is removed outside the room and preserves Keeper's Chamber state", () => {
+  let state = fresh("trophy-room");
+  state = {
+    ...state,
+    mysteriousRoomEntered: true,
+    inventory: ["unknown-key"],
+    collapsedRooms: ["stone-halls", "winding-passages", "ritual-chamber", "keepers-chamber"],
+  };
+  assert.equal(saveGame(state), true);
+
+  const restored = loadGame()!;
+  assert.deepEqual(restored.collapsedRooms, ["keepers-chamber"]);
+  assert.equal(isRoomCollapsed(restored, "ritual-chamber"), false);
+  assert.equal(saveGame({ ...restored, roomId: "mysterious-room" }), true);
+  const resumedInside = loadGame()!;
+  assert.equal(resumedInside.roomId, "mysterious-room");
+  assert.deepEqual(resumedInside.collapsedRooms, ["keepers-chamber"]);
+  assert.equal(isRoomCollapsed(resumedInside, "ritual-chamber"), true);
+  assert.equal(isExitAvailable(resumedInside, "winding-passages"), false);
+  assert.equal(isRoomCollapsed({ ...resumedInside, roomId: "trophy-room" }, "ritual-chamber"), false);
+  assert.equal(
+    isExitAvailable({ ...resumedInside, roomId: "winding-passages", windingPassagesSolved: true }, "ritual-chamber"),
+    true,
+  );
 });
 
 test("Phase 2 actions use the common Fear and Luck reward flows", () => {

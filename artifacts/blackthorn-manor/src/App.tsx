@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   advanceMysteriousVision, advanceOriginalManorCompletion, chooseWindingPassage, combatTurn, createGame, enterRoom, getChoiceDiscoveryText, getChoiceDiscoveryTitle, getChoiceReward, getItem, getLeaderboard, getMonster, getRandomWhisper, getWindingPassageInscription,
-  getRoom, interact, isExitAvailable, loadGame, getChoiceFearText, raiseFear, restartGame, saveGame, submitScore, testLuck, getDisplayItem, usePotion,
+  getRoom, interact, isExitAvailable, isRoomCollapsed, loadGame, getChoiceFearText, raiseFear, restartGame, saveGame, submitScore, testLuck, getDisplayItem, usePotion,
   beginPendingEncounter, leavePendingEncounter, continueCombatDialogue, getChoiceEncounterMonster, queueLuckEncounter, startWindingPuzzle, type CombatAction, type GameState, type WindingPassageDirection,
 } from '@/game/engine';
 import { ITEM_LOCK_MESSAGES, ROOMS, type StoryChoice } from '@/game/content';
@@ -968,7 +968,7 @@ Whatever secrets remain within are lost forever.`,
               const discovered = game.visitedRooms.includes(target.id);
               const known = isMapDrawerRoomDiscovered(game, target.id);
               const concealed = HIDDEN_ROOM_IDS.has(target.id) && !known;
-              const collapsed = (game.collapsedRooms ?? []).includes(target.id);
+              const collapsed = isRoomCollapsed(game, target.id);
               return <button key={target.id} data-room-id={target.id} disabled={!isExitAvailable(game, target.id)} aria-label={collapsed ? `${target.title}, collapsed` : concealed ? 'Hidden room' : undefined} className={`map-room map-node node-${index} ${discovered ? 'visited' : 'unexplored'} ${known && !discovered ? 'revealed' : ''} ${concealed ? 'hidden-room' : ''} ${collapsed ? 'collapsed' : ''}`} onClick={() => moveTo(target.id)} title={miniMapTooltip(target.id, room.id, known)}>{known ? target.title.toUpperCase() : 'UNKNOWN'}{concealed && <EyeOff className="map-hidden-icon" size={10} aria-label="Hidden room" />}{collapsed && <Ban className="map-collapsed-icon" size={11} aria-label="Collapsed room" />}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</button>;
             })}
           </div>
@@ -990,7 +990,7 @@ Whatever secrets remain within are lost forever.`,
                 const visited = game.visitedRooms.includes(target.id);
                 const known = isMapDrawerRoomDiscovered(game, target.id);
                 const concealed = HIDDEN_ROOM_IDS.has(target.id) && !known;
-                const collapsed = (game.collapsedRooms ?? []).includes(target.id);
+                const collapsed = isRoomCollapsed(game, target.id);
                 return <button key={target.id} disabled={!isExitAvailable(game, target.id)} aria-label={collapsed ? `${target.title}, collapsed` : concealed ? 'Hidden room' : undefined} className={`map-room map-node map-overflow-room ${visited ? 'visited' : 'unexplored'} ${known && !visited ? 'revealed' : ''} ${concealed ? 'hidden-room' : ''} ${collapsed ? 'collapsed' : ''}`} onClick={() => moveTo(target.id)} title={miniMapTooltip(target.id, room.id, known)}>
                   {known ? target.title.toUpperCase() : 'UNKNOWN'}{concealed && <EyeOff className="map-hidden-icon" size={10} aria-label="Hidden room" />}{collapsed && <Ban className="map-collapsed-icon" size={11} aria-label="Collapsed room" />}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}
                 </button>;
@@ -1021,7 +1021,7 @@ Whatever secrets remain within are lost forever.`,
                   const visited = game.visitedRooms.includes(entry.id);
                   const current = game.roomId === entry.id;
                   const discovered = isMapDrawerRoomDiscovered(game, entry.id);
-                  const collapsed = (game.collapsedRooms ?? []).includes(entry.id);
+                  const collapsed = isRoomCollapsed(game, entry.id);
                   return <button key={entry.id} disabled={!available && !current} className={`full-map-room ${visited ? 'visited' : ''} ${current ? 'here' : ''} ${collapsed ? 'collapsed' : ''}`} onClick={() => current ? closePanel() : moveTo(entry.id)}><b>{entry.title}{collapsed ? <Ban size={13} aria-label="Collapsed" style={{ marginLeft: 8 }} /> : locks.some(lock => lock.roomId === entry.id) && <KeyRound size={13} aria-label="Known locked interaction" style={{ marginLeft: 8 }} />}</b><small>{current ? 'YOU ARE HERE' : collapsed ? 'COLLAPSED' : available ? 'PASSAGE OPEN' : visited ? 'NO OPEN PASSAGE' : discovered ? 'PASSAGE FOUND' : 'UNREVEALED'}</small></button>;
                 })}
               </div>
