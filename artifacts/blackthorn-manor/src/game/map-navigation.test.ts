@@ -60,7 +60,7 @@ test("known secret routes reveal by their existing clue or unlock without exposi
     clues: ["hollow-library-wall"],
   });
   const libraryDrawer = getProgressiveMapDrawer(library);
-  assert.ok(libraryDrawer.regions.find(region => region.id === "below-the-manor")?.rooms.some(room => room.id === "secret-tunnel"));
+  assert.ok(libraryDrawer.regions.find(region => region.id === "blackthorn-wing")?.rooms.some(room => room.id === "secret-tunnel"));
   assert.ok(!libraryDrawer.regions.flatMap(region => region.rooms).some(room => room.id === "ritual-chamber"));
 
   const trophy = stateAt("trophy-room", {
@@ -69,8 +69,9 @@ test("known secret routes reveal by their existing clue or unlock without exposi
   });
   const trophyDrawer = getProgressiveMapDrawer(trophy);
   const knownIds = trophyDrawer.regions.flatMap(region => region.rooms.map(room => room.id));
-  assert.equal(trophyDrawer.regions.find(region => region.id === "decline-wing")?.title, "Decline Wing");
-  assert.deepEqual(trophyDrawer.regions.find(region => region.id === "decline-wing")?.rooms.map(room => room.id), ["trophy-room", "hidden-passage"]);
+  assert.ok(trophyDrawer.regions.find(region => region.id === "blackthorn-wing")?.rooms.some(room => room.id === "trophy-room"));
+  assert.ok(trophyDrawer.regions.find(region => region.id === "blackthorn-wing")?.rooms.some(room => room.id === "hidden-passage"));
+  assert.equal(trophyDrawer.regions.some(region => region.id === "decline-wing"), false);
   assert.ok(knownIds.includes("hidden-passage"));
   assert.ok(!knownIds.includes("barricaded-hall"));
   assert.ok(!knownIds.includes("tower-observatory"));
@@ -91,6 +92,22 @@ test("Tower Observatory stays out of the Map Drawer, even in saves that visited 
   const towerDrawer = getProgressiveMapDrawer(oldSaveInTower);
   assert.equal(towerDrawer.unmappedCurrentRoom, true);
   assert.deepEqual(towerDrawer.unmappedExits.map(room => room.id), ["master-bedroom", "nursery"]);
+});
+
+test("updated Map Drawer regions place the five rooms in their chapter groups", () => {
+  const state = stateAt("ritual-chamber", {
+    visitedRooms: ["front-gate", "cellar", "secret-tunnel", "ritual-chamber", "trophy-room", "hidden-passage", "barricaded-hall"],
+  });
+  const drawer = getProgressiveMapDrawer(state);
+  const roomsFor = (regionId: string) => drawer.regions.find(region => region.id === regionId)?.rooms.map(room => room.id) ?? [];
+
+  assert.ok(roomsFor("blackthorn-wing").includes("cellar"));
+  assert.ok(roomsFor("blackthorn-wing").includes("secret-tunnel"));
+  assert.ok(roomsFor("blackthorn-wing").includes("trophy-room"));
+  assert.ok(roomsFor("blackthorn-wing").includes("hidden-passage"));
+  assert.ok(roomsFor("original-manor").includes("ritual-chamber"));
+  assert.deepEqual(roomsFor("decline-wing"), ["barricaded-hall"]);
+  assert.equal(drawer.regions.some(region => region.id === "below-the-manor"), false);
 });
 
 test("every current playable room except future Tower Observatory has a drawer region", () => {
@@ -114,7 +131,7 @@ test("legacy saves reveal regions from their saved visits and clues without a ne
   assert.ok(loaded);
   const drawer = getProgressiveMapDrawer(loaded);
   assert.ok(drawer.regions.find(region => region.id === "blackthorn-wing")?.rooms.some(room => room.id === "library"));
-  assert.ok(drawer.regions.find(region => region.id === "below-the-manor")?.rooms.some(room => room.id === "secret-tunnel"));
+  assert.ok(drawer.regions.find(region => region.id === "blackthorn-wing")?.rooms.some(room => room.id === "secret-tunnel"));
 });
 
 test("new visited rooms without a permanent region assignment appear only after discovery", () => {

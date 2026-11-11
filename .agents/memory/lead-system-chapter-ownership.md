@@ -3,8 +3,8 @@ name: Lead system chapter ownership
 description: Narrative chapter ownership for Memoranda and Lead classification, which can differ from Map Drawer room regions.
 ---
 
-Classify Memoranda by the user's narrative chapter assignments, not automatically by the room's Map Drawer region. Cellar and Secret Tunnel entries, plus Trophy Room and Hidden Passage entries, belong to Blackthorn Wing. Barricaded Hall is the only current Decline Wing content. Forbidden Ritual and Crimson Eye Opened belong to Original Manor.
+The Map Drawer and Memoranda chapter assignments now follow the user's clarification: Cellar, Secret Tunnel, Trophy Room, and Hidden Passage belong to Blackthorn Wing; Ritual Chamber belongs to Original Manor; Barricaded Hall is the only Decline Wing room. Forbidden Ritual and Crimson Eye Opened are Original Manor Memoranda.
 
-**Why:** The user clarified that chapter ownership for discoveries and Memoranda can differ from the room groupings shown by the Map Drawer.
+**Why:** The user clarified that these rooms and Memoranda belong to narrative chapters rather than their prior Map Drawer groupings.
 
-**How to apply:** Use these assignments when cataloging or proposing Leads. Do not change Map Drawer room groups unless the user separately requests that change.
+**How to apply:** Preserve these assignments when changing the Map Drawer, cataloging Memoranda, or proposing Leads. Do not recreate a Below the Manor drawer group for these rooms.
