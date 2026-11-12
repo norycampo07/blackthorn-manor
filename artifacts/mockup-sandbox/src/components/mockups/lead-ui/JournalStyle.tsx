@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './_group.css';
 import './JournalStyle.css';
 
@@ -20,6 +20,9 @@ const leads = [
 export function JournalStyle() {
   const [activeLead, setActiveLead] = useState<number | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+  }, []);
 
   const clearHold = () => {
     if (holdTimer.current) clearTimeout(holdTimer.current);
@@ -29,7 +32,7 @@ export function JournalStyle() {
   return (
     <main className="lead-ui-root lead-journal-preview">
       <h2 className="lead-journal-heading">CURRENT LEADS</h2>
-      <section className="lead-journal-list" aria-label="Current investigations">
+      <section className={`lead-journal-list ${activeLead !== null ? 'has-expanded-lead' : ''}`} aria-label="Current investigations">
         {leads.map((lead, index) => (
           <article
             className={`lead-journal-entry ${activeLead === index ? 'is-expanded' : ''}`}
@@ -50,6 +53,7 @@ export function JournalStyle() {
               clearHold();
               holdTimer.current = setTimeout(() => setActiveLead(index), 450);
             }}
+            onContextMenu={event => event.preventDefault()}
             onPointerUp={() => {
               clearHold();
               if (activeLead === index) setActiveLead(null);
@@ -69,6 +73,11 @@ export function JournalStyle() {
             </div>
           </article>
         ))}
+      </section>
+      <section className="lead-map-position-reference" aria-label="Fixed map position reference">
+        <h2 className="lead-journal-heading">INTERACTIVE MAP</h2>
+        <p>Map position stays fixed</p>
+        <small>Position reference only — gameplay map unchanged.</small>
       </section>
     </main>
   );
