@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   advanceMysteriousVision, advanceOriginalManorCompletion, chooseWindingPassage, combatTurn, createGame, enterRoom, getChoiceDiscoveryText, getChoiceDiscoveryTitle, getChoiceReward, getItem, getLeaderboard, getMonster, getRandomWhisper, getWindingPassageInscription,
   getRoom, interact, isExitAvailable, isRoomCollapsed, loadGame, getChoiceFearText, raiseFear, restartGame, saveGame, submitScore, testLuck, getDisplayItem, usePotion,
@@ -89,6 +89,8 @@ function Game() {
   const [damageFeedback, setDamageFeedback] = useState<{ enemy: number; player: number; id: number } | null>(null);
   const fearCommit = useRef<(() => void) | null>(null);
   const transitionLocked = useRef(false);
+  const battleLeadSnapshot = useRef<ReturnType<typeof getCurrentLeads> | undefined>(undefined);
+  const consumeBattleLeadSnapshot = useCallback(() => { battleLeadSnapshot.current = undefined; }, []);
   const [victory, setVictory] = useState('');
   const victoryButton = useRef<HTMLButtonElement>(null);
   const [itemImpact, setItemImpact] = useState('');
@@ -453,6 +455,7 @@ function Game() {
   const itemUseVisual = itemImpact ? <div className="item-use-label" role="status">{getDisplayItem(game!, itemImpact)?.name ?? 'Item'} used</div> : null;
   const begin = (resume = false) => {
     setBattleRunning(false);
+    battleLeadSnapshot.current = undefined;
     const saved = resume ? loadGame() : null;
     if (!saved && !name.trim()) {
       setNameError('Enter a name before crossing the threshold.');
@@ -476,6 +479,7 @@ function Game() {
     if (transitionLocked.current) return;
     if (!window.confirm('Leave this history and begin again? Your saved page will be replaced.')) return;
     setBattleRunning(false);
+    battleLeadSnapshot.current = undefined;
     const next = restartGame(game?.username || name || 'Unknown Guest');
     if (guidance.combat === 'active') markGuidance({ combat: 'done' });
     persist(next);
@@ -494,6 +498,7 @@ function Game() {
     setBattleRunning(false);
     const saved = loadGame();
     if (!saved) { notify('No saved story is waiting.'); return; }
+    battleLeadSnapshot.current = undefined;
     setGame(saved);
     setName(saved.username);
     setScreen('play');
@@ -970,9 +975,15 @@ Whatever secrets remain within are lost forever.`,
 
         <aside className="right-rail">
           {encounterIntro ? <EncounterScene key={game.pendingEncounter?.monsterId} game={game}
-            onBegin={() => { setBattleRunning(false); applyResult(game, beginPendingEncounter(game)); }}
+            onBegin={() => {
+              setBattleRunning(false);
+              battleLeadSnapshot.current = getCurrentLeads(game);
+              applyResult(game, beginPendingEncounter(game));
+            }}
             onLeave={() => { setDiscoveryDialog(null); persist(leavePendingEncounter(game)); }} /> : <>
           <CurrentLeads key={game.startedAt} leads={getCurrentLeads(game)}
+            initialLeads={battleLeadSnapshot.current}
+            onInitialLeadsConsumed={consumeBattleLeadSnapshot}
             suspended={Boolean(panel || investigation || activeScene || discoveryDialog || game.pendingDiscovery || game.pendingEncounter?.stage === 'intro' || victory || fearTransition || luckTransition || game.phase !== 'playing')}
             completedIds={game.leadProgress?.completedIds ?? []}
             revealedIds={game.leadProgress?.revealedIds ?? []}

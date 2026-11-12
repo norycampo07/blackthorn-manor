@@ -4,6 +4,8 @@ import { allocateLeadLines } from '@/game/lead-layout';
 
 type Props = {
   leads: EvaluatedLead[];
+  initialLeads?: EvaluatedLead[];
+  onInitialLeadsConsumed?: () => void;
   completedIds: string[];
   revealedIds: string[];
   onReveal: (ids: string[]) => void;
@@ -12,8 +14,8 @@ type Props = {
 };
 
 /** Graduated from the approved journal mockup; no game state or reward mutation. */
-export function CurrentLeads({ leads, completedIds, revealedIds, onReveal, onOpen, suspended = false }: Props) {
-  const [displayed, setDisplayed] = useState(leads);
+export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, completedIds, revealedIds, onReveal, onOpen, suspended = false }: Props) {
+  const [displayed, setDisplayed] = useState(() => initialLeads ?? leads);
   const [leaving, setLeaving] = useState<string[]>([]);
   const [fading, setFading] = useState<string[]>([]);
   const [arriving, setArriving] = useState<string[]>([]);
@@ -27,6 +29,10 @@ export function CurrentLeads({ leads, completedIds, revealedIds, onReveal, onOpe
   latest.current = { leads, completedIds, revealedIds, onReveal };
   const currentKey = leads.map(lead => lead.id).join('|');
   const displayedKey = displayed.map(lead => lead.id).join('|');
+
+  useEffect(() => {
+    if (initialLeads !== undefined) onInitialLeadsConsumed?.();
+  }, [initialLeads, onInitialLeadsConsumed]);
 
   useEffect(() => {
     if (suspended) {
