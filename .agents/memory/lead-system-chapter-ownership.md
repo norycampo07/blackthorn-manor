@@ -9,11 +9,11 @@ The Map Drawer and existing Memoranda region assignments now follow the user's c
 
 **How to apply:** Preserve these region assignments when changing the Map Drawer or cataloging Memoranda. Use the story chapter outline separately when proposing chapter-based Leads. Do not recreate a Below the Manor drawer group for these rooms.
 
-Each Lead uses an explicit activation rule; by default, acquiring any linked Memoranda entry activates it, without requiring an order unless the Lead says otherwise. Story-generated Leads may use story-event activation. The incomplete Grand Ballroom and Music Room sub-stories should have inactive Lead placeholders in the catalog, not active Leads; their placeholder status does not mean the stories are complete. For Water Remembers, room-action and encounter names are event references, not Memoranda links.
+Each Lead uses an explicit activation rule; by default, acquiring any linked Memoranda entry activates it, without requiring an order unless the Lead says otherwise. A specific Lead may instead activate through a story event, room discovery, puzzle completion, or boss defeat. Awakening activates after the Mysterious Room sequence and completes when the Original Manor completion sequence has been viewed. Story-generated Leads may use story-event activation. The incomplete Grand Ballroom and Music Room sub-stories should have inactive Lead placeholders in the catalog, not active Leads; their placeholder status does not mean the stories are complete. For Water Remembers, room-action and encounter names are event references, not Memoranda links.
 
-**Why:** The user approved inactive placeholders for the pending sub-stories, chose event references for Water Remembers, and specified that any linked entry may activate a Lead unless an order is stated.
+**Why:** The user approved inactive placeholders for the pending sub-stories, chose event references for Water Remembers, and clarified that linked-entry activation is only the default. They specified Awakening’s activation and completion milestones.
 
-**How to apply:** Keep the Ballroom and Music Room placeholders inactive until their configured story triggers occur. Do not treat event references as saved Memoranda. Do not implement Leads or chapter registration based on review materials alone.
+**How to apply:** Keep the Ballroom and Music Room placeholders inactive until their configured story triggers occur. Use explicit activation overrides for event-, discovery-, puzzle-, or boss-based Leads; do not require Memoranda for those. Treat Awakening’s milestones as stated above. Do not treat event references as saved Memoranda. Do not implement Leads or chapter registration based on review materials alone.
 
 Current Leads replaces Relic Status above the Interactive Map; remove the House Whispers panel while preserving gameplay effects. Resolved Leads are saved internally, not displayed inside Memoranda. Leads remain a separate system from Memoranda.
 
