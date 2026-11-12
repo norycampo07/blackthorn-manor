@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import './_group.css';
+import './JournalStyle.css';
 
 const leads = [
   {
@@ -30,10 +31,11 @@ export function JournalStyle() {
       <section className="lead-journal-list" aria-label="Current investigations">
         {leads.map((lead, index) => (
           <article
-            className="lead-journal-entry"
+            className={`lead-journal-entry ${activeLead === index ? 'is-expanded' : ''}`}
             key={lead.title}
             tabIndex={0}
             aria-label={`${lead.title}. ${lead.description}`}
+            aria-expanded={activeLead === index}
             onMouseEnter={() => setActiveLead(index)}
             onMouseLeave={() => setActiveLead(null)}
             onFocus={() => setActiveLead(index)}
@@ -60,11 +62,6 @@ export function JournalStyle() {
               <span className="lead-journal-branch" aria-hidden="true">└─</span>
               <span className="lead-journal-description">{lead.description}</span>
             </div>
-            {activeLead === index && (
-              <span className="lead-full-description" role="tooltip">
-                {lead.description}
-              </span>
-            )}
           </article>
         ))}
       </section>
