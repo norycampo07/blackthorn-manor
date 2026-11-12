@@ -76,6 +76,7 @@
 .current-lead.lead-arriving { animation: current-lead-reveal .65s ease both; }
 .current-lead.lead-leaving { pointer-events: none; cursor: default; }
 .current-lead.lead-completion-fading .current-lead-description { opacity: 0; transition: opacity 3s ease; }
+.current-lead.lead-completion-fading .current-lead-description-row > :first-child { opacity: 0; transition: opacity 3s ease; }
 .current-lead.lead-completion-fading .current-lead-title { opacity: 0; transition: opacity 3.5s ease; }
 .current-leads[data-suspended="true"] .current-lead,
 .current-leads[data-suspended="true"] .current-lead::before,
