@@ -2,9 +2,16 @@
   padding: 14px;
 }
 
+.lead-journal-heading {
+  margin: 0 0 9px;
+  color: #998b6d;
+  font: 8px 'Special Elite', monospace;
+  letter-spacing: .15em;
+}
+
 .lead-journal-list {
   max-width: none;
-  padding: 4px 0;
+  padding: 0;
 }
 
 .lead-journal-entry {
@@ -34,7 +41,7 @@
 }
 
 .lead-journal-description {
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
 }
 
 .lead-journal-entry.is-expanded .lead-journal-description {

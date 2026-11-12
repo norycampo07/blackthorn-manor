@@ -28,6 +28,7 @@ export function JournalStyle() {
 
   return (
     <main className="lead-ui-root lead-journal-preview">
+      <h2 className="lead-journal-heading">CURRENT LEADS</h2>
       <section className="lead-journal-list" aria-label="Current investigations">
         {leads.map((lead, index) => (
           <article
@@ -36,8 +37,12 @@ export function JournalStyle() {
             tabIndex={0}
             aria-label={`${lead.title}. ${lead.description}`}
             aria-expanded={activeLead === index}
-            onMouseEnter={() => setActiveLead(index)}
-            onMouseLeave={() => setActiveLead(null)}
+            onPointerEnter={event => {
+              if (event.pointerType === 'mouse') setActiveLead(index);
+            }}
+            onPointerLeave={event => {
+              if (event.pointerType === 'mouse') setActiveLead(null);
+            }}
             onFocus={() => setActiveLead(index)}
             onBlur={() => setActiveLead(null)}
             onPointerDown={event => {
@@ -59,7 +64,7 @@ export function JournalStyle() {
               <span className="lead-journal-title">{lead.title}</span>
             </div>
             <div className="lead-journal-description-line">
-              <span className="lead-journal-branch" aria-hidden="true">└─</span>
+              <span className="lead-journal-branch" aria-hidden="true">└</span>
               <span className="lead-journal-description">{lead.description}</span>
             </div>
           </article>
