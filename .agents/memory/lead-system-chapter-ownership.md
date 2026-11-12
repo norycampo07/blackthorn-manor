@@ -19,11 +19,13 @@ Current Leads replaces Relic Status above the Interactive Map; remove the House 
 
 **Why:** The user approved the panel replacement and clarified that resolved Leads should be saved internally because Leads are separate from Memoranda.
 
-**How to apply:** Keep Memoranda focused on its existing entries. Do not add a Resolved Leads section or drawer without further approval. The constrained description-expansion layout still requires review before implementation.
+**How to apply:** Keep Memoranda focused on its existing entries. Do not add a Resolved Leads section or drawer without further approval. The user approved the shared-description-space mockup.
 
 Only truncated Lead descriptions expand. Expanding the second Lead shortens the third, and expanding the third shortens the second. Never shorten the top-most Lead to expand either of those. The maximum block size is the header plus three Leads, each with one title and two allocated description lines, with no extra spacer above the map.
 
-**Why:** The user specified the second/third space-sharing behavior and rejected both unnecessary expansion and unused space above the map.
+Expanding the top Lead displaces Lead 2 and shortens Lead 3 first, if present. If more space is needed, shorten both Leads 2 and 3, down to titles only. Use the available maximum block space without moving the map.
+
+**Why:** The user approved the layout and finalized the top Lead's expansion order, while requiring every Lead title to remain visible.
 
 **How to apply:** Detect truncation against the normal two-line allocation, redistribute the six description lines when expanding, and keep the map position stable without reserving additional height.
 
