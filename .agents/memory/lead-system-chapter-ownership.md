@@ -15,6 +15,12 @@ The Lead System remains unimplemented until explicitly requested. Each Lead uses
 
 **How to apply:** Keep the Ballroom and Music Room placeholders inactive until their configured story triggers occur. Do not treat event references as saved Memoranda. Do not implement Leads or chapter registration based on review materials alone.
 
+Current Leads replaces Relic Status above the Interactive Map; remove the House Whispers panel while preserving gameplay effects. Resolved Leads are saved internally, not displayed inside Memoranda. Leads remain a separate system from Memoranda.
+
+**Why:** The user approved the panel replacement and clarified that resolved Leads should be saved internally because Leads are separate from Memoranda.
+
+**How to apply:** Keep Memoranda focused on its existing entries. Do not add a Resolved Leads section or drawer without further approval. The constrained description-expansion layout still requires review before implementation.
+
 The supplied Story Chapters document is lore reference only, not a statement of what the game has registered in code. The user selected its ten-chapter numbering for the Lead proposal. Its top list calls Chapter V “Original Manor,” while the detailed section calls it “Beneath the Manor.” It places “The Edge of the Estate” at IX and “The Moor Gate” at X.
 
 **Why:** The user chose ten chapters after the Lead brief and attached outline disagreed on the count; the attached outline also has a Chapter V naming variation.
