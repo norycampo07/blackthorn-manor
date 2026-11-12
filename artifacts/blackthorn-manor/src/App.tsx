@@ -18,7 +18,8 @@ import { PlayerStatusRail } from '@/components/player-status-rail';
 import { defeatNarrative } from '@/game/combat-lore';
 import { luckResult } from '@/game/luck-presentation';
 import { LuckCinematic } from '@/components/luck-cinematic';
-import { Relics } from '@/components/relics';
+import { CurrentLeads } from '@/components/current-leads';
+import { getCurrentLeads, getLeadMemorandaIds, reconcileLeads } from '@/game/leads';
 import { SurvivalRecord } from '@/components/survival-record';
 import { InvestigationLayer } from '@/components/investigation-layer';
 import { SpecialEventOverlay } from '@/components/special-event-overlay';
@@ -45,6 +46,7 @@ import './manor.css';
 import './refinements.css';
 import './final-polish.css';
 import './enemy-defeat.css';
+import './components/current-leads.css';
 
 type Panel = 'map' | 'inventory' | 'clues' | 'achievements' | null;
 type Entry = { username?: string; ending?: string; score?: number; time?: string; fear?: number; monstersDefeated?: number };
@@ -72,6 +74,7 @@ function Game() {
   const [nameError, setNameError] = useState('');
   const [leaderboard, setLeaderboard] = useState<Entry[]>([]);
   const [panel, setPanel] = useState<Panel>(null);
+  const [leadNavigation, setLeadNavigation] = useState({ ids: [] as string[], token: 0 });
   const [toast, setToast] = useState('');
   const [lucky, setLucky] = useState(false);
   const [battleRunning, setBattleRunning] = useState(false);
@@ -86,7 +89,6 @@ function Game() {
   const [damageFeedback, setDamageFeedback] = useState<{ enemy: number; player: number; id: number } | null>(null);
   const fearCommit = useRef<(() => void) | null>(null);
   const transitionLocked = useRef(false);
-  const [whisperHighlighted, setWhisperHighlighted] = useState(false);
   const [victory, setVictory] = useState('');
   const victoryButton = useRef<HTMLButtonElement>(null);
   const [itemImpact, setItemImpact] = useState('');
@@ -287,7 +289,7 @@ function Game() {
   };
   const openInvestigation = (sceneId: string, launcher?: HTMLElement) => {
     if (!game || transitionLocked.current || investigation || discoveryDialog || game.phase !== 'playing') return;
-    const completed = markInvestigationCompleteIfReady(game, sceneId);
+    const completed = reconcileLeads(markInvestigationCompleteIfReady(game, sceneId), game);
     if (completed !== game) {
       setGame(completed);
       saveGame(completed);
@@ -301,7 +303,8 @@ function Game() {
   };
   const investigateHotspot = (hotspot: InvestigationHotspot) => {
     if (!game || !investigation) return true;
-    const next = investigate(game, investigation, hotspot.id);
+    const result = investigate(game, investigation, hotspot.id);
+    const next = result === game ? game : reconcileLeads(result, game);
     if (next === game) return true;
     setGame(next);
     setDiscoveryDialog(next.pendingDiscovery ?? null);
@@ -311,8 +314,9 @@ function Game() {
     setInvestigation(null);
   };
   const persist = (next: GameState) => {
-    setGame(next);
-    const ok = saveGame(next);
+    const reconciled = reconcileLeads(next, game ?? undefined);
+    setGame(reconciled);
+    const ok = saveGame(reconciled);
     if (!ok) notify('This browser could not keep a save file.');
   };
   const closePanel = () => {
@@ -335,7 +339,7 @@ function Game() {
   const markGuidance = (patch: Partial<GuidanceState>) => {
     setGuidance(current => ({ ...current, ...patch }));
   };
-  const openPanel = (next: Panel) => {
+  const openPanel = (next: Panel, linkedEntryIds: string[] = []) => {
     if (transitionLocked.current || (next === 'map' && game?.roomId === 'mysterious-room')) return;
     if (next === 'map') markGuidance({ mapOpened: true });
     if (panel === 'inventory' && next !== 'inventory' && game?.pocketsNewItemIds?.length) {
@@ -345,7 +349,17 @@ function Game() {
       markMemorandaEntriesRead(memorandaUnreadIdsRef.current);
     }
     setPanel(next);
+    setLeadNavigation(current => ({ ids: next === 'clues' ? linkedEntryIds : [], token: current.token + 1 }));
     setBattleRunning(false);
+  };
+  const acknowledgeLeads = (ids: string[]) => {
+    setGame(current => {
+      if (!current) return current;
+      const next = reconcileLeads(current);
+      next.leadProgress = { ...next.leadProgress!, revealedIds: [...new Set([...next.leadProgress!.revealedIds, ...ids])] };
+      saveGame(next);
+      return next;
+    });
   };
   const toggleMapGroup = (id: string) => setCollapsedMapGroups(current => {
     const next = new Set(current);
@@ -741,14 +755,14 @@ Whatever secrets remain within are lost forever.`,
   };
   const listen = () => {
     if (!game || transitionLocked.current) return;
+    const whisper = getRandomWhisper(game) || 'The walls have nothing to say.';
     const next = {
       ...game,
-      whisper: getRandomWhisper(game) || 'The walls have nothing to say.',
+      whisper,
       whisperCount: game.whisperCount + 1,
+      lastEvent: { type: 'story' as const, message: `“${whisper}”` },
     };
     persist(next);
-    setWhisperHighlighted(true);
-    window.setTimeout(() => setWhisperHighlighted(false), 1300);
   };
   const advanceVision = () => {
     if (!game) return;
@@ -958,7 +972,12 @@ Whatever secrets remain within are lost forever.`,
           {encounterIntro ? <EncounterScene key={game.pendingEncounter?.monsterId} game={game}
             onBegin={() => { setBattleRunning(false); applyResult(game, beginPendingEncounter(game)); }}
             onLeave={() => { setDiscoveryDialog(null); persist(leavePendingEncounter(game)); }} /> : <>
-          <Relics inventory={game.inventory} />
+          <CurrentLeads key={game.startedAt} leads={getCurrentLeads(game)}
+            suspended={Boolean(activeScene || discoveryDialog || victory || fearTransition || luckTransition)}
+            completedIds={game.leadProgress?.completedIds ?? []}
+            revealedIds={game.leadProgress?.revealedIds ?? []}
+            onReveal={acknowledgeLeads}
+            onOpen={lead => openPanel('clues', getLeadMemorandaIds(game, lead))} />
           <div className="map-card map-zoom-anchor"><div className={`map-zoom-surface ${mapOverflowPreviewOpen ? 'overflow-active' : ''}`}><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-frame" style={{ height: MAP_FRAME_HEIGHT }}><div className="mini-map" ref={miniMapRef}>
             {mapConnectorLayout && <svg className="map-connectors" aria-hidden="true" viewBox={`0 0 ${mapConnectorLayout.width} ${mapConnectorLayout.height}`} preserveAspectRatio="none">
               {mapConnectorLayout.lines.map(line => <line key={line.id} x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} className={line.visited ? 'visited' : 'unexplored'} />)}
@@ -1000,7 +1019,6 @@ Whatever secrets remain within are lost forever.`,
           {room.id !== 'mysterious-room' && <button className="map-open" onClick={() => openPanel('map')}><span className="map-open-label">Open full map</span><ArrowRight size={14} /></button>}</div></div>
           <div className="side-section"><div className="side-heading"><span>POCKETS ({items.length})</span><button className={game.pocketsNewItemIds?.length ? 'pockets-unread' : ''} aria-label="Open Items" onClick={() => openPanel('inventory')}>ITEMS</button></div>{items.length ? <ul className="pocket-list">{items.slice(0, 4).map(item => <li key={item.id}>{item.name}</li>)}</ul> : <p className="side-empty">Nothing but the name you came with.</p>}</div>
           <div className="side-section"><div className="side-heading"><span>FRAGMENTS ({familyClues.length})</span><button className={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => openPanel('clues')}>MEMORANDA</button></div>{familyClues.length ? familyClues.slice(0, 2).map(clue => <div className="clue-row" key={clue}><span className="clue-mark" /><span>{fragmentDetails(clue)?.title ?? pretty(clue)}</span></div>) : <p className="side-empty">The family story is still obscured.</p>}</div>
-          <div className={`whisper-note ${whisperHighlighted ? 'whisper-note-highlighted' : ''}`} aria-live="polite"><span>THE HOUSE WHISPERS</span><p>“{game.whisper || 'The house is listening.'}”</p><span className="whisper-byline">— THE HOUSE</span></div>
           </>}
         </aside>
       </div>
@@ -1045,6 +1063,8 @@ Whatever secrets remain within are lost forever.`,
             notes={journal.filter(([, entry]) => entry.category === 'Investigation Notes' && !isRetiredMemorandaEntry(entry)).map(([id, entry]) => ({ id, title: entry.title, subtitle: entry.subtitle, text: entry.text }))}
             unreadEntryIds={game.memorandaNewEntryIds ?? []}
             onReadEntries={markMemorandaEntriesRead}
+            linkedEntryIds={leadNavigation.ids}
+            navigationToken={leadNavigation.token}
         /> : <div className="panel-items">{['manor-explorer', 'ghost-hunter', 'fortunes-favorite', 'fearless', 'true-heir', 'blackthorn-slayer'].map(id => <article key={id} className={game.achievements.includes(id) ? 'earned-achievement' : 'locked-achievement'}><BadgeCheck /><div><b>{pretty(id)}</b><p>{game.achievements.includes(id) ? 'The House has marked this deed.' : 'The House has not yet been forced to remember this.'}</p></div></article>)}</div>}
       </section></div>}
       {victory && <div className="victory-backdrop"><section className="victory-card" role="dialog" aria-modal="true" aria-label="Enemy defeated" onKeyDown={event => { if (event.key === 'Tab') { event.preventDefault(); victoryButton.current?.focus(); } }}><span className="eyebrow">THE ROOM HOLDS ITS BREATH</span><h2>It is over.</h2><p>{victory}</p><button ref={victoryButton} className="primary-button" onClick={() => setVictory('')}>Return to the room <ArrowRight size={16} /></button></section></div>}

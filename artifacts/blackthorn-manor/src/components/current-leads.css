@@ -1,0 +1,51 @@
+.right-rail > .current-leads { display: block; }
+.current-leads {
+  min-width: 0;
+  padding: 0 0 4px;
+  box-shadow: 0 0 0 transparent;
+  transition: box-shadow .5s ease;
+}
+.current-leads > h2 { margin: 0 0 9px; font-weight: 400; }
+.current-leads-glow { box-shadow: 0 0 15px #ba945338, inset 2px 0 6px #ba94531a; }
+.current-lead-list { display: flex; flex-direction: column; gap: 2px; }
+.current-lead {
+  display: block; width: 100%; min-width: 0; flex: 0 0 auto;
+  border: 0; border-radius: 0; background: transparent;
+  padding: 2px 0 4px; margin: 0;
+  color: #d7cebc; text-align: left; cursor: pointer;
+  -webkit-touch-callout: none; touch-action: pan-y;
+}
+.current-lead:focus-visible { outline: 1px solid #b89d6970; outline-offset: 2px; }
+.current-lead-title { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 3px; align-items: baseline; }
+.current-lead-title > :first-child { color: #b89d69; font: 19px/1 var(--serif); }
+.current-lead-title > :last-child { color: #e1d8c6; font: 500 18px/1.2 var(--serif); }
+.current-lead-description-row {
+  display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 3px;
+  margin-top: 2px; padding-left: 14px; height: calc(var(--lead-lines, 2) * 20.3px); overflow: hidden;
+}
+.current-lead-description-row > :first-child { padding-top: 1px; color: #a99b7e; font: 15px/1.5 var(--serif); }
+.current-lead-description {
+  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lead-lines, 2);
+  color: #c7bdab; font: 500 14px/20.3px var(--sans);
+}
+.current-lead:hover .current-lead-title > :last-child { color: #f0e5cf; }
+.current-lead.lead-arriving { animation: current-lead-reveal .65s ease both; }
+.current-lead.lead-leaving { opacity: .2; transition: opacity .4s ease; pointer-events: none; }
+.right-rail .current-leads + .map-card { margin-top: 0; }
+@keyframes current-lead-reveal {
+  from { opacity: 0; box-shadow: inset 2px 0 6px #bd9a6c55; }
+  to { opacity: 1; box-shadow: inset 2px 0 6px transparent; }
+}
+@media (min-width: 1051px) {
+  /* Match the approved reading width instead of clipping full descriptions in the old 220px rail. */
+  .game-grid { grid-template-columns: 190px minmax(0, 1fr) 280px; }
+}
+@media (max-width: 1050px) {
+  .right-rail > .current-leads { display: block; }
+  .right-rail .current-leads + .map-card { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .current-lead.lead-arriving { animation: none; }
+  .current-lead.lead-leaving, .current-leads { transition: none; }
+}

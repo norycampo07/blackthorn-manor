@@ -6,20 +6,34 @@ type Memorandum = { id: string; title: string; subtitle?: string; text: string }
 type GroupStage = 'initial' | 'entries-collapsed' | 'closed' | 'reopened';
 
 /** Presentation only: accepted fragments and examined notes keep their existing sources. */
-export function Memoranda({ fragments, notes, unreadEntryIds = [], onReadEntries }: {
+export function Memoranda({ fragments, notes, unreadEntryIds = [], onReadEntries, linkedEntryIds = [], navigationToken = 0 }: {
   fragments: Memorandum[];
   notes: Memorandum[];
   unreadEntryIds?: string[];
   onReadEntries?: (ids: string[]) => void;
+  linkedEntryIds?: string[];
+  navigationToken?: number;
 }) {
-  return <div className="panel-items memoranda">
-    <MemorandaSection title="Family Fragments" entries={fragments} unreadEntryIds={unreadEntryIds} onReadEntries={onReadEntries} testId="journal-family-fragments" fragment />
-    <MemorandaSection title="Investigation Notes" entries={notes} unreadEntryIds={unreadEntryIds} onReadEntries={onReadEntries} testId="journal-notes" />
+  const rootRef = useRef<HTMLDivElement>(null);
+  const linkedKey = linkedEntryIds.join('|');
+  useEffect(() => {
+    if (!linkedKey) return;
+    const frame = requestAnimationFrame(() => {
+      const first = Array.from(rootRef.current?.querySelectorAll<HTMLElement>('[data-entry-id]') ?? [])
+        .find(node => linkedEntryIds.includes(node.dataset.entryId ?? ''));
+      first?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [linkedKey, navigationToken]);
+  return <div className="panel-items memoranda" ref={rootRef}>
+    <MemorandaSection title="Family Fragments" entries={fragments} unreadEntryIds={unreadEntryIds} onReadEntries={onReadEntries} testId="journal-family-fragments" fragment linkedEntryIds={linkedEntryIds} navigationToken={navigationToken} />
+    <MemorandaSection title="Investigation Notes" entries={notes} unreadEntryIds={unreadEntryIds} onReadEntries={onReadEntries} testId="journal-notes" linkedEntryIds={linkedEntryIds} navigationToken={navigationToken} />
   </div>;
 }
 
-function MemorandaSection({ title, entries, unreadEntryIds, onReadEntries, testId, fragment = false }: {
+function MemorandaSection({ title, entries, unreadEntryIds, onReadEntries, testId, fragment = false, linkedEntryIds, navigationToken }: {
   title: string; entries: Memorandum[]; unreadEntryIds: string[]; onReadEntries?: (ids: string[]) => void; testId: string; fragment?: boolean;
+  linkedEntryIds: string[]; navigationToken: number;
 }) {
   const entryIds = useMemo(() => entries.map(entry => entry.id), [entries]);
   const unread = useMemo(() => new Set(unreadEntryIds.filter(id => entryIds.includes(id))), [entryIds, unreadEntryIds]);
@@ -28,11 +42,19 @@ function MemorandaSection({ title, entries, unreadEntryIds, onReadEntries, testI
   const [sectionOpen, setSectionOpen] = useState(true);
   const [sectionStage, setSectionStage] = useState<GroupStage>('initial');
   // Expansion is local to this mounted drawer visit; read-state changes only remove the NEW marker.
-  const [expandedEntries, setExpandedEntries] = useState<Set<string>>(() => new Set(unread));
+  const [expandedEntries, setExpandedEntries] = useState<Set<string>>(() => new Set([...unread, ...linkedEntryIds.filter(id => entryIds.includes(id))]));
   const onReadRef = useRef(onReadEntries);
   const entryNodes = useRef(new Map<string, HTMLElement>());
   const entriesContainer = useRef<HTMLDivElement>(null);
   onReadRef.current = onReadEntries;
+  const linkedKey = linkedEntryIds.join('|');
+  useEffect(() => {
+    const linked = linkedEntryIds.filter(id => entryIds.includes(id));
+    if (!linked.length) return;
+    setSectionOpen(true);
+    setSectionStage('initial');
+    setExpandedEntries(current => new Set([...current, ...linked]));
+  }, [linkedKey, navigationToken, entryKey]);
 
   useEffect(() => {
     if (!unreadKey) return;
@@ -125,7 +147,7 @@ function MemorandaSection({ title, entries, unreadEntryIds, onReadEntries, testI
         return <article key={entry.id} ref={node => {
           if (node) entryNodes.current.set(entry.id, node);
           else entryNodes.current.delete(entry.id);
-        }} data-entry-id={entry.id} className={`memoranda-entry ${isNew ? 'memoranda-entry-new' : ''}`} data-testid={`${fragment ? 'journal-fragment' : 'journal-entry'}-${entry.id}`}>
+        }} data-entry-id={entry.id} className={`memoranda-entry ${isNew ? 'memoranda-entry-new' : ''} ${linkedEntryIds.includes(entry.id) ? 'memoranda-entry-linked' : ''}`} data-testid={`${fragment ? 'journal-fragment' : 'journal-entry'}-${entry.id}`}>
           <button type="button" className="memoranda-entry-title" aria-expanded={isOpen} aria-controls={`memoranda-entry-${entry.id}`} onClick={() => toggleEntry(entry.id)}>
             <BookOpen aria-hidden="true" />
             <b>{entry.title}</b>

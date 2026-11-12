@@ -1,0 +1,163 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createGame, loadGame, saveGame, type GameState } from "./engine";
+import { acceptDiscovery } from "./discoveries";
+import { INVESTIGATIONS } from "./investigations";
+import { LEADS, LEAD_CHAPTERS } from "./lead-catalog";
+import { getCurrentLeads, getLeadMemorandaIds, getLeads, reconcileLeads } from "./leads";
+import { allocateLeadLines } from "./lead-layout";
+
+const store = new Map<string, string>();
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
+  getItem: (key: string) => store.get(key) ?? null,
+  setItem: (key: string, value: string) => store.set(key, value),
+  removeItem: (key: string) => store.delete(key),
+} });
+const fresh = (patch: Partial<GameState> = {}) => ({ ...createGame("Lead tests"), ...patch });
+const lead = (id: string) => LEADS.find(entry => entry.id === id)!;
+const status = (game: GameState, id: string) => getLeads(game).find(entry => entry.id === id)!.state;
+
+test("the catalog has unique stable IDs and ten narrative chapters", () => {
+  assert.equal(LEAD_CHAPTERS.length, 10);
+  assert.equal(LEADS.length, new Set(LEADS.map(lead => lead.id)).size);
+  assert.equal(getCurrentLeads(fresh()).length, 0);
+  assert.equal(status(fresh(), "fathers-love"), "inactive");
+});
+
+test("every linked investigation key corresponds to registered content", () => {
+  const keys = new Set(INVESTIGATIONS.flatMap(scene => scene.hotspots.filter(h => h.journal).map(h => `${scene.id}:${h.id}`)));
+  for (const lead of LEADS) for (const id of lead.entries.filter(id => !id.startsWith("clue:"))) assert.ok(keys.has(id), `${lead.id}: ${id}`);
+});
+
+test("any one linked entry activates a Lead, without acquisition order", () => {
+  for (const id of ["hidden-heir-page", "first-heir-name"]) {
+    assert.equal(status(fresh({ clues: [id] }), "unnamed-heir"), "current");
+  }
+  const note = { title: "A Name Worn Away", text: "", category: "Investigation Notes" as const };
+  assert.equal(status(fresh({ journalEntries: { "nursery-wooden-horse:nameplate": note } }), "unnamed-heir"), "current");
+});
+
+test("pending, unaccepted rewards do not activate or complete Leads", () => {
+  const state = fresh({ pendingDiscovery: { kind: "fragment", title: "Found", story: "", clueId: "warm-cradle" } });
+  assert.equal(status(state, "children-of-the-manor"), "inactive");
+  assert.equal(status(acceptDiscovery(state), "children-of-the-manor"), "current");
+  const pendingItem = fresh({ clues: ["warm-cradle"], pendingDiscovery: { kind: "item", title: "Found", story: "", itemId: "red-gem" } });
+  assert.equal(status(pendingItem, "children-of-the-manor"), "current");
+  assert.equal(status(acceptDiscovery(pendingItem), "children-of-the-manor"), "completed");
+});
+
+test("later Primary wins; only one Primary is visible, then ordered Supporting Leads", () => {
+  const state = fresh({ clues: ["returning-footprints", "warm-cradle", "hidden-heir-page", "oath-under-stone", "stone-channels", "chapel-burial"] });
+  assert.deepEqual(getCurrentLeads(state).map(l => l.id), ["seal-beneath-manor", "interred-and-remembered", "children-of-the-manor"]);
+  assert.equal(status(state, "manor-welcomes-you"), "hidden");
+  assert.equal(status(state, "unnamed-heir"), "hidden");
+});
+
+test("three Supporting Leads can fill the block without a Primary", () => {
+  const state = fresh({ clues: ["warm-cradle", "hidden-heir-page", "oath-under-stone"] });
+  assert.deepEqual(getCurrentLeads(state).map(l => l.id), ["children-of-the-manor", "unnamed-heir", "witness-bound-below"]);
+});
+
+test("Hidden Leads complete and automatically promote without a backlog display", () => {
+  let state = reconcileLeads(fresh({ clues: ["warm-cradle", "hidden-heir-page", "oath-under-stone", "chapel-burial"] }));
+  assert.equal(status(state, "witness-bound-below"), "hidden");
+  state = reconcileLeads({ ...state, inventory: ["blackthorn-dagger", "red-gem"] });
+  assert.equal(status(state, "witness-bound-below"), "completed");
+  assert.ok(getCurrentLeads(state).some(l => l.id === "unnamed-heir"));
+});
+
+test("completion and historical ownership latch after item consumption", () => {
+  let state = reconcileLeads(fresh({ clues: ["warm-cradle"], inventory: ["red-gem"] }));
+  state = reconcileLeads({ ...state, inventory: [], usedItems: [] });
+  assert.equal(status(state, "children-of-the-manor"), "completed");
+  assert.ok(state.leadProgress?.acquiredItemIds.includes("red-gem"));
+});
+
+test("all-of completions accept prerequisites acquired at different times", () => {
+  let state = reconcileLeads(fresh({ clues: ["hollow-library-wall"], inventory: ["ancient-diary"] }));
+  assert.equal(status(state, "unrecorded-room"), "current");
+  state = reconcileLeads({ ...state, inventory: [], visitedRooms: ["front-gate", "cellar"] });
+  assert.equal(status(state, "unrecorded-room"), "completed");
+});
+
+test("merged pages preserve page-based completions and link to the reconstructed journal", () => {
+  const state = fresh({ clues: ["adrian-blackthorn-journal", "hidden-heir-page"], TornJournalPageICollected: true });
+  assert.equal(status(state, "unnamed-heir"), "completed");
+  assert.equal(status(state, "staff-missing-records"), "completed");
+  assert.equal(status(state, "journal-in-pieces"), "current");
+  assert.deepEqual(getLeadMemorandaIds(state, lead("journal-in-pieces")), ["adrian-blackthorn-journal"]);
+});
+
+test("a journal is required along with visiting Ancient Entrance", () => {
+  assert.notEqual(status(fresh({ visitedRooms: ["ancient-entrance"] }), "journal-in-pieces"), "completed");
+  assert.equal(status(fresh({ visitedRooms: ["ancient-entrance"], clues: ["adrian-blackthorn-journal"] }), "journal-in-pieces"), "completed");
+});
+
+test("water events activate without creating fabricated Memoranda entries", () => {
+  for (const event of ["ancient-well-stones", "ancient-well-offering-shelf"]) {
+    const state = fresh({ discoveries: [event] });
+    assert.equal(status(state, "water-remembers"), "current");
+    assert.deepEqual(getLeadMemorandaIds(state, lead("water-remembers")), []);
+    assert.deepEqual(state.journalEntries ?? {}, {});
+  }
+  const state = fresh({ pendingEncounter: { monsterId: "wellspeaker", choiceId: "ancient-well-depths", stage: "intro" } });
+  assert.equal(status(state, "water-remembers"), "current");
+  assert.equal(status({ ...state, defeatedMonsters: ["wellspeaker"] }, "water-remembers"), "completed");
+});
+
+test("puzzle, Keeper, Kindred, and boss rewards use their actual durable state", () => {
+  const state = fresh({ windingPassagesSolved: true, defeatedMonsters: ["keeper", "kindred"], clues: ["blackthorn-fall"], inventory: ["true-eye"] });
+  for (const id of ["adrians-investigation", "seal-beneath-manor", "interred-and-remembered", "ritual-and-crimson-eye"]) assert.equal(status(state, id), "completed");
+  assert.notEqual(status({ ...state, inventory: [] }, "ritual-and-crimson-eye"), "completed");
+});
+
+test("Awakening activates only after the actual vision; provisional stories remain inactive", () => {
+  assert.equal(status(fresh({ mysteriousRoomEntered: true }), "awakening"), "inactive");
+  const state = fresh({ roomEventFlags: ["mysterious-vision-complete"] });
+  assert.equal(status(state, "awakening"), "current");
+  for (const id of ["fathers-love", "music-to-remember", "grounds-beyond-house", "edge-of-estate", "moor-gate"]) assert.equal(status(state, id), "inactive");
+});
+
+test("many-to-many linking highlights only acquired real entry IDs", () => {
+  const state = fresh({ journalEntries: { "library-desk:letter": { title: "Letter to a Brother", text: "", category: "Investigation Notes" } } });
+  for (const id of ["inherited-not-built", "name-in-fragments"]) assert.deepEqual(getLeadMemorandaIds(state, lead(id)), ["library-desk:letter"]);
+  assert.deepEqual(getLeadMemorandaIds(fresh({ clues: ["warm-cradle"] }), lead("children-of-the-manor")), ["clue:warm-cradle"]);
+});
+
+test("legacy saves migrate additively without changing progression, queues, or unread state", () => {
+  store.clear();
+  const old = fresh({
+    clues: ["warm-cradle"], inventory: ["red-gem"], roomId: "library",
+    memorandaNewEntryIds: ["clue:warm-cradle"],
+    pendingDiscovery: { kind: "item", title: "Item Found", story: "Pending", itemId: "true-eye" },
+  });
+  store.set("blackthorn-manor-save-v1", JSON.stringify(old));
+  const loaded = loadGame()!;
+  assert.equal(status(loaded, "children-of-the-manor"), "completed");
+  for (const key of ["inventory", "roomId", "score", "memorandaNewEntryIds", "pendingDiscovery", "defeatedMonsters", "visitedRooms"] as const) assert.equal(JSON.stringify(loaded[key]), JSON.stringify(old[key]), key);
+  assert.ok(!loaded.leadProgress?.acquiredItemIds.includes("true-eye"));
+  loaded.leadProgress!.revealedIds = ["unnamed-heir"];
+  saveGame(loaded);
+  assert.ok(loadGame()!.leadProgress!.revealedIds.includes("unnamed-heir"));
+});
+
+test("completion remains latched after save/load and a new run starts without old Leads", () => {
+  store.clear();
+  const state = reconcileLeads(fresh({ clues: ["warm-cradle"], inventory: ["red-gem"] }));
+  saveGame({ ...state, inventory: [] });
+  assert.equal(status(loadGame()!, "children-of-the-manor"), "completed");
+  assert.deepEqual(getCurrentLeads(createGame("New run")), []);
+});
+
+test("only truncated descriptions expand and second/third borrow from each other", () => {
+  assert.deepEqual(allocateLeadLines([2, 4, 3], 0, 3), [2, 2, 2]);
+  assert.deepEqual(allocateLeadLines([2, 4, 3], 1, 3), [2, 4, 0]);
+  assert.deepEqual(allocateLeadLines([2, 4, 3], 2, 3), [2, 1, 3]);
+  assert.deepEqual(allocateLeadLines([2, 4, 3], null, 3), [2, 2, 2]);
+});
+
+test("top expansion shortens third first, then second, never hides titles", () => {
+  assert.deepEqual(allocateLeadLines([3, 4, 3], 0, 3), [3, 2, 1]);
+  assert.deepEqual(allocateLeadLines([6, 4, 3], 0, 3), [6, 0, 0]);
+  assert.deepEqual(allocateLeadLines([8, 4, 3], 0, 3), [6, 0, 0]);
+});

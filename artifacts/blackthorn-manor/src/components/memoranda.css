@@ -36,6 +36,7 @@
 .memoranda-entry-content { padding: 0 12px 12px 33px; color: var(--vellum-dim); }
 .memoranda-entry-content .journal-text { margin: 0; font: 15px/1.65 var(--serif); }
 .memoranda-entry-new > .memoranda-entry-title { color: #eed49b; }
+.memoranda .memoranda-entry-linked { border-left: 2px solid #b89d69; background: #b89d6910; }
 .new-entry-stamp, .new-item-stamp {
   margin-left: auto; color: #edca83; font: 9px var(--type); letter-spacing: .12em;
   border: 1px solid #a8824e; border-radius: 2px; padding: 3px 5px;

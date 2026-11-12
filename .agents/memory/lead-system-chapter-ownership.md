@@ -9,7 +9,7 @@ The Map Drawer and existing Memoranda region assignments now follow the user's c
 
 **How to apply:** Preserve these region assignments when changing the Map Drawer or cataloging Memoranda. Use the story chapter outline separately when proposing chapter-based Leads. Do not recreate a Below the Manor drawer group for these rooms.
 
-The Lead System remains unimplemented until explicitly requested. Each Lead uses an explicit activation rule; by default, acquiring any linked Memoranda entry activates it, without requiring an order unless the Lead says otherwise. Story-generated Leads may use story-event activation. The incomplete Grand Ballroom and Music Room sub-stories should have inactive Lead placeholders in the catalog, not active Leads; their placeholder status does not mean the stories are complete. For Water Remembers, room-action and encounter names are event references, not Memoranda links.
+Each Lead uses an explicit activation rule; by default, acquiring any linked Memoranda entry activates it, without requiring an order unless the Lead says otherwise. Story-generated Leads may use story-event activation. The incomplete Grand Ballroom and Music Room sub-stories should have inactive Lead placeholders in the catalog, not active Leads; their placeholder status does not mean the stories are complete. For Water Remembers, room-action and encounter names are event references, not Memoranda links.
 
 **Why:** The user approved inactive placeholders for the pending sub-stories, chose event references for Water Remembers, and specified that any linked entry may activate a Lead unless an order is stated.
 

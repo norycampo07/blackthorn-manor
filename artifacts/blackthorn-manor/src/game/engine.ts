@@ -18,6 +18,7 @@ import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE, getAuthoredFamilyFragmentMemorand
 import { MYSTERIOUS_ROOM_COLLAPSE_ROOM_IDS, MYSTERIOUS_ROOM_GATE } from "./original-manor-content";
 import { WINDING_EQUIPMENT, WINDING_MONSTERS } from "./encounters";
 import { drawRandomPotion, isPotionItemId } from "./potion-drops";
+import { reconcileLeads, type LeadProgress } from "./leads";
 
 export type GamePhase = "playing" | "combat" | "dead" | "ending";
 export type Ending = "bad" | "good" | "true";
@@ -70,6 +71,7 @@ export type GameEvent = {
 };
 
 export type GameState = {
+  leadProgress?: LeadProgress;
   username: string;
   phase: GamePhase;
   skill: number;
@@ -1282,7 +1284,7 @@ export function combatTurn(state: GameState, action: CombatAction, itemId?: stri
 
 export function saveGame(state: GameState): boolean {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(reconcileLeads(state)));
     const meta = readMeta();
     localStorage.setItem(META_KEY, JSON.stringify({ achievements: [...new Set([...meta.achievements, ...state.achievements])],
       endingsUnlocked: [...new Set([...meta.endingsUnlocked, ...state.endingsUnlocked])],
@@ -1332,10 +1334,10 @@ export function loadGame(): GameState | null {
       combat: parsed.combat ? { ...parsed.combat, enemyMaxStamina: parsed.combat.enemyMaxStamina ?? (parsed.combat.enemyPhase === "demon" ? 10 : parsed.combat.monsterId === "lord-blackthorn" ? 6 : getMonster(parsed.combat.monsterId)?.stamina ?? parsed.combat.enemyStamina),
         dialogueMilestones: parsed.combat.dialogueMilestones ?? [], dialogue: parsed.combat.dialogue ?? combatDialogue(parsed.combat.monsterId, parsed.combat.enemyPhase, "start") } : undefined,
     }));
-    return reconcileExpansionJournal({
+    return reconcileLeads(reconcileExpansionJournal({
       ...migrated,
       pendingDiscovery: migratePendingDiscoveryPresentation(migrated.pendingDiscovery, Boolean(migrated.pendingLuck)),
-    });
+    }));
   } catch {
     return null;
   }
