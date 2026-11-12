@@ -21,6 +21,12 @@ Current Leads replaces Relic Status above the Interactive Map; remove the House 
 
 **How to apply:** Keep Memoranda focused on its existing entries. Do not add a Resolved Leads section or drawer without further approval. The constrained description-expansion layout still requires review before implementation.
 
+Lead description expansion must preserve the normal display of earlier Leads, especially the top-most Lead; adjust later Leads instead. Keep the Interactive Map close, reserving only the space needed for expansion.
+
+**Why:** The user rejected shortening the top-most Lead when another Lead expands and unnecessary empty space above the map.
+
+**How to apply:** Size the expansion allowance from the displayed content rather than using a generous fixed spacer. Keep the map position stable during expansion.
+
 The supplied Story Chapters document is lore reference only, not a statement of what the game has registered in code. The user selected its ten-chapter numbering for the Lead proposal. Its top list calls Chapter V “Original Manor,” while the detailed section calls it “Beneath the Manor.” It places “The Edge of the Estate” at IX and “The Moor Gate” at X.
 
 **Why:** The user chose ten chapters after the Lead brief and attached outline disagreed on the count; the attached outline also has a Chapter V naming variation.

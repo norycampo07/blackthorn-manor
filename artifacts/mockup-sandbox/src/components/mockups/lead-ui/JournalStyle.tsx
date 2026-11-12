@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './_group.css';
 import './JournalStyle.css';
 
@@ -20,6 +20,41 @@ const leads = [
 export function JournalStyle() {
   const [activeLead, setActiveLead] = useState<number | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listRef = useRef<HTMLElement>(null);
+  const [reservedHeight, setReservedHeight] = useState<number>();
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lead-ui-root lead-journal-preview';
+      Object.assign(wrapper.style, {
+        position: 'absolute', visibility: 'hidden', pointerEvents: 'none',
+        left: '-10000px', width: `${list.clientWidth}px`, padding: '0', minHeight: '0',
+      });
+      wrapper.setAttribute('aria-hidden', 'true');
+      const probe = list.cloneNode(true) as HTMLElement;
+      probe.removeAttribute('style');
+      probe.className = 'lead-journal-list is-measuring';
+      const entries = Array.from(probe.querySelectorAll('.lead-journal-entry'));
+      entries.forEach(entry => entry.classList.remove('is-expanded'));
+      wrapper.append(probe);
+      document.body.append(wrapper);
+      let height = probe.getBoundingClientRect().height;
+      entries.forEach(entry => {
+        entry.classList.add('is-expanded');
+        height = Math.max(height, probe.getBoundingClientRect().height);
+        entry.classList.remove('is-expanded');
+      });
+      wrapper.remove();
+      setReservedHeight(Math.ceil(height));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    void document.fonts.ready.then(() => { if (list.isConnected) measure(); });
+    measure();
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => () => {
     if (holdTimer.current) clearTimeout(holdTimer.current);
   }, []);
@@ -32,7 +67,7 @@ export function JournalStyle() {
   return (
     <main className="lead-ui-root lead-journal-preview">
       <h2 className="lead-journal-heading">CURRENT LEADS</h2>
-      <section className={`lead-journal-list ${activeLead !== null ? 'has-expanded-lead' : ''}`} aria-label="Current investigations">
+      <section ref={listRef} style={{ height: reservedHeight }} className={`lead-journal-list ${activeLead !== null ? 'has-expanded-lead' : ''}`} aria-label="Current investigations">
         {leads.map((lead, index) => (
           <article
             className={`lead-journal-entry ${activeLead === index ? 'is-expanded' : ''}`}
