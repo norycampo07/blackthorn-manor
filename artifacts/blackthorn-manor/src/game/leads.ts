@@ -2,6 +2,7 @@ import type { GameState } from "./engine";
 import { getFamilyFragmentMemorandaId } from "./memoranda-content";
 import { isFamilyFragmentClue, isRetiredMemorandaEntry } from "./memoranda-policy";
 import { LEADS, type LeadCondition, type LeadDefinition, type LeadState } from "./lead-catalog";
+import { MAP_DRAWER_REGIONS } from "./map-regions";
 
 export type LeadProgress = {
   version: 1;
@@ -27,14 +28,45 @@ function hasEntry(game: GameState, id: string): boolean {
   return Object.values(game.journalEntries ?? {}).some(entry => entry.clueId === clue);
 }
 
-function conditionMatches(game: GameState, condition: LeadCondition, acquired: Set<string>): boolean {
-  if ("all" in condition) return condition.all.every(entry => conditionMatches(game, entry, acquired));
-  if ("any" in condition) return condition.any.some(entry => conditionMatches(game, entry, acquired));
+function currentLeadDefinitions(active: Set<string>, completed: Set<string>): LeadDefinition[] {
+  const eligible = LEADS.filter(lead => !lead.placeholder && active.has(lead.id) && !completed.has(lead.id));
+  const priority = (a: LeadDefinition, b: LeadDefinition) => b.chapter - a.chapter || a.order - b.order;
+  const primary = eligible.filter(lead => lead.type === "primary").sort(priority)[0];
+  const supporting = eligible.filter(lead => lead.type === "supporting").sort(priority).slice(0, primary ? 2 : 3);
+  return [...(primary ? [primary] : []), ...supporting];
+}
+
+function conditionMatches(
+  game: GameState,
+  condition: LeadCondition,
+  acquired: Set<string>,
+  active: Set<string>,
+  completed: Set<string>,
+  ownerLeadId: string,
+): boolean {
+  if ("all" in condition) return condition.all.every(entry => conditionMatches(game, entry, acquired, active, completed, ownerLeadId));
+  if ("any" in condition) return condition.any.some(entry => conditionMatches(game, entry, acquired, active, completed, ownerLeadId));
   if ("entry" in condition) return hasEntry(game, condition.entry);
   if ("item" in condition) return acquired.has(condition.item);
   if ("room" in condition) return game.visitedRooms.includes(condition.room);
   if ("monster" in condition) return game.defeatedMonsters.includes(condition.monster);
   if ("puzzle" in condition) return game.windingPassagesSolved === true;
+  if ("roomsVisitedInRegion" in condition) {
+    const region = MAP_DRAWER_REGIONS.find(candidate => candidate.id === condition.roomsVisitedInRegion.regionId);
+    if (!region) return false;
+    const visited = new Set([...game.visitedRooms, game.roomId]);
+    return region.roomIds.filter(id => visited.has(id)).length >= condition.roomsVisitedInRegion.minimum;
+  }
+  if ("noCurrentLeads" in condition) return currentLeadDefinitions(active, completed).length === 0;
+  if ("currentLeadInRegion" in condition) {
+    return currentLeadDefinitions(active, completed).some(lead =>
+      lead.id !== ownerLeadId && lead.regions?.includes(condition.currentLeadInRegion));
+  }
+  if ("currentLeadExcept" in condition) {
+    return currentLeadDefinitions(active, completed).some(lead =>
+      lead.id !== ownerLeadId && !condition.currentLeadExcept.includes(lead.id));
+  }
+  if (condition.event === "original-manor-completion-viewed") return game.originalManorCompletionSeen === true;
   if (condition.event === "wellspeaker-encounter") {
     return game.pendingEncounter?.monsterId === "wellspeaker"
       || game.combat?.monsterId === "wellspeaker" || game.defeatedMonsters.includes("wellspeaker");
@@ -53,11 +85,25 @@ export function reconcileLeads(game: GameState, previous?: GameState): GameState
   }
   const active = new Set([...strings(previous?.leadProgress?.activatedIds), ...strings(game.leadProgress?.activatedIds)]);
   const completed = new Set([...strings(previous?.leadProgress?.completedIds), ...strings(game.leadProgress?.completedIds)]);
+  for (const lead of LEADS.filter(candidate => !candidate.placeholder && !candidate.bridge)) {
+    if (lead.activation
+      ? conditionMatches(game, lead.activation, acquired, active, completed, lead.id)
+      : lead.entries.some(id => hasEntry(game, id))) active.add(lead.id);
+  }
   for (const lead of LEADS) {
-    if (lead.placeholder) continue;
-    if (lead.activation ? conditionMatches(game, lead.activation, acquired) : lead.entries.some(id => hasEntry(game, id))) active.add(lead.id);
-    // Latch even if supporting evidence is acquired later; never resurrect a solved mystery.
-    if (lead.completion && conditionMatches(game, lead.completion, acquired)) completed.add(lead.id);
+    if (!lead.placeholder && lead.completion
+      && (!lead.bridge || active.has(lead.id))
+      && conditionMatches(game, lead.completion, acquired, active, completed, lead.id)) completed.add(lead.id);
+  }
+  // Bridge activation is evaluated after ordinary Leads so an active story thread
+  // always takes precedence and multiple bridges cannot appear at once.
+  for (const lead of LEADS.filter(candidate => candidate.bridge)) {
+    if (lead.activation && !completed.has(lead.id)
+      && conditionMatches(game, lead.activation, acquired, active, completed, lead.id)) active.add(lead.id);
+  }
+  for (const lead of LEADS.filter(candidate => candidate.bridge)) {
+    if (active.has(lead.id) && lead.completion
+      && conditionMatches(game, lead.completion, acquired, active, completed, lead.id)) completed.add(lead.id);
   }
   return { ...game, leadProgress: {
     version: 1, acquiredItemIds: [...acquired], activatedIds: [...active], completedIds: [...completed],
@@ -67,11 +113,9 @@ export function reconcileLeads(game: GameState, previous?: GameState): GameState
 
 export function getLeads(game: GameState): EvaluatedLead[] {
   const progress = reconcileLeads(game).leadProgress!;
-  const active = LEADS.filter(lead => !lead.placeholder && progress.activatedIds.includes(lead.id) && !progress.completedIds.includes(lead.id));
-  const priority = (a: LeadDefinition, b: LeadDefinition) => b.chapter - a.chapter || a.order - b.order;
-  const primary = active.filter(lead => lead.type === "primary").sort(priority)[0];
-  const supporting = active.filter(lead => lead.type === "supporting").sort(priority).slice(0, primary ? 2 : 3);
-  const current = new Set([...(primary ? [primary.id] : []), ...supporting.map(lead => lead.id)]);
+  const active = new Set(progress.activatedIds);
+  const completed = new Set(progress.completedIds);
+  const current = new Set(currentLeadDefinitions(active, completed).map(lead => lead.id));
   return LEADS.map(lead => ({ ...lead, state: lead.placeholder ? "inactive"
     : progress.completedIds.includes(lead.id) ? "completed"
     : current.has(lead.id) ? "current" : progress.activatedIds.includes(lead.id) ? "hidden" : "inactive" }));

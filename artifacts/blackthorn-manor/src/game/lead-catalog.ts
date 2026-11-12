@@ -2,11 +2,14 @@ export type LeadState = "inactive" | "current" | "hidden" | "completed";
 export type LeadCondition =
   | { item: string } | { entry: string } | { room: string } | { monster: string }
   | { event: string } | { puzzle: "winding-passages" }
+  | { roomsVisitedInRegion: { regionId: string; minimum: number } }
+  | { noCurrentLeads: true } | { currentLeadInRegion: string }
+  | { currentLeadExcept: string[] }
   | { all: LeadCondition[] } | { any: LeadCondition[] };
 export type LeadDefinition = {
-  id: string; chapter: number; type: "primary" | "supporting"; order: number;
+  id: string; chapter: number; type: "primary" | "supporting"; order: number; regions?: string[];
   title: string; description: string; entries: string[];
-  activation?: LeadCondition; completion?: LeadCondition; placeholder?: boolean;
+  activation?: LeadCondition; completion?: LeadCondition; placeholder?: boolean; bridge?: boolean;
 };
 
 // Narrative chapters are independent of Map Drawer regions.
@@ -38,7 +41,7 @@ export const LEADS: LeadDefinition[] = [
   {
     id: "children-of-the-manor", chapter: 2, type: "supporting", order: 2,
     title: "The Children of the Manor",
-    description: "Investigate the signs left in the Nursery and what they suggest about the child who lived there.",
+    description: "Investigate the signs left in the Manor and what they suggest about the children who lived there.",
     entries: [clue("warm-cradle"), clue("music-box-tune"), "nursery-wooden-horse:saddle", clue("counting-child")],
     completion: item("red-gem"),
   },
@@ -80,7 +83,7 @@ export const LEADS: LeadDefinition[] = [
   {
     id: "journal-in-pieces", chapter: 4, type: "primary", order: 1,
     title: "A Journal in Pieces",
-    description: "Reconstruct Adrian's missing journal and uncover what drove him beneath the Manor.",
+    description: "Recover the missing pages and follow the trail left behind by their author.",
     entries: ["torn-journal-page-i", "torn-journal-page-ii", "torn-journal-page-iii"].map(clue),
     completion: all({ entry: clue("adrian-blackthorn-journal") }, room("ancient-entrance")),
   },
@@ -94,7 +97,7 @@ export const LEADS: LeadDefinition[] = [
   {
     id: "family-record", chapter: 4, type: "supporting", order: 3,
     title: "The Family Record That Doesn’t Reconcile",
-    description: "Compare the genealogy with the records that are missing, sealed, or damaged.",
+    description: "Determine why parts of the Blackthorn family history refuse to align.",
     entries: ["library-bookshelf:genealogy", "library-bookshelf:missing-volume", "library-bookshelf:correspondence"],
     completion: item("family-seal-ring"),
   },
@@ -106,21 +109,21 @@ export const LEADS: LeadDefinition[] = [
     completion: { entry: clue("adrian-blackthorn-journal") },
   },
   {
-    id: "seal-beneath-manor", chapter: 5, type: "primary", order: 1,
+    id: "seal-beneath-manor", chapter: 5, type: "primary", order: 1, regions: ["original-manor"],
     title: "The Seal Beneath the Manor",
     description: "Trace the architecture and records that point to a structure older than the Blackthorn household.",
     entries: ["stone-channels", "keepers-records", "those-who-came-before", "gathered-around-the-flame"].map(clue),
     completion: { monster: "keeper" },
   },
   {
-    id: "adrians-investigation", chapter: 5, type: "supporting", order: 2,
+    id: "adrians-investigation", chapter: 5, type: "supporting", order: 2, regions: ["original-manor"],
     title: "Adrian’s Investigation",
     description: "Follow the recovered journal thread and the traces left by Adrian.",
     entries: ["adrian-blackthorn-journal", "passage-inscription", "carved-writings"].map(clue),
     completion: { puzzle: "winding-passages" },
   },
   {
-    id: "water-remembers", chapter: 5, type: "supporting", order: 3,
+    id: "water-remembers", chapter: 5, type: "supporting", order: 3, regions: ["original-manor"],
     title: "What the Water Remembers",
     description: "Determine why the well seems to remember those who passed before it.",
     entries: [],
@@ -128,7 +131,7 @@ export const LEADS: LeadDefinition[] = [
     completion: { monster: "wellspeaker" },
   },
   {
-    id: "ritual-and-crimson-eye", chapter: 6, type: "primary", order: 1,
+    id: "ritual-and-crimson-eye", chapter: 6, type: "primary", order: 1, regions: ["original-manor"],
     title: "The Ritual and the Crimson Eye",
     description: "Determine the purpose of the ritual performed beneath the Manor.",
     entries: ["forbidden-ritual", "crimson-eye-opened"].map(clue),
@@ -137,7 +140,7 @@ export const LEADS: LeadDefinition[] = [
   {
     id: "interred-and-remembered", chapter: 6, type: "supporting", order: 2,
     title: "The Interred & The Remembered",
-    description: "Piece together the story preserved among the graves, monuments, and memorials of the Manor.",
+    description: "Piece together the story preserved among the dead.",
     entries: ["chapel-burial", "effigy-inscription", "prayer-plaque"].map(clue),
     completion: { monster: "kindred" },
   },
@@ -145,7 +148,44 @@ export const LEADS: LeadDefinition[] = [
     id: "awakening", chapter: 7, type: "primary", order: 1, title: "Awakening",
     description: "Find out the meaning of the mark you bear upon your palm.",
     entries: [], activation: { event: "mysterious-vision-complete" },
-    // Completion is intentionally undefined until the next story is authored.
+    completion: { event: "original-manor-completion-viewed" },
+  },
+  {
+    id: "blackthorn-family-bridge", chapter: 1, type: "supporting", order: 99,
+    title: "The Blackthorn Family",
+    description: "Explore the Manor and uncover the history of the Blackthorn family.",
+    entries: [], regions: ["blackthorn-wing"], bridge: true,
+    activation: { all: [
+      { roomsVisitedInRegion: { regionId: "blackthorn-wing", minimum: 3 } },
+      { noCurrentLeads: true },
+    ] },
+    completion: { currentLeadExcept: ["manor-welcomes-you"] },
+  },
+  {
+    id: "original-manor-bridge", chapter: 5, type: "supporting", order: 99,
+    title: "The Original Manor",
+    description: "Explore the ruins beneath the estate and uncover their purpose.",
+    entries: [], regions: ["original-manor"], bridge: true,
+    activation: { all: [
+      { any: [
+        "ancient-entrance", "stone-halls", "keepers-chamber", "foundations", "ancient-well",
+        "crypts-and-catacombs", "keepers-enclave", "sanctuary", "winding-passages",
+        "mysterious-room", "ritual-chamber",
+      ].map(room) },
+      { noCurrentLeads: true },
+    ] },
+    completion: { currentLeadInRegion: "original-manor" },
+  },
+  {
+    id: "last-days-bridge", chapter: 7, type: "supporting", order: 99,
+    title: "The Last Days",
+    description: "Follow the final traces left by the Blackthorn family.",
+    entries: [], regions: ["decline-wing"], bridge: true,
+    activation: { all: [
+      { event: "original-manor-completion-viewed" },
+      { noCurrentLeads: true },
+    ] },
+    completion: { currentLeadInRegion: "decline-wing" },
   },
   ...[
     { chapter: 8, id: "grounds-beyond-house", title: "The Grounds Beyond the House" },

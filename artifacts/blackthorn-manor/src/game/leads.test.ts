@@ -37,6 +37,62 @@ test("any one linked entry activates a Lead, without acquisition order", () => {
   assert.equal(status(fresh({ journalEntries: { "nursery-wooden-horse:nameplate": note } }), "unnamed-heir"), "current");
 });
 
+test("approved Lead description revisions are present", () => {
+  assert.equal(lead("children-of-the-manor").description,
+    "Investigate the signs left in the Manor and what they suggest about the children who lived there.");
+  assert.equal(lead("journal-in-pieces").description,
+    "Recover the missing pages and follow the trail left behind by their author.");
+  assert.equal(lead("family-record").description,
+    "Determine why parts of the Blackthorn family history refuse to align.");
+  assert.equal(lead("interred-and-remembered").description,
+    "Piece together the story preserved among the dead.");
+});
+
+test("Blackthorn bridge activates after three unique wing rooms only when no other Lead is current", () => {
+  assert.equal(status(fresh({ roomId: "entrance-hall", visitedRooms: ["front-gate", "entrance-hall"] }), "blackthorn-family-bridge"), "inactive");
+  assert.equal(status(fresh({ roomId: "library", visitedRooms: ["front-gate", "entrance-hall", "library"] }), "blackthorn-family-bridge"), "current");
+  assert.equal(status(fresh({
+    roomId: "library", visitedRooms: ["front-gate", "entrance-hall", "library"], clues: ["warm-cradle"],
+  }), "blackthorn-family-bridge"), "inactive");
+  assert.equal(status(fresh({
+    roomId: "trophy-room", visitedRooms: ["front-gate", "master-bedroom", "trophy-room"], clues: ["returning-footprints"],
+  }), "blackthorn-family-bridge"), "inactive");
+});
+
+test("Blackthorn bridge waits through a meaningful Lead, then completes on its activation", () => {
+  let state = reconcileLeads(fresh({
+    roomId: "library", visitedRooms: ["front-gate", "entrance-hall", "library"], clues: ["warm-cradle"],
+  }));
+  assert.equal(status(state, "children-of-the-manor"), "current");
+  assert.equal(status(state, "blackthorn-family-bridge"), "inactive");
+
+  state = reconcileLeads({ ...state, inventory: ["red-gem"] });
+  assert.equal(status(state, "children-of-the-manor"), "completed");
+  assert.equal(status(state, "blackthorn-family-bridge"), "current");
+
+  state = reconcileLeads({ ...state, clues: [...state.clues, "hidden-heir-page"] });
+  assert.equal(status(state, "unnamed-heir"), "current");
+  assert.equal(status(state, "blackthorn-family-bridge"), "completed");
+});
+
+test("Blackthorn bridge may coexist with Manor Welcomes You and ignores it for completion", () => {
+  let state = reconcileLeads(fresh({
+    roomId: "trophy-room", visitedRooms: ["front-gate", "master-bedroom", "trophy-room"],
+  }));
+  state = reconcileLeads({ ...state, clues: ["returning-footprints"] });
+  assert.equal(status(state, "manor-welcomes-you"), "current");
+  assert.equal(status(state, "blackthorn-family-bridge"), "current");
+  assert.notEqual(status(state, "blackthorn-family-bridge"), "completed");
+});
+
+test("Original Manor bridge waits for a real regional Lead and then completes", () => {
+  let state = reconcileLeads(fresh({ roomId: "ancient-entrance", visitedRooms: ["front-gate", "ancient-entrance"] }));
+  assert.equal(status(state, "original-manor-bridge"), "current");
+  state = reconcileLeads({ ...state, clues: ["stone-channels"] });
+  assert.equal(status(state, "seal-beneath-manor"), "current");
+  assert.equal(status(state, "original-manor-bridge"), "completed");
+});
+
 test("pending, unaccepted rewards do not activate or complete Leads", () => {
   const state = fresh({ pendingDiscovery: { kind: "fragment", title: "Found", story: "", clueId: "warm-cradle" } });
   assert.equal(status(state, "children-of-the-manor"), "inactive");
@@ -114,11 +170,15 @@ test("puzzle, Keeper, Kindred, and boss rewards use their actual durable state",
   assert.notEqual(status({ ...state, inventory: [] }, "ritual-and-crimson-eye"), "completed");
 });
 
-test("Awakening activates only after the actual vision; provisional stories remain inactive", () => {
+test("Awakening completes after the Original Manor sequence and unlocks The Last Days bridge", () => {
   assert.equal(status(fresh({ mysteriousRoomEntered: true }), "awakening"), "inactive");
-  const state = fresh({ roomEventFlags: ["mysterious-vision-complete"] });
-  assert.equal(status(state, "awakening"), "current");
-  for (const id of ["fathers-love", "music-to-remember", "grounds-beyond-house", "edge-of-estate", "moor-gate"]) assert.equal(status(state, id), "inactive");
+  const vision = fresh({ roomEventFlags: ["mysterious-vision-complete"] });
+  assert.equal(status(vision, "awakening"), "current");
+  assert.equal(status(vision, "last-days-bridge"), "inactive");
+  const viewed = reconcileLeads({ ...vision, originalManorCompletionSeen: true });
+  assert.equal(status(viewed, "awakening"), "completed");
+  assert.equal(status(viewed, "last-days-bridge"), "current");
+  for (const id of ["fathers-love", "music-to-remember", "grounds-beyond-house", "edge-of-estate", "moor-gate"]) assert.equal(status(viewed, id), "inactive");
 });
 
 test("many-to-many linking highlights only acquired real entry IDs", () => {
