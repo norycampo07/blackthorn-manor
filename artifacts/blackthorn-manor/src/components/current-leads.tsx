@@ -102,6 +102,7 @@ export function CurrentLeads({ leads, completedIds, revealedIds, onReveal, onOpe
     onPointerEnter={event => { if (event.pointerType === 'mouse') setGlowing(false); }}>
     <h2 className="side-heading">CURRENT LEADS</h2>
     <div ref={listRef} className="current-lead-list">
+      {!displayed.length && <p className="current-lead-empty">No current leads.</p>}
       {displayed.map((lead, index) => <button type="button" key={lead.id}
         className={`current-lead ${leaving.includes(lead.id) ? 'lead-leaving' : ''} ${arriving.includes(lead.id) ? 'lead-arriving' : ''}`}
         style={{ '--lead-lines': allocations[index] } as CSSProperties}
@@ -138,6 +139,5 @@ export function CurrentLeads({ leads, completedIds, revealedIds, onReveal, onOpe
         </span>
       </button>)}
     </div>
-    {!displayed.length && <p className="side-empty">No current leads.</p>}
   </section>;
 }
