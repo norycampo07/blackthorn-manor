@@ -9,8 +9,6 @@
   isolation: isolate;
   min-width: 0;
   padding: 0 0 4px;
-  box-shadow: 0 0 0 transparent;
-  transition: box-shadow .5s ease;
 }
 .current-leads::before {
   position: absolute;
@@ -23,7 +21,6 @@
     repeating-linear-gradient(93deg, transparent 0 23px, rgba(205, 195, 172, .012) 23px 24px);
 }
 .current-leads > h2 { margin: 0 0 9px; font-weight: 400; }
-.current-leads-glow { box-shadow: 0 0 15px #ba945338, inset 2px 0 6px #ba94531a; }
 .current-lead-list {
   position: relative;
   display: flex;
@@ -41,12 +38,20 @@
   font: 10px/1.5 var(--sans);
 }
 .current-lead {
+  position: relative; isolation: isolate;
   display: block; width: 100%; min-width: 0; flex: 0 0 auto;
   border: 0; border-radius: 0; background: transparent;
   padding: 2px 0 4px; margin: 0;
   color: #d7cebc; text-align: left; cursor: pointer;
   -webkit-touch-callout: none; touch-action: pan-y;
 }
+.current-lead::before {
+  position: absolute; z-index: -1; inset: 0 -6px;
+  content: ''; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 28% 45%, rgba(179, 139, 79, .2), rgba(137, 104, 59, .07) 66%, transparent 100%);
+  transition: opacity .7s ease;
+}
+.current-lead[data-glowing]::before { opacity: 1; }
 .current-lead:focus-visible { outline: 1px solid #b89d6970; outline-offset: 2px; }
 .current-lead-title { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 3px; align-items: baseline; }
 .current-lead-title > :first-child { color: #9d9179; font: 15px/1 var(--serif); }
@@ -69,12 +74,20 @@
 }
 .current-lead:hover .current-lead-title > :last-child { color: #f0e5cf; }
 .current-lead.lead-arriving { animation: current-lead-reveal .65s ease both; }
-.current-lead.lead-leaving { opacity: .2; transition: opacity .4s ease; pointer-events: none; }
-.right-rail .current-leads + .map-card { margin-top: 0; }
-@keyframes current-lead-reveal {
-  from { opacity: 0; box-shadow: inset 2px 0 6px #bd9a6c55; }
-  to { opacity: 1; box-shadow: inset 2px 0 6px transparent; }
+.current-lead.lead-leaving { pointer-events: none; cursor: default; }
+.current-lead.lead-completion-fading .current-lead-description { opacity: 0; transition: opacity 3s ease; }
+.current-lead.lead-completion-fading .current-lead-title { opacity: 0; transition: opacity 3.5s ease; }
+.current-leads[data-suspended="true"] .current-lead,
+.current-leads[data-suspended="true"] .current-lead::before,
+.current-leads[data-suspended="true"] .current-lead-completion-fading .current-lead-title,
+.current-leads[data-suspended="true"] .current-lead-completion-fading .current-lead-description,
+.current-leads[data-suspended="true"] .current-lead-title,
+.current-leads[data-suspended="true"] .current-lead-description {
+  animation: none !important;
+  transition: none !important;
 }
+.right-rail .current-leads + .map-card { margin-top: 0; }
+@keyframes current-lead-reveal { from { opacity: 0; } to { opacity: 1; } }
 @media (min-width: 1051px) {
   /* Match the approved reading width instead of clipping full descriptions in the old 220px rail. */
   .game-grid { grid-template-columns: 190px minmax(0, 1fr) 280px; }
@@ -86,5 +99,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .current-lead.lead-arriving { animation: none; }
-  .current-lead.lead-leaving, .current-leads { transition: none; }
+  .current-lead.lead-completion-fading,
+  .current-lead.lead-completion-fading .current-lead-title,
+  .current-lead.lead-completion-fading .current-lead-description,
+  .current-lead::before { transition: none; }
 }

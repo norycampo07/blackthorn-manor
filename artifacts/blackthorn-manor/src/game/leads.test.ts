@@ -40,7 +40,10 @@ test("any one linked entry activates a Lead, without acquisition order", () => {
 test("pending, unaccepted rewards do not activate or complete Leads", () => {
   const state = fresh({ pendingDiscovery: { kind: "fragment", title: "Found", story: "", clueId: "warm-cradle" } });
   assert.equal(status(state, "children-of-the-manor"), "inactive");
-  assert.equal(status(acceptDiscovery(state), "children-of-the-manor"), "current");
+  const accepted = acceptDiscovery({ ...state, inventory: ["red-gem"] });
+  assert.equal(status(accepted, "children-of-the-manor"), "completed");
+  assert.ok(!getCurrentLeads(accepted).some(entry => entry.id === "children-of-the-manor"));
+  assert.ok(!accepted.leadProgress?.revealedIds.includes("children-of-the-manor"));
   const pendingItem = fresh({ clues: ["warm-cradle"], pendingDiscovery: { kind: "item", title: "Found", story: "", itemId: "red-gem" } });
   assert.equal(status(pendingItem, "children-of-the-manor"), "current");
   assert.equal(status(acceptDiscovery(pendingItem), "children-of-the-manor"), "completed");

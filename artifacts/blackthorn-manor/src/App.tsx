@@ -973,7 +973,7 @@ Whatever secrets remain within are lost forever.`,
             onBegin={() => { setBattleRunning(false); applyResult(game, beginPendingEncounter(game)); }}
             onLeave={() => { setDiscoveryDialog(null); persist(leavePendingEncounter(game)); }} /> : <>
           <CurrentLeads key={game.startedAt} leads={getCurrentLeads(game)}
-            suspended={Boolean(activeScene || discoveryDialog || victory || fearTransition || luckTransition)}
+            suspended={Boolean(panel || investigation || activeScene || discoveryDialog || game.pendingDiscovery || game.pendingEncounter?.stage === 'intro' || victory || fearTransition || luckTransition || game.phase !== 'playing')}
             completedIds={game.leadProgress?.completedIds ?? []}
             revealedIds={game.leadProgress?.revealedIds ?? []}
             onReveal={acknowledgeLeads}

@@ -15,8 +15,9 @@ type Props = {
 export function CurrentLeads({ leads, completedIds, revealedIds, onReveal, onOpen, suspended = false }: Props) {
   const [displayed, setDisplayed] = useState(leads);
   const [leaving, setLeaving] = useState<string[]>([]);
+  const [fading, setFading] = useState<string[]>([]);
   const [arriving, setArriving] = useState<string[]>([]);
-  const [glowing, setGlowing] = useState(false);
+  const [glowingIds, setGlowingIds] = useState<string[]>([]);
   const [active, setActive] = useState<number | null>(null);
   const [lineCounts, setLineCounts] = useState<number[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
@@ -28,32 +29,41 @@ export function CurrentLeads({ leads, completedIds, revealedIds, onReveal, onOpe
   const displayedKey = displayed.map(lead => lead.id).join('|');
 
   useEffect(() => {
+    if (suspended) {
+      // If an overlay opens mid-transition, stop the animation and replay it
+      // when the player returns to the room. Completing Leads stay disabled.
+      setFading([]);
+      return;
+    }
     const completed = displayed.filter(lead => !leads.some(next => next.id === lead.id) && completedIds.includes(lead.id));
     setActive(null);
-    if (!completed.length) { setDisplayed(leads); return; }
-    setLeaving(completed.map(lead => lead.id));
+    if (!completed.length) { setDisplayed(leads); setLeaving([]); setFading([]); return; }
+    const completedIdsToRemove = completed.map(lead => lead.id);
+    setLeaving(completedIdsToRemove);
+    setFading(completedIdsToRemove);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timer = window.setTimeout(() => {
       setDisplayed(latest.current.leads);
       setLeaving([]);
-    }, reduced ? 0 : 400);
+      setFading([]);
+    }, reduced ? 0 : 3500);
     return () => window.clearTimeout(timer);
-    // Reconcile a whole priority change, rather than one timer per Lead.
+    // Defer a whole priority change while gameplay is obscured.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentKey]);
+  }, [currentKey, suspended]);
 
   useEffect(() => {
     if (suspended) {
-      setGlowing(false);
+      setGlowingIds([]);
       setArriving([]);
       return;
     }
     const fresh = displayed.filter(lead => !latest.current.revealedIds.includes(lead.id)).map(lead => lead.id);
     setArriving(fresh);
     if (!fresh.length) return;
-    setGlowing(true);
+    setGlowingIds(fresh);
     latest.current.onReveal(fresh);
-    const glowTimer = window.setTimeout(() => setGlowing(false), 5000);
+    const glowTimer = window.setTimeout(() => setGlowingIds([]), 4300);
     const revealTimer = window.setTimeout(() => setArriving([]), 650);
     return () => { window.clearTimeout(glowTimer); window.clearTimeout(revealTimer); };
     // Persisted reveal acknowledgement must not cancel the current animation.
@@ -97,14 +107,18 @@ export function CurrentLeads({ leads, completedIds, revealedIds, onReveal, onOpe
   };
   const allocations = allocateLeadLines(lineCounts, active, displayed.length);
 
-  return <section className={`current-leads ${glowing ? 'current-leads-glow' : ''}`}
+  const fadeGlow = () => setGlowingIds([]);
+  return <section className="current-leads" data-suspended={suspended || undefined}
     aria-label="Current Leads" data-testid="current-leads"
-    onPointerEnter={event => { if (event.pointerType === 'mouse') setGlowing(false); }}>
+    onPointerEnter={event => { if (event.pointerType === 'mouse') fadeGlow(); }}
+    onClick={fadeGlow}
+    onFocusCapture={fadeGlow}>
     <h2 className="side-heading">CURRENT LEADS</h2>
     <div ref={listRef} className="current-lead-list">
       {!displayed.length && <p className="current-lead-empty">No current leads.</p>}
       {displayed.map((lead, index) => <button type="button" key={lead.id}
-        className={`current-lead ${leaving.includes(lead.id) ? 'lead-leaving' : ''} ${arriving.includes(lead.id) ? 'lead-arriving' : ''}`}
+        className={`current-lead ${leaving.includes(lead.id) ? 'lead-leaving' : ''} ${fading.includes(lead.id) ? 'lead-completion-fading' : ''} ${arriving.includes(lead.id) ? 'lead-arriving' : ''}`}
+        data-glowing={glowingIds.includes(lead.id) || undefined}
         style={{ '--lead-lines': allocations[index] } as CSSProperties}
         data-testid={`current-lead-${lead.id}`}
         aria-label={`${lead.title}. ${lead.description}. Open linked Memoranda`}
@@ -117,7 +131,7 @@ export function CurrentLeads({ leads, completedIds, revealedIds, onReveal, onOpe
         onKeyDown={() => { held.current = false; }}
         onPointerDown={event => {
           held.current = false;
-          setGlowing(false);
+          fadeGlow();
           if (event.pointerType !== 'touch') return;
           event.currentTarget.setPointerCapture(event.pointerId);
           stopHold();
@@ -128,7 +142,7 @@ export function CurrentLeads({ leads, completedIds, revealedIds, onReveal, onOpe
         onPointerCancel={() => { stopHold(); held.current = true; setActive(null); }}
         onContextMenu={event => event.preventDefault()}
         onClick={() => {
-          setGlowing(false);
+          fadeGlow();
           if (held.current) { held.current = false; return; }
           onOpen(lead);
         }}>
