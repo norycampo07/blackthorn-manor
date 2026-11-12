@@ -115,7 +115,7 @@ export function CurrentLeads({ leads, completedIds, revealedIds, onReveal, onOpe
     onFocusCapture={fadeGlow}>
     <h2 className="side-heading">CURRENT LEADS</h2>
     <div ref={listRef} className="current-lead-list">
-      {!displayed.length && <p className="current-lead-empty">No current leads.</p>}
+      {!displayed.length && <p className="current-lead-empty"><span aria-hidden="true">└</span><span>No current leads</span></p>}
       {displayed.map((lead, index) => <button type="button" key={lead.id}
         className={`current-lead ${leaving.includes(lead.id) ? 'lead-leaving' : ''} ${fading.includes(lead.id) ? 'lead-completion-fading' : ''} ${arriving.includes(lead.id) ? 'lead-arriving' : ''}`}
         data-glowing={glowingIds.includes(lead.id) || undefined}
