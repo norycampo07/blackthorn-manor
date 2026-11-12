@@ -9,11 +9,11 @@ The Map Drawer and existing Memoranda region assignments now follow the user's c
 
 **How to apply:** Preserve these region assignments when changing the Map Drawer or cataloging Memoranda. Use the story chapter outline separately when proposing chapter-based Leads. Do not recreate a Below the Manor drawer group for these rooms.
 
-The Lead System is proposal-only until explicitly requested for implementation. Its review brief calls for one Primary Lead and two Supporting Leads per chapter; Supporting Leads may be independent of the Primary. Present each as a title with a short investigation-oriented description, not a pure question or quest objectives. The Grand Ballroom and Music Room sub-storylines are incomplete, so related entries remain Memoranda-only until those sub-stories are completed.
+The Lead System remains unimplemented until explicitly requested. Each Lead uses an explicit activation rule; by default, acquiring any linked Memoranda entry activates it, without requiring an order unless the Lead says otherwise. Story-generated Leads may use story-event activation. The incomplete Grand Ballroom and Music Room sub-stories should have inactive Lead placeholders in the catalog, not active Leads; their placeholder status does not mean the stories are complete. For Water Remembers, room-action and encounter names are event references, not Memoranda links.
 
-**Why:** The user supplied these Lead System rules and explicitly deferred the two sub-storylines.
+**Why:** The user approved inactive placeholders for the pending sub-stories, chose event references for Water Remembers, and specified that any linked entry may activate a Lead unless an order is stated.
 
-**How to apply:** Keep the entries for those sub-stories out of Lead assignments for now. Do not implement Leads or chapter registration based on review materials alone.
+**How to apply:** Keep the Ballroom and Music Room placeholders inactive until their configured story triggers occur. Do not treat event references as saved Memoranda. Do not implement Leads or chapter registration based on review materials alone.
 
 The supplied Story Chapters document is lore reference only, not a statement of what the game has registered in code. The user selected its ten-chapter numbering for the Lead proposal. Its top list calls Chapter V “Original Manor,” while the detailed section calls it “Beneath the Manor.” It places “The Edge of the Estate” at IX and “The Moor Gate” at X.
 
