@@ -47,6 +47,19 @@ test("each new monster has separate existing battle and encounter artwork", () =
   }
 });
 
+test("updated Lord Blackthorn and Bell Ringer artwork uses the supplied assets", () => {
+  const expected = [
+    [artForMonster("lord-blackthorn"), "/images/lord-blackthorn.webp"],
+    [artForMonster("lord-blackthorn", true), "/images/lord-blackthorn-phase2.webp"],
+    [artForMonster("bell-ringer"), "/images/the-bell-ringer.webp"],
+    [artForEncounter("bell-ringer"), "/images/encounter-the-bell-ringer.webp"],
+  ] as const;
+  for (const [actual, path] of expected) {
+    assert.equal(actual, path);
+    assert.ok(existsSync(`artifacts/blackthorn-manor/public${path}`), path);
+  }
+});
+
 test("room encounters wait for Begin Combat; Leave has no rewards or completion and permits retry", () => {
   for (const [room, choice, monster] of [
     ["stone-halls", "stone-halls-weathered-reliefs", "watcher"],

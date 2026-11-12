@@ -3,6 +3,7 @@
  * gothic placeholder, so adding a new image never requires changing UI logic.
  */
 export const ARTWORK = {
+  home: "/images/home.webp",
   rooms: {
     "grand-staircase": "/images/grand-staircase.webp",
     "grand-ballroom": "/images/grand-ballroom.webp",
@@ -87,6 +88,7 @@ export const ARTWORK = {
 } as const;
 
 export const artForRoom = (id: string) => ARTWORK.rooms[id as keyof typeof ARTWORK.rooms];
+export const artForHome = () => ARTWORK.home;
 export const artForMonster = (id: string, demonPhase = false) =>
   demonPhase && id === "lord-blackthorn"
     ? ARTWORK.monsters["lord-blackthorn-demon"]

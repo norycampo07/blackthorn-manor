@@ -20,7 +20,7 @@ import { acceptDiscovery, stageDiscoveries } from "./discoveries";
 import { getProgressiveMapDrawer, isMapDrawerRoomDiscovered } from "./map-navigation";
 import { getMapRoomGroups, getProgressiveMapDrawer } from "./map-navigation";
 import { ORIGINAL_MANOR_ROOMS } from "./original-manor-content";
-import { artForRoom } from "./artwork";
+import { artForHome, artForRoom } from "./artwork";
 import { getAuthoredFamilyFragmentMemoranda } from "./memoranda-content";
 
 const store = new Map<string, string>();
@@ -76,6 +76,8 @@ test("Original Manor rooms are grouped in both maps and region names remain prog
 
 test("each Original Manor room resolves to its corresponding illustration", () => {
   const roomArt: Record<string, string> = {
+    "front-gate": "/images/front-gate.webp",
+    "entrance-hall": "/images/entrance-hall.webp",
     "ancient-entrance": "/images/ancient-entrance.webp",
     "stone-halls": "/images/stone-halls.webp",
     foundations: "/images/foundations.webp",
@@ -90,6 +92,7 @@ test("each Original Manor room resolves to its corresponding illustration", () =
   for (const [roomId, path] of Object.entries(roomArt)) {
     assert.equal(artForRoom(roomId), path);
   }
+  assert.equal(artForHome(), "/images/home.webp");
 });
 
 test("The Mysterious Room gate requires the puzzle, Keeper defeat, and True Eye", () => {

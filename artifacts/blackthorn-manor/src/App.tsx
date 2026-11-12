@@ -5,7 +5,7 @@ import {
   beginPendingEncounter, leavePendingEncounter, continueCombatDialogue, getChoiceEncounterMonster, queueLuckEncounter, startWindingPuzzle, type CombatAction, type GameState, type WindingPassageDirection,
 } from '@/game/engine';
 import { ITEM_LOCK_MESSAGES, ROOMS, type StoryChoice } from '@/game/content';
-import { artForEnding, artForRoom } from '@/game/artwork';
+import { artForEnding, artForHome, artForRoom } from '@/game/artwork';
 import { advanceGuidance, readGuidance, saveGuidance, type GuidanceState } from '@/game/guidance';
 import { acceptDiscovery, stageDiscoveries } from '@/game/discoveries';
 import { DiscoveryOverlay, type DiscoveryModal } from '@/components/discovery-overlay';
@@ -801,7 +801,7 @@ Whatever secrets remain within are lost forever.`,
             <p className="title-meta"><span>ONE HOUSE</span><b>·</b><span>ENDLESS HISTORIES</span></p>
           </section>
           <div className="manor-portrait" aria-label="A dark manor beneath a storm">
-            <img className="title-manor-image" src={artForRoom('front-gate')} alt="Blackthorn Manor beyond the iron gate" />
+            <img className="title-manor-image" src={artForHome()} alt="Blackthorn Manor beyond the open estate gates" />
             <div className="moon-disc" /><div className="portrait-fog fog-one" /><div className="portrait-fog fog-two" />
             <div className="mansion"><div className="roof roof-main" /><div className="roof roof-left" /><div className="roof roof-tower" /><div className="tower"><i /><i /><i /></div><div className="mansion-body"><span className="window win-a" /><span className="window win-b" /><span className="window win-c" /><span className="window win-d" /><span className="door" /></div><div className="wing wing-left"><span className="window" /><span className="window" /></div><div className="wing wing-right"><span className="window" /><span className="window" /></div></div>
             <div className="foreground-branch" /><div className="portrait-caption"><span>01 / THE BLACKTHORN ESTATE</span><span>EST. 1847 — STILL OCCUPIED</span></div><div className="art-frame" />
