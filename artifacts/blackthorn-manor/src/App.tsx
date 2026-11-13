@@ -98,9 +98,11 @@ function Game() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [investigation, setInvestigation] = useState<string | null>(null);
   const [mapOverflowPreviewOpen, setMapOverflowPreviewOpen] = useState(false);
+  const [mapZoomActive, setMapZoomActive] = useState(false);
   const [collapsedMapGroups, setCollapsedMapGroups] = useState<Set<string>>(() => new Set());
   const [mapConnectorLayout, setMapConnectorLayout] = useState<MapConnectorLayout | null>(null);
   const miniMapRef = useRef<HTMLDivElement>(null);
+  const mapZoomDelayTimer = useRef<number | null>(null);
   const investigationReturn = useRef<HTMLElement | null>(null);
   const investigationSceneReturn = useRef<string | null>(null);
   const submittedRun = useRef<number | null>(null);
@@ -167,7 +169,15 @@ function Game() {
 
   useEffect(() => saveGuidance(guidance), [guidance]);
   useEffect(() => { memorandaUnreadIdsRef.current = game?.memorandaNewEntryIds ?? []; }, [game?.memorandaNewEntryIds]);
-  useEffect(() => setMapOverflowPreviewOpen(false), [game?.roomId]);
+  useEffect(() => {
+    setMapOverflowPreviewOpen(false);
+    setMapZoomActive(false);
+    if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
+    mapZoomDelayTimer.current = null;
+  }, [game?.roomId]);
+  useEffect(() => () => {
+    if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
+  }, []);
   useEffect(() => {
     if (panel === 'clues' && game?.memorandaUnread) {
       const next = { ...game, memorandaUnread: false };
@@ -988,8 +998,37 @@ Whatever secrets remain within are lost forever.`,
             completedIds={game.leadProgress?.completedIds ?? []}
             revealedIds={game.leadProgress?.revealedIds ?? []}
             onReveal={acknowledgeLeads}
-            onOpen={lead => openPanel('clues', getLeadMemorandaIds(game, lead))} />
-          <div className="map-card map-zoom-anchor"><div className={`map-zoom-surface ${mapOverflowPreviewOpen ? 'overflow-active' : ''}`}><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-frame" style={{ height: MAP_FRAME_HEIGHT }}><div className="mini-map" ref={miniMapRef}>
+            onOpen={lead => openPanel('clues', getLeadMemorandaIds(game, lead))}
+            onReviewMemoranda={() => openPanel('clues')} />
+          <div
+            className={`map-card map-zoom-anchor ${mapZoomActive ? 'zoom-active' : ''}`}
+            onPointerEnter={event => {
+              if (event.pointerType !== 'mouse' || window.matchMedia('(hover: none)').matches) return;
+              if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
+              mapZoomDelayTimer.current = window.setTimeout(() => {
+                setMapZoomActive(true);
+                mapZoomDelayTimer.current = null;
+              }, 350);
+            }}
+            onPointerLeave={event => {
+              if (event.pointerType !== 'mouse') return;
+              if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
+              mapZoomDelayTimer.current = null;
+              if (!event.currentTarget.contains(document.activeElement)) setMapZoomActive(false);
+            }}
+            onFocusCapture={event => {
+              if (!event.target.matches(':focus-visible')) return;
+              if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
+              mapZoomDelayTimer.current = null;
+              setMapZoomActive(true);
+            }}
+            onBlurCapture={event => {
+              if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+              if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
+              mapZoomDelayTimer.current = null;
+              setMapZoomActive(false);
+            }}>
+            <div className={`map-zoom-surface ${mapOverflowPreviewOpen ? 'overflow-active' : ''}`}><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-frame" style={{ height: MAP_FRAME_HEIGHT }}><div className="mini-map" ref={miniMapRef}>
             {mapConnectorLayout && <svg className="map-connectors" aria-hidden="true" viewBox={`0 0 ${mapConnectorLayout.width} ${mapConnectorLayout.height}`} preserveAspectRatio="none">
               {mapConnectorLayout.lines.map(line => <line key={line.id} x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} className={line.visited ? 'visited' : 'unexplored'} />)}
             </svg>}

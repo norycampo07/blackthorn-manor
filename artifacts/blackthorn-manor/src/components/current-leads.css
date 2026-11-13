@@ -5,30 +5,46 @@
   --lead-entry-height: calc(2px + var(--lead-title-line-height) + 2px + (2 * var(--lead-description-line-height)) + 4px);
 }
 .current-leads {
-  position: relative;
-  isolation: isolate;
   min-width: 0;
   padding: 0 0 4px;
 }
-.current-leads::before {
-  position: absolute;
-  z-index: -1;
-  inset: -5px -8px;
-  content: '';
-  pointer-events: none;
+.current-lead-backdrop {
+  box-sizing: border-box;
+  display: flex;
+  height: calc(3 * var(--lead-entry-height) + 36px);
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+  padding: 8px 9px 6px;
   background:
-    radial-gradient(ellipse at 50% 45%, rgba(51, 46, 37, .23), rgba(22, 20, 17, .08) 76%, transparent),
-    repeating-linear-gradient(93deg, transparent 0 23px, rgba(205, 195, 172, .012) 23px 24px);
+    radial-gradient(ellipse at 48% 43%, rgba(55, 50, 42, .34), rgba(26, 24, 21, .2) 74%, rgba(14, 13, 11, .22)),
+    repeating-linear-gradient(93deg, transparent 0 23px, rgba(205, 195, 172, .014) 23px 24px),
+    linear-gradient(128deg, rgba(47, 43, 36, .5), rgba(32, 29, 25, .38));
 }
 .current-leads > h2 { margin: 0 0 9px; font-weight: 400; }
 .current-lead-list {
   position: relative;
   display: flex;
+  flex: 0 0 auto;
   height: calc(3 * var(--lead-entry-height) + 4px);
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
 }
+.current-lead-review {
+  align-self: flex-end;
+  flex: 0 0 auto;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #978767;
+  font: 500 8px/12px var(--type);
+  letter-spacing: .035em;
+  cursor: pointer;
+}
+.current-lead-review:hover { color: #d1bd8c; }
+.current-lead-review:focus-visible { outline: 1px solid #b89d6970; outline-offset: 3px; }
 .current-lead-empty {
   display: grid;
   grid-template-columns: 12px minmax(0, 1fr);

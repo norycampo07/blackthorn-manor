@@ -29,6 +29,12 @@ Expanding the top Lead displaces Lead 2 and shortens Lead 3 first, if present. I
 
 **How to apply:** Detect truncation against the normal two-line allocation, redistribute the six description lines when expanding, and keep the map position stable without reserving additional height.
 
+The Current Leads header stays outside a fixed-height journal-style backdrop. The backdrop fits three full Lead entries and a subtle bottom-right “Review Memoranda →” link; it should not look like a UI card.
+
+**Why:** The user approved the journal insert as a visual transition between Current Leads and the Interactive Map, while requiring a stable map position.
+
+**How to apply:** Keep the heading outside the backdrop, preserve the fixed three-Lead capacity, and route the link to the general Memoranda drawer.
+
 The supplied Story Chapters document is lore reference only, not a statement of what the game has registered in code. The user selected its ten-chapter numbering for the Lead proposal. Its top list calls Chapter V “Original Manor,” while the detailed section calls it “Beneath the Manor.” It places “The Edge of the Estate” at IX and “The Moor Gate” at X.
 
 **Why:** The user chose ten chapters after the Lead brief and attached outline disagreed on the count; the attached outline also has a Chapter V naming variation.

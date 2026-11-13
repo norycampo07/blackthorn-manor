@@ -13,3 +13,9 @@ The Map Drawer should feel like an exploration journal rather than a checklist. 
 **Why:** The user wants exploration and discovery preserved, with the Map Drawer useful for navigation but not a spoiler catalogue.
 
 **How to apply:** Derive progressive visibility from saved visits, clues, and discoveries where possible; preserve legacy saves and keep this filtering separate from local Interactive Map behavior. Use unnumbered names and never expose unvisited room or region names.
+
+The Interactive Map's hover zoom activates only after a 350 ms mouse pause; leaving sooner cancels activation. Keyboard focus can still activate zoom immediately.
+
+**Why:** The user wants to avoid accidental zooms while the cursor passes through the sidebar without changing zoom behavior after intentional activation.
+
+**How to apply:** Preserve the hover delay and cancellation, and keep keyboard focus as an accessible immediate path.
