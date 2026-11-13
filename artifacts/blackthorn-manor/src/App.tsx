@@ -6,6 +6,7 @@ import {
 } from '@/game/engine';
 import { ITEM_LOCK_MESSAGES, ROOMS, type StoryChoice } from '@/game/content';
 import { artForEnding, artForHome, artForRoom } from '@/game/artwork';
+import { MAP_DRAWER_REGIONS } from '@/game/map-regions';
 import { advanceGuidance, readGuidance, saveGuidance, type GuidanceState } from '@/game/guidance';
 import { acceptDiscovery, stageDiscoveries } from '@/game/discoveries';
 import { DiscoveryOverlay, type DiscoveryModal } from '@/components/discovery-overlay';
@@ -117,6 +118,10 @@ function Game() {
   );
   const mapRooms = localMapExits.visible;
   const additionalMapRooms = localMapExits.additional;
+  const mapRegionTheme = room
+    ? MAP_DRAWER_REGIONS.find(region => region.roomIds.includes(room.id))?.id
+      ?? (room.id === 'moor-gate' ? 'moor-gate' : undefined)
+    : undefined;
   const mapDrawer = useMemo(
     () => game ? getProgressiveMapDrawer(game) : { regions: [], unmappedExits: [], unmappedCurrentRoom: false },
     [game],
@@ -1045,7 +1050,7 @@ Whatever secrets remain within are lost forever.`,
               if (event.currentTarget.matches(':hover')) return;
               scheduleMapZoomExit();
             }}>
-            <div className={`map-zoom-surface ${mapOverflowPreviewOpen ? 'overflow-active' : ''}`}><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-frame" style={{ height: MAP_FRAME_HEIGHT }}><div className="mini-map" ref={miniMapRef}>
+            <div className={`map-zoom-surface ${mapOverflowPreviewOpen ? 'overflow-active' : ''}`}><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-frame" style={{ height: MAP_FRAME_HEIGHT }}><div className="mini-map" data-region-theme={mapRegionTheme} ref={miniMapRef}>
             {mapConnectorLayout && <svg className="map-connectors" aria-hidden="true" viewBox={`0 0 ${mapConnectorLayout.width} ${mapConnectorLayout.height}`} preserveAspectRatio="none">
               {mapConnectorLayout.lines.map(line => <line key={line.id} x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} className={line.visited ? 'visited' : 'unexplored'} />)}
             </svg>}

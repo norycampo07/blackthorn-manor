@@ -19,3 +19,9 @@ The Interactive Map's hover zoom activates only after a 350 ms mouse pause; leav
 **Why:** The user wants to avoid accidental zooms while the cursor passes through the sidebar, and to keep multi-room navigation smooth after intentional activation.
 
 **How to apply:** Preserve the 350 ms activation delay, cancel it when the pointer leaves early, defer exit by 250 ms, and do not reset zoom merely because the player moved rooms. Keep keyboard focus as an accessible immediate path.
+
+The local map can use very faint CSS-only atmosphere keyed to the current room's established Map Drawer region. Keep nodes, routes, and labels visually dominant. Moor Gate has a reserved theme, but do not create a room or route solely to display it.
+
+**Why:** The user approved region-specific map atmosphere while explicitly rejecting image-like backdrops, decorative illustration, new room shapes, and extra navigation geometry.
+
+**How to apply:** Use only low-opacity gradients and patterns behind map content, based on existing region assignments; keep any future-only region styling dormant until its room exists.

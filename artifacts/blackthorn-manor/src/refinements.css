@@ -6,6 +6,43 @@
 .map-card.map-zoom-anchor { padding: 0; border: 0; background: transparent; }
 .map-zoom-surface { padding: 13px; border: 1px solid var(--line); background: #211f1a; box-sizing: border-box; transform-origin: right top; transition: transform .24s ease, box-shadow .24s ease; }
 .map-zoom-anchor .mini-map { height: 143px; box-sizing: border-box; }
+/* Region identity stays in the map plane, beneath the higher-priority nodes and routes. */
+.map-zoom-anchor .mini-map[data-region-theme="blackthorn-wing"] {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 25px, rgba(187, 174, 145, .055) 25px 26px),
+    repeating-linear-gradient(90deg, transparent 0 25px, rgba(187, 174, 145, .055) 25px 26px),
+    linear-gradient(137deg, transparent 0 18%, rgba(187, 174, 145, .035) 18.2% 18.4%, transparent 18.6% 100%),
+    radial-gradient(ellipse, #343128, #211f1b 75%);
+}
+.map-zoom-anchor .mini-map[data-region-theme="original-manor"] {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 21px, rgba(184, 169, 134, .07) 21.5px 22px, transparent 22.5px 43px, rgba(184, 169, 134, .045) 43.5px 44px, transparent 44.5px),
+    linear-gradient(90deg, transparent 49.8%, rgba(184, 169, 134, .045) 50% 50.2%, transparent 50.4%),
+    linear-gradient(0deg, transparent 49.8%, rgba(184, 169, 134, .045) 50% 50.2%, transparent 50.4%),
+    radial-gradient(ellipse, #343128, #211f1b 75%);
+}
+.map-zoom-anchor .mini-map[data-region-theme="decline-wing"] {
+  background:
+    radial-gradient(ellipse at center, transparent 45%, rgba(111, 60, 43, .075) 100%),
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(165, 145, 119, .035) 31px 32px),
+    repeating-linear-gradient(90deg, transparent 0 31px, rgba(165, 145, 119, .035) 31px 32px),
+    radial-gradient(ellipse, #343128, #211f1b 75%);
+}
+.map-zoom-anchor .mini-map[data-region-theme="estate-grounds"] {
+  background:
+    repeating-radial-gradient(ellipse at 52% 54%, transparent 0 15px, rgba(172, 164, 132, .05) 15.5px 16px, transparent 16.5px 28px),
+    linear-gradient(23deg, transparent 0 72%, rgba(172, 164, 132, .05) 72.2% 72.5%, transparent 72.7%),
+    radial-gradient(ellipse, #343128, #211f1b 75%);
+}
+.map-zoom-anchor .mini-map[data-region-theme="moor-gate"] {
+  background:
+    radial-gradient(circle at 18% 24%, rgba(191, 191, 180, .09) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 71% 30%, rgba(191, 191, 180, .075) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 42% 72%, rgba(191, 191, 180, .08) 0 1px, transparent 1.5px),
+    linear-gradient(35deg, transparent 29.5%, rgba(164, 174, 172, .045) 29.8% 30%, transparent 30.3% 100%),
+    radial-gradient(circle at 50% 50%, transparent 28px, rgba(164, 174, 172, .045) 28.5px 29px, transparent 29.5px 53px, rgba(164, 174, 172, .035) 53.5px 54px, transparent 54.5px),
+    radial-gradient(ellipse, #343128, #211f1b 75%);
+}
 .map-frame { height: 143px; position: relative; }
 .map-exit-preview { position: absolute; z-index: 8; top: 126px; right: 7px; }
 .map-more-label { display: block; padding: 3px 5px; border: 1px solid #8b775133; background: #1c1a17e8; color: #a89368; font: 8px var(--type); letter-spacing: .06em; white-space: nowrap; }
