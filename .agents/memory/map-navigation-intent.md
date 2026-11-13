@@ -14,8 +14,8 @@ The Map Drawer should feel like an exploration journal rather than a checklist. 
 
 **How to apply:** Derive progressive visibility from saved visits, clues, and discoveries where possible; preserve legacy saves and keep this filtering separate from local Interactive Map behavior. Use unnumbered names and never expose unvisited room or region names.
 
-The Interactive Map's hover zoom activates only after a 350 ms mouse pause; leaving sooner cancels activation. Keyboard focus can still activate zoom immediately.
+The Interactive Map's hover zoom activates only after a 350 ms mouse pause; leaving sooner cancels activation. Once zoomed, it stays active through room navigation and exits only after the pointer remains outside for 250 ms. Keyboard focus can still activate zoom immediately.
 
-**Why:** The user wants to avoid accidental zooms while the cursor passes through the sidebar without changing zoom behavior after intentional activation.
+**Why:** The user wants to avoid accidental zooms while the cursor passes through the sidebar, and to keep multi-room navigation smooth after intentional activation.
 
-**How to apply:** Preserve the hover delay and cancellation, and keep keyboard focus as an accessible immediate path.
+**How to apply:** Preserve the 350 ms activation delay, cancel it when the pointer leaves early, defer exit by 250 ms, and do not reset zoom merely because the player moved rooms. Keep keyboard focus as an accessible immediate path.

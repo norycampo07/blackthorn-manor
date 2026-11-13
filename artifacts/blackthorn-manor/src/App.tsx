@@ -102,7 +102,9 @@ function Game() {
   const [collapsedMapGroups, setCollapsedMapGroups] = useState<Set<string>>(() => new Set());
   const [mapConnectorLayout, setMapConnectorLayout] = useState<MapConnectorLayout | null>(null);
   const miniMapRef = useRef<HTMLDivElement>(null);
-  const mapZoomDelayTimer = useRef<number | null>(null);
+  const mapZoomAnchorRef = useRef<HTMLDivElement>(null);
+  const mapZoomEnterTimer = useRef<number | null>(null);
+  const mapZoomExitTimer = useRef<number | null>(null);
   const investigationReturn = useRef<HTMLElement | null>(null);
   const investigationSceneReturn = useRef<string | null>(null);
   const submittedRun = useRef<number | null>(null);
@@ -123,6 +125,23 @@ function Game() {
   const collapsedRoomsKey = (game?.collapsedRooms ?? []).join('|');
   const visitedRoomsKey = (game?.visitedRooms ?? []).join('|');
   const monster = game?.combat ? getMonster(game.combat.monsterId) : undefined;
+  const clearMapZoomEnterTimer = () => {
+    if (mapZoomEnterTimer.current !== null) window.clearTimeout(mapZoomEnterTimer.current);
+    mapZoomEnterTimer.current = null;
+  };
+  const clearMapZoomExitTimer = () => {
+    if (mapZoomExitTimer.current !== null) window.clearTimeout(mapZoomExitTimer.current);
+    mapZoomExitTimer.current = null;
+  };
+  const scheduleMapZoomExit = () => {
+    clearMapZoomExitTimer();
+    mapZoomExitTimer.current = window.setTimeout(() => {
+      mapZoomExitTimer.current = null;
+      const anchor = mapZoomAnchorRef.current;
+      if (anchor?.matches(':hover') || anchor?.querySelector(':focus-visible')) return;
+      setMapZoomActive(false);
+    }, 250);
+  };
   const currentChoices: StoryChoice[] = room?.id === 'winding-passages' && game?.windingPuzzleStage !== undefined && !game.windingPassagesSolved
     ? (['left', 'center', 'right'] as const).map(direction => {
       const inscription = getWindingPassageInscription(game.windingPuzzleStage!, direction);
@@ -171,12 +190,10 @@ function Game() {
   useEffect(() => { memorandaUnreadIdsRef.current = game?.memorandaNewEntryIds ?? []; }, [game?.memorandaNewEntryIds]);
   useEffect(() => {
     setMapOverflowPreviewOpen(false);
-    setMapZoomActive(false);
-    if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
-    mapZoomDelayTimer.current = null;
   }, [game?.roomId]);
   useEffect(() => () => {
-    if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
+    clearMapZoomEnterTimer();
+    clearMapZoomExitTimer();
   }, []);
   useEffect(() => {
     if (panel === 'clues' && game?.memorandaUnread) {
@@ -1001,32 +1018,32 @@ Whatever secrets remain within are lost forever.`,
             onOpen={lead => openPanel('clues', getLeadMemorandaIds(game, lead))}
             onReviewMemoranda={() => openPanel('clues')} />
           <div
+            ref={mapZoomAnchorRef}
             className={`map-card map-zoom-anchor ${mapZoomActive ? 'zoom-active' : ''}`}
             onPointerEnter={event => {
               if (event.pointerType !== 'mouse' || window.matchMedia('(hover: none)').matches) return;
-              if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
-              mapZoomDelayTimer.current = window.setTimeout(() => {
+              clearMapZoomExitTimer();
+              if (mapZoomActive || mapZoomEnterTimer.current !== null) return;
+              mapZoomEnterTimer.current = window.setTimeout(() => {
                 setMapZoomActive(true);
-                mapZoomDelayTimer.current = null;
+                mapZoomEnterTimer.current = null;
               }, 350);
             }}
             onPointerLeave={event => {
               if (event.pointerType !== 'mouse') return;
-              if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
-              mapZoomDelayTimer.current = null;
-              if (!event.currentTarget.contains(document.activeElement)) setMapZoomActive(false);
+              clearMapZoomEnterTimer();
+              if (mapZoomActive) scheduleMapZoomExit();
             }}
             onFocusCapture={event => {
               if (!event.target.matches(':focus-visible')) return;
-              if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
-              mapZoomDelayTimer.current = null;
+              clearMapZoomEnterTimer();
+              clearMapZoomExitTimer();
               setMapZoomActive(true);
             }}
             onBlurCapture={event => {
               if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-              if (mapZoomDelayTimer.current !== null) window.clearTimeout(mapZoomDelayTimer.current);
-              mapZoomDelayTimer.current = null;
-              setMapZoomActive(false);
+              if (event.currentTarget.matches(':hover')) return;
+              scheduleMapZoomExit();
             }}>
             <div className={`map-zoom-surface ${mapOverflowPreviewOpen ? 'overflow-active' : ''}`}><div className="rail-heading"><span>INTERACTIVE MAP</span><span className="tiny-rule" /></div><div className="map-frame" style={{ height: MAP_FRAME_HEIGHT }}><div className="mini-map" ref={miniMapRef}>
             {mapConnectorLayout && <svg className="map-connectors" aria-hidden="true" viewBox={`0 0 ${mapConnectorLayout.width} ${mapConnectorLayout.height}`} preserveAspectRatio="none">
