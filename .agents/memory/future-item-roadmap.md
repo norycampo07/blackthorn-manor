@@ -15,8 +15,8 @@ Other equipment concepts, including Keeper's Token, Consecrated Medallion, and A
 
 **How to apply:** Wait for separate approval and reuse existing inventory, reward, combat modifier, and equipment handling systems; no new item system is anticipated.
 
-Matchbox is both a Key Item and a charged Consumable: its exploration use is atmospheric, while its combat use against the Bat Swarm remains. Weapons stay active and visible in the Attaché Case, but each weapon's weakness effect applies only to its designated vulnerable monster. The user clarified Lantern for the Shadow Hound and Crucifix for the Hanging Lady.
+Matchbox is both a Key Item and a charged Consumable: its exploration use is atmospheric, while its combat use against the Bat Swarm remains. Weapons stay active and visible in the Attaché Case, but each weapon's weakness effect applies only to its designated vulnerable monster. Lantern is effective against both the Shadow Hound and Bat Swarm; Crucifix is effective against the Hanging Lady.
 
 **Why:** The user finalized these classifications and combat-display rules while reviewing the inventory redesign.
 
-**How to apply:** Keep item role, charges, and combat-target restrictions as separate metadata dimensions. Confirm whether Lantern retains its existing Bat Swarm weakness before changing that mapping.
+**How to apply:** Keep item role, charges, and combat-target restrictions as separate metadata dimensions. Preserve Lantern's weakness against both monsters and Crucifix's weakness against the Hanging Lady.
