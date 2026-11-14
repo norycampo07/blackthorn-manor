@@ -19,6 +19,7 @@ import { MYSTERIOUS_ROOM_COLLAPSE_ROOM_IDS, MYSTERIOUS_ROOM_GATE } from "./origi
 import { WINDING_EQUIPMENT, WINDING_MONSTERS } from "./encounters";
 import { drawRandomPotion, isPotionItemId } from "./potion-drops";
 import { reconcileLeads, type LeadProgress } from "./leads";
+import { isArmorItem, isWeaponItem } from "./item-roles";
 
 export type GamePhase = "playing" | "combat" | "dead" | "ending";
 export type Ending = "bad" | "good" | "true";
@@ -83,6 +84,8 @@ export type GameState = {
   luckWard?: boolean;
   roomId: string;
   inventory: string[];
+  equippedWeapon?: string | null;
+  equippedArmor?: string | null;
   usedItems: string[];
   itemCharges: Record<string, number>;
   clues: string[];
@@ -287,6 +290,34 @@ export function createGame(username: string): GameState {
 
 export function restartGame(username: string) {
   return createGame(username);
+}
+
+export function setEquippedItem(state: GameState, slot: "weapon" | "armor", itemId: string | null): GameState {
+  if (itemId && (!state.inventory.includes(itemId)
+    || (slot === "weapon" ? !isWeaponItem(itemId) : !isArmorItem(itemId)))) return state;
+  return slot === "weapon"
+    ? { ...state, equippedWeapon: itemId }
+    : { ...state, equippedArmor: itemId };
+}
+
+function autoEquipNewItem(state: GameState, itemId: string): GameState {
+  if (isWeaponItem(itemId) && !state.equippedWeapon) return { ...state, equippedWeapon: itemId };
+  if (isArmorItem(itemId) && !state.equippedArmor) return { ...state, equippedArmor: itemId };
+  return state;
+}
+
+export function ensureEquipmentDefaults(state: GameState): GameState {
+  const equippedWeapon = state.equippedWeapon === undefined
+    ? state.inventory.find(isWeaponItem)
+    : state.equippedWeapon && state.inventory.includes(state.equippedWeapon) && isWeaponItem(state.equippedWeapon)
+      ? state.equippedWeapon : null;
+  const equippedArmor = state.equippedArmor === undefined
+    ? state.inventory.find(isArmorItem)
+    : state.equippedArmor && state.inventory.includes(state.equippedArmor) && isArmorItem(state.equippedArmor)
+      ? state.equippedArmor : null;
+  return equippedWeapon === state.equippedWeapon && equippedArmor === state.equippedArmor
+    ? state
+    : { ...state, equippedWeapon, equippedArmor };
 }
 
 export function getRoom(roomId: string): Room | undefined {
@@ -688,6 +719,7 @@ export function interact(state: GameState, choiceId: string): GameState {
         ...(bonus ? { amount: bonus } : {}),
       },
     };
+    if (isNewItem) next = autoEquipNewItem(next, rewardItem);
   }
   if (effect.unlock) next = { ...next, clues: [...new Set([...next.clues, effect.unlock])] };
   if (effect.stamina) next = { ...next, stamina: Math.min(next.maxStamina ?? 25, next.stamina + effect.stamina) };
@@ -950,7 +982,8 @@ function migrateLegacyLordBlackthornEnding(state: GameState): GameState {
 
 function enemyHit(state: GameState, damage: number, monsterId: string, combat: Combat): GameState {
   const monster = monsterById(monsterId);
-  if (state.inventory.includes("chainmail") && (monsterId === "watcher" || monsterId === "bell-ringer")) {
+  if (state.equippedArmor === "chainmail" && state.inventory.includes("chainmail")
+    && (monsterId === "watcher" || monsterId === "bell-ringer")) {
     damage = Math.max(0, damage - 1);
     combat = { ...combat, log: [...combat.log, "The Chainmail turns part of the blow."] };
   }
@@ -1017,7 +1050,7 @@ function resolveExchange(state: GameState, action: CombatAction, itemId?: string
 
   if (action === "item") {
     if (!itemId || !state.inventory.includes(itemId)) return withEvent(state, "story", "You do not have that item.");
-    const validWeapons = ["blackthorn-dagger", "rusty-revolver", "lantern", "silver-crucifix", "matchbox", "family-seal-ring", "keepers-tome"];
+    const validWeapons = ["blackthorn-dagger", "rusty-revolver", "lantern", "silver-crucifix", "kitchen-knife", "matchbox", "family-seal-ring"];
     if (!validWeapons.includes(itemId)) return withEvent(state, "story", "That item cannot harm this creature.");
     if (itemId === "rusty-revolver" && (state.itemCharges["rusty-revolver"] ?? 0) <= 0) {
       return withEvent(state, "combat", "The revolver clicks. Its single round is gone.");
@@ -1031,14 +1064,32 @@ function resolveExchange(state: GameState, action: CombatAction, itemId?: string
         : state.itemCharges,
     };
     if (itemId === "rusty-revolver") next.usedItems = [...new Set([...next.usedItems, itemId])];
-    damageBonus = (itemId === "blackthorn-dagger" ? 3 : itemId === "rusty-revolver" ? 4 : itemId === "matchbox" || itemId === "family-seal-ring" || itemId === "keepers-tome" ? 0 : 2)
+    damageBonus = (itemId === "blackthorn-dagger" ? 3 : itemId === "rusty-revolver" ? 4 : itemId === "matchbox" || itemId === "family-seal-ring" ? 0 : 2)
       + weaknessBonus(monster.id, itemId);
-    attackMessage = itemId === "keepers-tome" ? "The Keeper falters before the opened Tome." : itemId === "blackthorn-dagger" ? "A silver slash throws sparks through the dark." :
+    attackMessage = itemId === "kitchen-knife" ? "The kitchen knife finds its mark." : itemId === "blackthorn-dagger" ? "A silver slash throws sparks through the dark." :
       itemId === "rusty-revolver" ? "The revolver cracks. White flash, black smoke." :
         itemId === "lantern" ? "Holy fire bursts from the lantern." : itemId === "matchbox" ? "A sudden match flame scatters the wings." :
           itemId === "family-seal-ring" ? "The family seal answers the blade in your hand." : "White light pours from the crucifix.";
     if (weaknessBonus(monster.id, itemId)) attackMessage += ` Its weakness is exposed. +${weaknessBonus(monster.id, itemId)} DAMAGE.`;
     playerRoll += 4;
+  } else if (action === "attack" && state.equippedWeapon && state.inventory.includes(state.equippedWeapon)) {
+    const weaponId = state.equippedWeapon;
+    if (!(weaponId === "rusty-revolver" && (state.itemCharges[weaponId] ?? 0) <= 0)) {
+      damageBonus = (weaponId === "blackthorn-dagger" ? 3 : weaponId === "rusty-revolver" ? 4 : 2)
+        + weaknessBonus(monster.id, weaponId);
+      attackMessage = weaponId === "kitchen-knife" ? "The kitchen knife finds its mark." : weaponId === "blackthorn-dagger" ? "A silver slash throws sparks through the dark." :
+        weaponId === "rusty-revolver" ? "The revolver cracks. White flash, black smoke." :
+          weaponId === "lantern" ? "Holy fire bursts from the lantern." : "White light pours from the crucifix.";
+      if (weaknessBonus(monster.id, weaponId)) attackMessage += ` Its weakness is exposed. +${weaknessBonus(monster.id, weaponId)} DAMAGE.`;
+      playerRoll += 4;
+      if (weaponId === "rusty-revolver") {
+        next = { ...state, itemCharges: { ...state.itemCharges, [weaponId]: Math.max(0, (state.itemCharges[weaponId] ?? 0) - 1) } };
+      }
+    }
+  }
+  if (monster.id === "keeper" && state.inventory.includes("keepers-tome")) {
+    damageBonus += 2;
+    attackMessage = attackMessage || "The Keeper’s Tome lends weight to your strike.";
   }
 
   const fortunate = Math.random() < 0.14 && rollTwo() <= Math.max(2, state.luck - Math.floor(state.fear / 3));
@@ -1125,7 +1176,7 @@ export function testLuck(state: GameState): GameState {
     next.luckSuccesses += 1;
     next.score += 25 + (event.secret ? 1 : 0);
     const rewardItem = event.item ?? (event.randomPotionTable ? drawRandomPotion() : undefined);
-    if (rewardItem && (isPotionItemId(rewardItem) || !next.inventory.includes(rewardItem))) {
+      if (rewardItem && (isPotionItemId(rewardItem) || !next.inventory.includes(rewardItem))) {
       const isNewItem = !next.inventory.includes(rewardItem);
       next.inventory = isNewItem ? [...next.inventory, rewardItem] : next.inventory;
       if (isPotionItemId(rewardItem)) {
@@ -1139,6 +1190,7 @@ export function testLuck(state: GameState): GameState {
           [rewardItem]: rewardItem === "matchbox" ? 7 : next.itemCharges[rewardItem] ?? 1,
         };
       }
+        if (isNewItem) next = autoEquipNewItem(next, rewardItem);
       if (isNewItem) next.score += 100;
     }
     if (event.clue) next.clues = [...new Set([...next.clues, event.clue])];
@@ -1176,7 +1228,6 @@ export function canUseCombatItem(state: GameState, id: string): boolean {
   if (POTIONS[id]) return (state.itemCharges[id] ?? 1) > 0;
   if (id === "matchbox") return state.combat?.monsterId === "bat-swarm" && (state.itemCharges[id] ?? 0) > 0;
   if (id === "family-seal-ring") return state.combat?.monsterId === "lord-blackthorn";
-  if (id === "keepers-tome") return state.combat?.monsterId === "keeper";
   return ["blackthorn-dagger", "lantern", "silver-crucifix"].includes(id) || id === "rusty-revolver" && (state.itemCharges[id] ?? 0) > 0;
 }
 export function usePotion(state: GameState, id: string): GameState {
@@ -1309,6 +1360,14 @@ export function loadGame(): GameState | null {
       ])],
       usedItems: Array.isArray(parsed.usedItems) ? parsed.usedItems : [],
       itemCharges: { matchbox: 7, "rusty-revolver": 1, ...(parsed.itemCharges ?? {}) },
+      equippedWeapon: parsed.equippedWeapon === null ? null : parsed.equippedWeapon && parsed.inventory.includes(parsed.equippedWeapon)
+        && isWeaponItem(parsed.equippedWeapon)
+        ? parsed.equippedWeapon
+        : parsed.inventory.find(isWeaponItem),
+      equippedArmor: parsed.equippedArmor === null ? null : parsed.equippedArmor && parsed.inventory.includes(parsed.equippedArmor)
+        && isArmorItem(parsed.equippedArmor)
+        ? parsed.equippedArmor
+        : parsed.inventory.find(isArmorItem),
       maxStamina: Number.isFinite(parsed.maxStamina) ? parsed.maxStamina : Math.max(25, parsed.stamina),
       maxSkill: Number.isFinite(parsed.maxSkill) ? parsed.maxSkill : Math.max(10, parsed.skill),
       whisperCount: Number.isFinite(parsed.whisperCount) ? parsed.whisperCount : 0,

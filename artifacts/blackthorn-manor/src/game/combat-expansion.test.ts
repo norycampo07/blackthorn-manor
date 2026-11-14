@@ -170,12 +170,24 @@ test("the Keeper follows the solved puzzle once, survives leave/flee/reload, and
   assert.equal(state.windingPassagesSolved, true);
 });
 
-test("Chainmail blocks one damage only from the Watcher and Bell Ringer", () => {
+test("Chainmail must be equipped to block one damage from the Watcher and Bell Ringer", () => {
   for (const id of ["watcher", "bell-ringer", "wellspeaker"]) {
     const state = startCombat({ ...fresh("stone-halls"), skill: 0, stamina: 20 }, id);
-    const hit = fixed(.99, () => combatTurn(state, "attack"));
-    const armored = fixed(.99, () => combatTurn({ ...state, inventory: ["chainmail"] }, "attack"));
+    const hit = fixed(.99, () => combatTurn({ ...state, inventory: ["chainmail"] }, "attack"));
+    const armored = fixed(.99, () => combatTurn({ ...state, inventory: ["chainmail"], equippedArmor: "chainmail" }, "attack"));
     assert.equal(armored.stamina - hit.stamina, id === "wellspeaker" ? 0 : 1);
+  }
+});
+
+test("equipped weapons apply their existing damage and target weakness during Attack", () => {
+  for (const [monsterId, weaponId, expected] of [
+    ["shadow-hound", "lantern", 3],
+    ["watcher", "lantern", 2],
+  ] as const) {
+    const state = startCombat({ ...fresh("stone-halls"), skill: 100, inventory: [weaponId] }, monsterId);
+    const unarmed = fixed(.99, () => combatTurn(state, "attack"));
+    const equipped = fixed(.99, () => combatTurn({ ...state, equippedWeapon: weaponId }, "attack"));
+    assert.equal(unarmed.combat!.enemyStamina - equipped.combat!.enemyStamina, expected);
   }
 });
 
@@ -192,14 +204,24 @@ test("Skull Ring blocks all Kindred attack Fear, without consuming the ring or b
   assert.equal(fled.fear, 1);
 });
 
-test("Keeper's Tome uses the existing item attack and adds exactly two damage", () => {
+test("Keeper's Tome is passive while carried and cannot be selected as a combat item", () => {
   const before = startCombat({ ...fresh("winding-passages"), inventory: ["keepers-tome"] }, "keeper");
-  assert.equal(canUseCombatItem(before, "keepers-tome"), true);
+  assert.equal(canUseCombatItem(before, "keepers-tome"), false);
   const normal = fixed(.99, () => combatTurn(before, "attack"));
-  const tome = fixed(.99, () => combatTurn(before, "item", "keepers-tome"));
-  assert.equal(normal.combat!.enemyStamina - tome.combat!.enemyStamina, 2);
-  assert.ok(tome.inventory.includes("keepers-tome"));
+  const withoutTome = fixed(.99, () => combatTurn({ ...before, inventory: [] }, "attack"));
+  assert.equal(withoutTome.combat!.enemyStamina - normal.combat!.enemyStamina, 2);
+  assert.ok(normal.inventory.includes("keepers-tome"));
   assert.equal(canUseCombatItem(startCombat(before, "watcher"), "keepers-tome"), false);
+});
+
+test("legacy Chainmail is migrated into the armor slot and equipment persists", () => {
+  const state = { ...fresh("stone-halls"), inventory: ["chainmail", "silver-crucifix"] };
+  saveGame(state);
+  assert.equal(loadGame()?.equippedArmor, "chainmail");
+  assert.equal(loadGame()?.equippedWeapon, "silver-crucifix");
+  saveGame({ ...state, equippedArmor: null, equippedWeapon: null });
+  assert.equal(loadGame()?.equippedArmor, null);
+  assert.equal(loadGame()?.equippedWeapon, null);
 });
 
 test("dialogue pauses actions, is queued once per threshold, and survives saves", () => {

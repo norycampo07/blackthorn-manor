@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useState } from 'react';
 import { ArrowRight, Backpack, Pause, Play, Swords, Wind, X } from 'lucide-react';
 import { canUseCombatItem, getDisplayItem, getMonster, type GameState } from '@/game/engine';
+import { ItemArt } from '@/components/item-art';
+import { CONSUMABLE_ITEM_IDS, isWeaponItem } from '@/game/item-roles';
 import './combat-controls.css';
 
 type Props = {
@@ -12,21 +13,46 @@ type Props = {
   onAttack: () => void;
   onPause: () => void;
   onItem: (id: string) => void;
+  onEquip: (slot: 'weapon' | 'armor', id: string | null) => void;
   onFlee: () => void;
   onContinueDialogue: () => void;
 };
 
-export function CombatControls({ game, running, guided, onAttack, onPause, onItem, onFlee, onContinueDialogue }: Props) {
+export function CombatControls({ game, running, guided, onAttack, onPause, onItem, onEquip, onFlee, onContinueDialogue }: Props) {
   const [itemsOpen, setItemsOpen] = useState(false);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const combat = game.combat;
   if (!combat) return null;
   const monster = getMonster(combat.monsterId);
   const queue = combat.dialogueQueue ?? [];
   const speaking = queue.length > 0;
   const started = combat.round > 0;
+  const caseItems = game.inventory.filter(id => {
+    if (isWeaponItem(id)) return true;
+    if ((CONSUMABLE_ITEM_IDS as readonly string[]).includes(id)) return canUseCombatItem(game, id);
+    return id === 'family-seal-ring' && canUseCombatItem(game, id);
+  });
+  const selectedId = selectedItemId && caseItems.includes(selectedItemId) ? selectedItemId : caseItems[0];
+  const selectedItem = selectedId ? getDisplayItem(game, selectedId) : undefined;
+  const selectedIsWeapon = Boolean(selectedId && isWeaponItem(selectedId));
+  const selectedIsEquipped = selectedId === game.equippedWeapon;
+  const selectedSpent = selectedId === 'rusty-revolver' && (game.itemCharges[selectedId] ?? 0) <= 0;
+  const itemActionLabel = selectedIsWeapon ? selectedIsEquipped ? 'EQUIPPED' : 'EQUIP' : 'USE';
   const openItems = () => {
     if (running) onPause();
+    setSelectedItemId(game.equippedWeapon && caseItems.includes(game.equippedWeapon)
+      ? game.equippedWeapon
+      : caseItems[0] ?? null);
     setItemsOpen(true);
+  };
+  const activateSelectedItem = () => {
+    if (!selectedId || !selectedItem) return;
+    if (selectedIsWeapon) {
+      onEquip('weapon', selectedIsEquipped ? null : selectedId);
+      return;
+    }
+    setItemsOpen(false);
+    onItem(selectedId);
   };
   const speaker = (monster?.name ?? 'It').toUpperCase();
 
@@ -61,64 +87,55 @@ export function CombatControls({ game, running, guided, onAttack, onPause, onIte
         </>
       )}
 
-      {itemsOpen && <CombatItemDialog onClose={() => setItemsOpen(false)}>
-        <div className="cc-items">
-          <div className="cc-items-head"><span>OBJECTS IN HAND</span><button onClick={() => setItemsOpen(false)} aria-label="Close objects"><X size={16} /></button></div>
-          {game.inventory.length === 0 && <p className="cc-empty">Nothing in hand but the dark.</p>}
-          <div className="cc-item-grid">
-            {game.inventory.map(id => {
+      {itemsOpen && <section className="cc-items" aria-label="Attaché Case">
+        <div className="cc-items-head">
+          <span>ATTACHÉ CASE</span>
+          <button onClick={() => setItemsOpen(false)} aria-label="Close Attaché Case"><X size={16} /></button>
+        </div>
+        {caseItems.length === 0 ? <p className="cc-empty">No combat items are available.</p> : <>
+          <div className="cc-item-grid" aria-label="Items available in combat">
+            {caseItems.map(id => {
               const info = getDisplayItem(game, id);
               if (!info) return null;
-              const usable = canUseCombatItem(game, id);
+              const weapon = isWeaponItem(id);
+              const equipped = weapon && game.equippedWeapon === id;
               const charges = game.itemCharges[id];
               const spent = charges !== undefined && charges <= 0;
+              const actionLabel = weapon ? equipped ? 'EQUIPPED' : 'EQUIP' : 'USE';
               return (
-                <button key={id} className="cc-item" disabled={!usable || spent} data-testid={`button-item-${id}`} title={spent ? 'No charges remain' : usable ? `Use ${info.name}` : 'This cannot be used in combat'}
-                  onClick={() => { setItemsOpen(false); onItem(id); }}>
+                <button key={id} type="button" className={`cc-item ${selectedId === id ? 'is-selected' : ''}`}
+                  disabled={!weapon && spent} aria-pressed={selectedId === id}
+                  data-testid={`button-item-${id}`} title={spent ? 'No charges remain' : `${actionLabel} ${info.name}`}
+                  onClick={() => setSelectedItemId(id)}
+                  onDoubleClick={() => {
+                    setSelectedItemId(id);
+                    if (weapon) {
+                      onEquip('weapon', equipped ? null : id);
+                      setItemsOpen(false);
+                    } else {
+                      setItemsOpen(false);
+                      onItem(id);
+                    }
+                  }}>
+                  <ItemArt id={id} className="cc-item-art" />
                   <b>{info.name}</b>
-                  {charges !== undefined && <em>{spent ? 'EMPTY' : `${charges} LEFT`}</em>}
+                  {equipped && <em>EQUIPPED</em>}
+                  {charges !== undefined && <small>{spent ? 'EMPTY' : `${charges} LEFT`}</small>}
                 </button>
               );
             })}
           </div>
-        </div>
-      </CombatItemDialog>}
+          <div className="cc-selected-item" aria-live="polite">
+            {selectedItem && <><b>{selectedItem.name}</b><span>{selectedIsWeapon ? 'Choose this weapon as your active combat weapon.' : selectedItem.description}</span></>}
+          </div>
+          <div className="cc-item-footer">
+            <button className="cc-item-action" type="button" disabled={!selectedId || (selectedSpent && !selectedIsWeapon)}
+              onClick={activateSelectedItem} data-testid="button-item-action">
+              {itemActionLabel}
+            </button>
+          </div>
+        </>}
+      </section>}
     </div>
   );
-}
-
-function CombatItemDialog({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
-  const dialog = useRef<HTMLElement>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    const background = document.querySelector<HTMLElement>('.combat-screen');
-    const wasInert = background?.inert ?? false;
-    if (background) background.inert = true;
-    document.body.style.overflow = 'hidden';
-    dialog.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
-    const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); close.current(); }
-      if (event.key !== 'Tab') return;
-      const buttons = Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
-      const first = buttons[0], last = buttons[buttons.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-    };
-    document.addEventListener('keydown', key);
-    return () => {
-      document.body.style.overflow = overflow;
-      if (background) background.inert = wasInert;
-      document.removeEventListener('keydown', key);
-      previous?.focus({ preventScroll: true });
-    };
-  }, []);
-  return createPortal(
-    <div className="cc-item-backdrop" onClick={onClose}>
-      <section ref={dialog} role="dialog" aria-modal="true" aria-label="Use an item or potion" onClick={event => event.stopPropagation()}>
-        {children}
-      </section>
-    </div>, document.body);
 }

@@ -239,6 +239,18 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 .whisper-note-highlighted { border-color:#d0a66b !important; box-shadow:0 0 30px #d1a75b38; animation:whisper-reveal 1.2s ease-out; }
 .whisper-note-highlighted p { color:#ecd5aa; }
 .inventory-item { align-items:flex-start; }
+.inventory-summary .inventory-full-link { display:block; width:max-content; max-width:100%; margin:11px 0 0 auto; padding:3px 0; border:0; background:transparent; color:#978767; text-align:right; font:500 8px/1.4 var(--type); letter-spacing:.035em; cursor:pointer; }
+.inventory-summary .inventory-full-link:hover { color:#d1bd8c; }
+.inventory-summary .inventory-full-link:focus-visible { outline:1px solid #b89d6970; outline-offset:3px; }
+.inventory-equipment { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:14px 0; border-bottom:1px solid var(--line); }
+.inventory-equipment-slot { min-width:0; display:grid; align-content:start; gap:7px; padding:12px; border:1px solid #a38b5c55; background:linear-gradient(135deg,#29251f,#201d19); cursor:help; }
+.inventory-equipment-slot:focus-visible { outline:1px solid #c3a976; outline-offset:2px; }
+.inventory-slot-label { color:#a28e65; font:8px var(--type); letter-spacing:.12em; }
+.inventory-equipment-slot b { color:#e0d5be; font:18px/1.15 var(--serif); font-weight:500; }
+.inventory-equipment-slot small { color:#9d927d; font:11px/1.45 var(--sans); }
+.equipment-toggle { display:inline-block; margin:11px 10px 0 0; padding:5px 0; border:0; border-bottom:1px solid #9e895b88; background:transparent; color:#c0a373; font:8px var(--type); letter-spacing:.1em; cursor:pointer; }
+.equipment-toggle:hover { color:#f0d99a; border-bottom-color:#f0d99a; }
+.equipment-effect-tag { display:block; margin-top:5px; color:#c0a373; font:8px/1.4 var(--type); letter-spacing:.035em; }
 .inventory-art { flex:0 0 54px; width:54px; height:62px; display:grid; place-items:center; overflow:hidden; border:1px solid #a58a5b55; background:#171613; color:#b99d68; }
 .inventory-art img { width:100%; height:100%; object-fit:contain; }
 .inventory-art svg { width:21px; }

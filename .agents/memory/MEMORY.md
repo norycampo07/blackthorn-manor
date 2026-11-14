@@ -11,6 +11,7 @@
 - [Test runner access](test-runner-access.md) — an installed runner can be present in the pnpm store without being available through pnpm exec.
 - [Expansion boundary](expansion-boundary.md) — preserve progression gates and Door ambiguity; Original Manor completion is a soft chapter end at Barricaded Hall.
 - [Future item roadmap](future-item-roadmap.md) — Winding Passages battle rewards now approved; full Kindred FEAR protection; other equipment concepts remain reference-only.
+- [Inventory item roles](item-equipment-rules.md) — preserve the distinct combat, armor, relic, and consumable roles approved for the Item Drawer and Attaché Case.
 - [Expansion discovery intent](expansion-progression-intent.md) — exclusive Lantern provenance, unanswered Winter Garden details, and torn pages as knowledge rather than pocket items.
 - [Map navigation intent](map-navigation-intent.md) — preserve unified blueprint zoom and node lock icons; keep the drawer unnumbered and avoid duplicate lock lists.
 - [Lore foundation and preservation](lore-foundation-rules.md) — use the adopted narrative foundation for new content, but preserve existing text unless explicitly selected for revision.

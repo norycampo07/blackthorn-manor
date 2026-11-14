@@ -44,6 +44,7 @@ export const ITEMS = [
   { id: "brass-key", name: "Brass Key", description: "Warm to the touch, though it has lain in the dark." },
   { id: "silver-crucifix", name: "Silver Crucifix", description: "The figure upon it has no face." },
   { id: "lantern", name: "Lantern", description: "A greenish flame burns without oil." },
+  { id: "kitchen-knife", name: "Kitchen Knife", description: "A plain kitchen knife, kept sharp by habit." },
   { id: "matchbox", name: "Matchbox", description: "Seven dry matches remain." },
   { id: "ancient-diary", name: "Ancient Diary", description: "The leather cover bears your initials." },
   { id: "rusty-revolver", name: "Rusty Revolver", description: "One chamber is loaded. The others are sealed with rust." },
