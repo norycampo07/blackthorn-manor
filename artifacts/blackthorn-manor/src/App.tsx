@@ -76,6 +76,7 @@ function Game() {
   const [nameError, setNameError] = useState('');
   const [leaderboard, setLeaderboard] = useState<Entry[]>([]);
   const [panel, setPanel] = useState<Panel>(null);
+  const [inventorySelectionId, setInventorySelectionId] = useState<string | null>(null);
   const [leadNavigation, setLeadNavigation] = useState({ ids: [] as string[], token: 0 });
   const [toast, setToast] = useState('');
   const [lucky, setLucky] = useState(false);
@@ -968,6 +969,10 @@ Whatever secrets remain within are lost forever.`,
     && (!game.pendingDiscovery || game.pendingDiscovery.kind === 'encounter');
 
   const items = game.inventory.map(id => getDisplayItem(game, id)).filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const inventorySnapshotItems = [...items].reverse().slice(0, 8);
+  const selectedInventoryItem = items.find(item => item.id === inventorySelectionId)
+    ?? items.find(item => item.id === game.pocketsNewItemIds?.[game.pocketsNewItemIds.length - 1])
+    ?? items[items.length - 1];
   const locks = knownLocks(game);
   const activeScene = investigation && game.phase === 'playing' && !encounterIntro ? INVESTIGATIONS.find(scene => scene.id === investigation && scene.roomId === game.roomId) : undefined;
   const roomScenes = investigationsForRoom(room.id).filter(scene => !scene.replaceChoiceId);
@@ -1098,7 +1103,40 @@ Whatever secrets remain within are lost forever.`,
           {room.id !== 'mysterious-room' && <button className="map-open" onClick={() => openPanel('map')}><span className="map-open-label">Open full map</span><ArrowRight size={14} /></button>}</div></div>
           <div className="side-section inventory-summary">
             <div className="side-heading"><span>INVENTORY ({items.length})</span></div>
-            {items.length ? <ul className="pocket-list">{items.slice(0, 4).map(item => <li key={item.id}>{item.name}</li>)}</ul> : <p className="side-empty">Nothing but the name you came with.</p>}
+            <div className="inventory-snapshot-equipment" aria-label="Equipped items">
+              <button type="button" className="inventory-snapshot-slot"
+                data-tooltip={game.equippedWeapon ? equipmentEffectText(game.equippedWeapon, game.itemCharges[game.equippedWeapon]) : 'No weapon is currently equipped.'}
+                onClick={() => {
+                if (game.equippedWeapon) setInventorySelectionId(game.equippedWeapon);
+                openPanel('inventory');
+              }} aria-label={`Equipped weapon: ${game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}`}>
+                {game.equippedWeapon ? <ItemArt id={game.equippedWeapon} /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
+                <span><small>WEAPON</small><b>{game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}</b></span>
+              </button>
+              <button type="button" className="inventory-snapshot-slot"
+                data-tooltip={game.equippedArmor ? equipmentEffectText(game.equippedArmor) : 'No armor is currently equipped.'}
+                onClick={() => {
+                if (game.equippedArmor) setInventorySelectionId(game.equippedArmor);
+                openPanel('inventory');
+              }} aria-label={`Equipped armor: ${game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'None'}`}>
+                {game.equippedArmor ? <ItemArt id={game.equippedArmor} /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
+                <span><small>ARMOR</small><b>{game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'Unequipped'}</b></span>
+              </button>
+            </div>
+            {inventorySnapshotItems.length ? <div className="inventory-snapshot-grid" aria-label="Recent inventory items">
+              {inventorySnapshotItems.map(item => {
+                const isNew = game.pocketsNewItemIds?.includes(item.id) ?? false;
+                const charges = game.itemCharges[item.id];
+                return <button type="button" key={item.id} className={`inventory-snapshot-tile ${isNew ? 'inventory-tile-new' : ''}`}
+                  onClick={() => { setInventorySelectionId(item.id); openPanel('inventory'); }}
+                  aria-label={`${item.name}${charges !== undefined ? `, ${charges} charges` : ''}${isNew ? ', new item' : ''}`}>
+                  <ItemArt id={item.id} />
+                  <span>{item.name}</span>
+                  {isNew && <small className="inventory-new-badge">NEW</small>}
+                  {charges !== undefined && <small className="inventory-charge-badge">×{charges}</small>}
+                </button>;
+              })}
+            </div> : <p className="side-empty inventory-snapshot-empty">Your inventory is empty.</p>}
             <button type="button" className={`inventory-full-link ${game.pocketsNewItemIds?.length ? 'pockets-unread' : ''}`}
               aria-label={game.pocketsNewItemIds?.length ? 'View Full Inventory — new items' : 'View Full Inventory'}
               onClick={() => openPanel('inventory')}>View Full Inventory →</button>
@@ -1108,8 +1146,8 @@ Whatever secrets remain within are lost forever.`,
         </aside>
       </div>
 
-      <nav className="mobile-tools" inert={encounterIntro} aria-hidden={encounterIntro || undefined} aria-label="Game tools">{room.id !== 'mysterious-room' && <button className={!guidance.mapOpened ? 'guidance-glow' : ''} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map /><span>Map</span></button>}<button className={game.pocketsNewItemIds?.length ? 'pockets-unread' : ''} aria-label={game.pocketsNewItemIds?.length ? 'Open Pockets — new item' : 'Open Pockets'} onClick={() => openPanel('inventory')}><KeyRound /><span>Items</span></button><button className={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => openPanel('clues')}><BookOpen /><span>Clues</span></button><button onClick={() => setPanel('achievements')}><BadgeCheck /><span>Deeds</span></button><button onClick={useLuck}><Sparkles /><span>Luck</span></button></nav>
-       {panel && <div className="panel-backdrop" inert={encounterIntro} aria-hidden={encounterIntro || undefined} onClick={closePanel}><section className="side-panel" role="dialog" aria-modal="true" aria-label={panel === 'map' ? 'The manor map' : panel === 'inventory' ? 'Inventory' : panel === 'clues' ? 'Memoranda' : 'Achievements'} onClick={event => event.stopPropagation()}><header><span>{panel === 'map' ? 'THE MANOR MAP' : panel === 'inventory' ? 'WHAT YOU CARRY' : panel === 'clues' ? 'MEMORANDA' : 'DEEDS THE HOUSE REMEMBERS'}</span><button onClick={closePanel} aria-label="Close panel"><X /></button></header>
+      <nav className="mobile-tools" inert={encounterIntro} aria-hidden={encounterIntro || undefined} aria-label="Game tools">{room.id !== 'mysterious-room' && <button className={!guidance.mapOpened ? 'guidance-glow' : ''} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map /><span>Map</span></button>}<button className={game.pocketsNewItemIds?.length ? 'pockets-unread' : ''} aria-label={game.pocketsNewItemIds?.length ? 'Open Inventory — new item' : 'Open Inventory'} onClick={() => openPanel('inventory')}><KeyRound /><span>Items</span></button><button className={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => openPanel('clues')}><BookOpen /><span>Clues</span></button><button onClick={() => setPanel('achievements')}><BadgeCheck /><span>Deeds</span></button><button onClick={useLuck}><Sparkles /><span>Luck</span></button></nav>
+        {panel && <div className="panel-backdrop" inert={encounterIntro} aria-hidden={encounterIntro || undefined} onClick={closePanel}><section className="side-panel" role="dialog" aria-modal="true" aria-label={panel === 'map' ? 'The manor map' : panel === 'inventory' ? 'Inventory' : panel === 'clues' ? 'Memoranda' : 'Achievements'} onClick={event => event.stopPropagation()}><header><span>{panel === 'map' ? 'THE MANOR MAP' : panel === 'inventory' ? 'INVENTORY' : panel === 'clues' ? 'MEMORANDA' : 'DEEDS THE HOUSE REMEMBERS'}</span><button onClick={closePanel} aria-label="Close panel"><X /></button></header>
           {panel === 'map' ? <div className="full-map">{mapDrawer.regions.map(group => {
             const collapsedGroup = collapsedMapGroups.has(group.id);
             return <section className={`full-map-group ${collapsedGroup ? 'is-collapsed' : ''}`} key={group.id} aria-labelledby={`map-group-${group.id}`}>
@@ -1133,44 +1171,81 @@ Whatever secrets remain within are lost forever.`,
             <h2 id="map-unmapped-title" className="full-map-group-title">Unmapped passages</h2>
             {mapDrawer.unmappedCurrentRoom && <div className="full-map-room here"><b>Unmapped location</b><small>YOU ARE HERE</small></div>}
             {mapDrawer.unmappedExits.map((exit, index) => <button key={exit.id} className="full-map-room" aria-label={`Enter unmapped passage ${index + 1}`} onClick={() => moveTo(exit.id)}><b>Unmapped passage</b><small>PASSAGE OPEN</small></button>)}
-          </section>}</div> : panel === 'inventory' ? <div className="panel-items inventory-items">
+          </section>}</div> : panel === 'inventory' ? <div className="inventory-drawer">
             <section className="inventory-equipment" aria-label="Equipped items">
-              <div className="inventory-equipment-slot" data-tooltip={game.equippedWeapon ? equipmentEffectText(game.equippedWeapon, game.itemCharges[game.equippedWeapon]) : 'No weapon is currently equipped.'} tabIndex={0}>
-                <span className="inventory-slot-label">EQUIPPED WEAPON</span>
-                <b>{game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}</b>
-                {game.equippedWeapon && <small>{equipmentEffectText(game.equippedWeapon, game.itemCharges[game.equippedWeapon])}</small>}
-              </div>
-              <div className="inventory-equipment-slot" data-tooltip={game.equippedArmor ? equipmentEffectText(game.equippedArmor) : 'No armor is currently equipped.'} tabIndex={0}>
-                <span className="inventory-slot-label">EQUIPPED ARMOR</span>
-                <b>{game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'None'}</b>
-                {game.equippedArmor && <small>{equipmentEffectText(game.equippedArmor)}</small>}
-              </div>
+              <button type="button" className="inventory-equipment-slot"
+                data-tooltip={game.equippedWeapon ? equipmentEffectText(game.equippedWeapon, game.itemCharges[game.equippedWeapon]) : 'No weapon is currently equipped.'}
+                onClick={() => game.equippedWeapon && setInventorySelectionId(game.equippedWeapon)}>
+                {game.equippedWeapon ? <ItemArt id={game.equippedWeapon} /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
+                <span><small className="inventory-slot-label">EQUIPPED WEAPON</small>
+                  <b>{game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}</b></span>
+              </button>
+              <button type="button" className="inventory-equipment-slot"
+                data-tooltip={game.equippedArmor ? equipmentEffectText(game.equippedArmor) : 'No armor is currently equipped.'}
+                onClick={() => game.equippedArmor && setInventorySelectionId(game.equippedArmor)}>
+                {game.equippedArmor ? <ItemArt id={game.equippedArmor} /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
+                <span><small className="inventory-slot-label">EQUIPPED ARMOR</small>
+                  <b>{game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'Unequipped'}</b></span>
+              </button>
             </section>
-            {items.length ? items.map(item => {
-           const legendary = ['blackthorn-dagger', 'red-gem', 'family-seal-ring', 'ancient-diary'].includes(item.id);
-           const charges = game.itemCharges[item.id];
-           const used = !legendary && (item.id === 'matchbox' || item.id === 'rusty-revolver'
-             ? (charges ?? (item.id === 'matchbox' ? 7 : 1)) <= 0
-             : game.usedItems.includes(item.id));
-           const chargeText = item.id.endsWith('-potion') ? (charges === 0 ? 'Empty vial' : `${charges ?? 1} sealed dose${(charges ?? 1) === 1 ? '' : 's'}`) : item.id === 'matchbox' ? `${charges ?? 7} matches remain` : item.id === 'rusty-revolver' ? `${charges ?? 1} round${charges === 1 ? '' : 's'} remain` : '';
-           const description = item.id === 'matchbox' ? `${charges ?? 7} dry matches remain.` : item.id === 'rusty-revolver' && used ? 'The single chamber is empty.' : item.description;
-            const isNew = game.pocketsNewItemIds?.includes(item.id) ?? false;
-             const weapon = isWeaponItem(item.id);
-             const armor = isArmorItem(item.id);
-             const equipped = weapon ? game.equippedWeapon === item.id : armor && game.equippedArmor === item.id;
-             const passiveEffect = item.id === 'keepers-tome' ? equipmentEffectText(item.id) : undefined;
-             return <article key={item.id} data-tooltip={passiveEffect} className={`inventory-item ${used ? 'used' : ''} ${legendary ? 'legendary-item' : ''} ${isNew ? 'inventory-item-new' : ''}`}>
-               <div className="inventory-art"><ItemArt id={item.id} /></div>
-               <div>
-                 <b>{item.name}</b>{isNew && <small className="new-item-stamp">NEW</small>}
-                 {passiveEffect && <small className="equipment-effect-tag">PASSIVE RELIC · {passiveEffect}</small>}
-                 <p>{description}</p>{chargeText && <small className="item-charge">{chargeText}</small>}{used && <small className="used-stamp">USED</small>}{legendary && <small className="legendary-stamp">LEGENDARY</small>}
-                 <button className="inventory-examine" aria-label={`Examine ${item.name}`} onClick={() => setDiscoveryDialog({ kind: 'examine', title: 'WHAT YOU CARRY', story: description, itemId: item.id })}>Examine <Eye size={12} /></button>
-                 {(weapon || armor) && <button className="equipment-toggle" type="button" aria-pressed={Boolean(equipped)} onClick={() => equipInventoryItem(weapon ? 'weapon' : 'armor', equipped ? null : item.id)}>{equipped ? 'EQUIPPED' : 'EQUIP'}</button>}
-                 {item.id.endsWith('-potion') && <button className="inventory-examine" disabled={charges === 0} onClick={() => drinkPotion(item.id)}>Use potion</button>}
-               </div>
-             </article>;
-          }) : <div className="panel-empty">Your pockets are empty.<br />The house has not offered anything yet.</div>}</div> : panel === 'clues' ? <Memoranda
+            {items.length ? <>
+              <div className="inventory-grid" aria-label="All inventory items">
+                {items.map(item => {
+                  const charges = game.itemCharges[item.id];
+                  const isNew = game.pocketsNewItemIds?.includes(item.id) ?? false;
+                  return <button type="button" key={item.id}
+                    className={`inventory-tile ${selectedInventoryItem?.id === item.id ? 'is-selected' : ''} ${isNew ? 'inventory-tile-new' : ''}`}
+                    aria-pressed={selectedInventoryItem?.id === item.id}
+                    aria-label={`${item.name}${charges !== undefined ? `, ${charges} charges` : ''}${isNew ? ', new item' : ''}`}
+                    onMouseEnter={() => setInventorySelectionId(item.id)}
+                    onFocus={() => setInventorySelectionId(item.id)}
+                    onClick={() => setInventorySelectionId(item.id)}>
+                    <ItemArt id={item.id} />
+                    <span className="inventory-tile-name">{item.name}</span>
+                    {isNew && <small className="inventory-new-badge">NEW</small>}
+                    {charges !== undefined && <small className="inventory-charge-badge">×{charges}</small>}
+                  </button>;
+                })}
+              </div>
+              {selectedInventoryItem && (() => {
+                const item = selectedInventoryItem;
+                const legendary = ['blackthorn-dagger', 'red-gem', 'family-seal-ring', 'ancient-diary'].includes(item.id);
+                const charges = game.itemCharges[item.id];
+                const used = !legendary && (item.id === 'matchbox' || item.id === 'rusty-revolver'
+                  ? (charges ?? (item.id === 'matchbox' ? 7 : 1)) <= 0
+                  : game.usedItems.includes(item.id));
+                const description = item.id === 'matchbox'
+                  ? `${charges ?? 7} dry matches remain.`
+                  : item.id === 'rusty-revolver' && used ? 'The single chamber is empty.' : item.description;
+                const weapon = isWeaponItem(item.id);
+                const armor = isArmorItem(item.id);
+                const equipped = weapon ? game.equippedWeapon === item.id : armor && game.equippedArmor === item.id;
+                const passiveEffect = item.id === 'keepers-tome' ? equipmentEffectText(item.id) : undefined;
+                const chargeText = item.id.endsWith('-potion')
+                  ? charges === 0 ? 'Empty vial' : `${charges ?? 1} sealed dose${(charges ?? 1) === 1 ? '' : 's'}`
+                  : item.id === 'matchbox' ? `${charges ?? 7} matches remain`
+                    : item.id === 'rusty-revolver' ? `${charges ?? 1} round${charges === 1 ? '' : 's'} remain` : '';
+                return <section className="inventory-inspect" aria-live="polite">
+                  <ItemArt id={item.id} className="inventory-inspect-art" />
+                  <div className="inventory-inspect-copy">
+                    <b>{item.name}</b>
+                    <p>{description}</p>
+                    {passiveEffect && <small className="equipment-effect-tag">PASSIVE RELIC · {passiveEffect}</small>}
+                    {chargeText && <small className="item-charge">{chargeText}</small>}
+                    {used && <small className="used-stamp">USED</small>}
+                    {legendary && <small className="legendary-stamp">LEGENDARY</small>}
+                    <div className="inventory-inspect-actions">
+                      <button className="inventory-examine" aria-label={`Examine ${item.name}`}
+                        onClick={() => setDiscoveryDialog({ kind: 'examine', title: 'WHAT YOU CARRY', story: description, itemId: item.id })}>Examine <Eye size={12} /></button>
+                      {(weapon || armor) && <button className="equipment-toggle" type="button" aria-pressed={Boolean(equipped)}
+                        onClick={() => equipInventoryItem(weapon ? 'weapon' : 'armor', equipped ? null : item.id)}>{equipped ? 'UNEQUIP' : 'EQUIP'}</button>}
+                      {item.id.endsWith('-potion') && <button className="inventory-examine" disabled={charges === 0} onClick={() => drinkPotion(item.id)}>Use potion</button>}
+                    </div>
+                  </div>
+                </section>;
+              })()}
+            </> : <div className="panel-empty">Your inventory is empty.<br />The house has not offered anything yet.</div>}
+          </div> : panel === 'clues' ? <Memoranda
             fragments={game.clues.filter(isFamilyFragmentClue).map(id => ({ id: getFamilyFragmentMemorandaId(id, game.journalEntries ?? {}), title: fragmentDetails(id)?.title ?? pretty(id), subtitle: fragmentDetails(id)?.subtitle, text: fragmentDetails(id)?.text ?? (game.discoveries.length ? 'A fragment preserved from this visit to Blackthorn Manor.' : 'A trace in the family history.') }))}
             notes={journal.filter(([, entry]) => entry.category === 'Investigation Notes' && !isRetiredMemorandaEntry(entry)).map(([id, entry]) => ({ id, title: entry.title, subtitle: entry.subtitle, text: entry.text }))}
             unreadEntryIds={game.memorandaNewEntryIds ?? []}

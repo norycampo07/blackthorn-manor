@@ -118,9 +118,9 @@ export function CombatControls({ game, running, guided, onAttack, onPause, onIte
                     }
                   }}>
                   <ItemArt id={id} className="cc-item-art" />
-                  <b>{info.name}</b>
-                  {equipped && <em>EQUIPPED</em>}
-                  {charges !== undefined && <small>{spent ? 'EMPTY' : `${charges} LEFT`}</small>}
+                  <span className="cc-item-name">{info.name}</span>
+                  {equipped && <small className="cc-item-equipped">EQUIPPED</small>}
+                  {charges !== undefined && <small className="cc-item-count">{spent ? 'EMPTY' : `×${charges}`}</small>}
                 </button>
               );
             })}

@@ -1,8 +1,5 @@
 /* Keep overlays independent of the artwork and the page's normal flow. */
 :root { scrollbar-gutter: stable; }
-.pocket-list { margin: 0; padding: 0; list-style: none; color: #c4b69c; font: 15px/1.6 var(--serif); }
-.pocket-list li { padding: 4px 0; }
-.pocket-list li::before { content: '—'; margin-right: 8px; color: #887956; }
 .map-card.map-zoom-anchor { padding: 0; border: 0; background: transparent; }
 .map-zoom-surface { padding: 13px; border: 1px solid var(--line); background: #211f1a; box-sizing: border-box; transform-origin: right top; transition: transform .24s ease, box-shadow .24s ease; }
 .map-zoom-anchor .mini-map { height: 143px; box-sizing: border-box; }
