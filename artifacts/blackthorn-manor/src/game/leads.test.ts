@@ -136,6 +136,8 @@ test("all-of completions accept prerequisites acquired at different times", () =
   let state = reconcileLeads(fresh({ clues: ["hollow-library-wall"], inventory: ["ancient-diary"] }));
   assert.equal(status(state, "unrecorded-room"), "current");
   state = reconcileLeads({ ...state, inventory: [], visitedRooms: ["front-gate", "cellar"] });
+  assert.equal(status(state, "unrecorded-room"), "current");
+  state = reconcileLeads({ ...state, inventory: ["blackthorn-journal"] });
   assert.equal(status(state, "unrecorded-room"), "completed");
 });
 

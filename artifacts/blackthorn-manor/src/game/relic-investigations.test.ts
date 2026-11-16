@@ -127,14 +127,16 @@ test("Distant Note, not Burned Journal or reading all notes, completes the books
   assert.deepEqual(state.inventory, []);
 });
 
-test("Diary acceptance completes the desk before its optional Family Fragment acceptance", () => {
+test("Green Potion acceptance completes the desk before its Family Fragment", () => {
   const entry = scene("library-desk");
   let state = investigate(at("library"), entry.id, "drawer");
   state = restore(investigate(state, entry.id, "compartment"));
   assert.equal(state.discoveries.includes("library-diary"), false);
   state = acceptDiscovery(state);
   assert.ok(state.discoveries.includes("library-diary"));
-  assert.ok(state.inventory.includes("ancient-diary"));
+  assert.ok(state.inventory.includes("green-potion"));
+  assert.equal(state.itemCharges["green-potion"], 1);
+  assert.equal(state.inventory.includes("ancient-diary"), false);
   assert.equal(state.clues.includes("family-fragment-i"), false);
   assert.equal(state.pendingDiscovery?.kind, "fragment");
 });

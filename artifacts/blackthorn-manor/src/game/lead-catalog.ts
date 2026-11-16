@@ -36,7 +36,7 @@ export const LEADS: LeadDefinition[] = [
     title: "The Unrecorded Room",
     description: "Trace the concealed space revealed by the hidden passage.",
     entries: [clue("hollow-library-wall")],
-    completion: all(item("ancient-diary"), room("cellar")),
+    completion: all(item("blackthorn-journal"), room("cellar")),
   },
   {
     id: "children-of-the-manor", chapter: 2, type: "supporting", order: 2,

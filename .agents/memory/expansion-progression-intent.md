@@ -14,3 +14,9 @@ Torn journal pages represent fragmented knowledge, not physical inventory. They 
 **Why:** The user explicitly distinguishes recovering information from collecting pocket items.
 
 **How to apply:** Preserve reward confirmation and old-save knowledge. Reconstruction should use the existing Family Fragment presentation and draw attention to unread Memoranda, without adding explanations to Adrian's quote.
+
+Once all three pages are reconstructed, award the separate Blackthorn Journal item after Adrian Blackthorn's consolidated Family Fragment. Keep Ancient Diary as a legacy item in existing saves; it is not converted. Lord Blackthorn's only item gate remains the Blackthorn Dagger.
+
+**Why:** The user explicitly approved the Journal's page-based acquisition, Ancient Diary legacy handling, and Dagger-only boss requirement.
+
+**How to apply:** Do not put torn pages in inventory, migrate Ancient Diary into Blackthorn Journal, or require the Journal for Lord Blackthorn combat.

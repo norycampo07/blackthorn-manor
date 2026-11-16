@@ -886,7 +886,7 @@ Whatever secrets remain within are lost forever.`,
         {endingStage === 0 && <>
           <div className="ending-seal"><Moon /></div><p className="eyebrow">ENDING NARRATIVE</p>
           <h1>{trueEnding ? 'The final page turns.' : 'The storm has passed.'}</h1>
-          <p className="ending-copy">{trueEnding ? 'The diary ink fades. The family portraits lower their eyes, and the manor waits for you to speak.' : 'The Blackthorn blade finds its mark. You escape before dawn as the clouds part over the hill.'}</p>
+          <p className="ending-copy">{trueEnding ? 'The journal ink fades. The family portraits lower their eyes, and the manor waits for you to speak.' : 'The Blackthorn blade finds its mark. You escape before dawn as the clouds part over the hill.'}</p>
           {game.lastCombatDialogue && <p className="ending-copy defeat-narrative">{defeatNarrative('lord-blackthorn', game.lastCombatDialogue)}</p>}
           <button className="primary-button" onClick={() => setEndingStage(1)}>Continue <ArrowRight size={17} /></button>
         </>}
@@ -1209,7 +1209,7 @@ Whatever secrets remain within are lost forever.`,
               </div>
               {selectedInventoryItem && (() => {
                 const item = selectedInventoryItem;
-                const legendary = ['blackthorn-dagger', 'red-gem', 'family-seal-ring', 'ancient-diary'].includes(item.id);
+                const legendary = ['blackthorn-dagger', 'red-gem', 'family-seal-ring', 'blackthorn-journal'].includes(item.id);
                 const charges = game.itemCharges[item.id];
                 const used = !legendary && (item.id === 'matchbox' || item.id === 'rusty-revolver'
                   ? (charges ?? (item.id === 'matchbox' ? 7 : 1)) <= 0

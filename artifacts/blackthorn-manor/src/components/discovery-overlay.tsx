@@ -12,7 +12,7 @@ const itemWhispers: Record<string, string> = {
   'blackthorn-dagger': 'The blade remembers.',
   'red-gem': 'The crimson eye still waits.',
   'family-seal-ring': 'At last.',
-  'ancient-diary': 'You have walked these halls before.',
+  'blackthorn-journal': 'You have walked these halls before.',
 };
 
 export function DiscoveryOverlay({ dialog, onClose, guided = false, game, fading = false }: {

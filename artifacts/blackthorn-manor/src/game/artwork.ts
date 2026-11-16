@@ -67,6 +67,7 @@ export const ARTWORK = {
     "blue-potion": "/images/blue-potion.webp",
     "green-potion": "/images/green-potion.webp",
     "ancient-diary": "/images/ancient-diary.webp",
+    "blackthorn-journal": "/images/blackthorn-journal.webp",
     "blackthorn-dagger": "/images/blackthorn-dagger.webp",
     "family-seal-ring": "/images/family-seal-ring.webp",
     "red-gem": "/images/red-gem.webp",

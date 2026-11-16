@@ -108,6 +108,19 @@ export function reconcileExpansionJournal(state: GameState): GameState {
         story: "Three damaged journal pages have been reconstructed into a recovered journal entry written by Adrian Blackthorn.",
       });
     }
+    if (!state.inventory.includes("blackthorn-journal")
+      && !queued.some(reward => reward.kind === "item" && reward.itemId === "blackthorn-journal")) {
+      const fragmentIndex = queued.findIndex(reward =>
+        reward.kind === "fragment" && reward.clueId === "adrian-blackthorn-journal");
+      const journalReward = {
+        kind: "item",
+        title: "ITEM FOUND",
+        itemId: "blackthorn-journal",
+        rewardScore: 0,
+        story: "The three recovered pages are restored to a journal bearing the Blackthorn name.",
+      } as const;
+      queued.splice(fragmentIndex >= 0 ? fragmentIndex + 1 : queued.length, 0, journalReward);
+    }
   }
   const [first, ...following] = queued;
   next.pendingDiscovery = first ? { ...first, following: following.length ? following : undefined } : undefined;

@@ -445,7 +445,7 @@ const choiceEffects: Record<string, ChoiceEffect> = {
   "gate-footprints": { clue: "returning-footprints", fear: 1, text: "The departing tracks end at the gate. The approaching ones are yours." },
   "hall-portraits": { clue: "blackthorn-portrait", text: "The crest appears again and again,\n\nunchanged by the passing generations." },
   "hall-drawer": { item: "matchbox", text: "You find a matchbox wrapped in a child's drawing." },
-  "library-diary": { item: "ancient-diary", text: "The diary opens to a page written in your own hand." },
+  "library-diary": { item: "green-potion", text: "A sealed Green Potion rests inside the compartment." },
   "library-wall": { clue: "hollow-library-wall", unlock: "secret-tunnel", text: "Behind the atlas, a narrow seam runs down the wall. The masonry gives way." },
   "dining-under": { item: "silver-crucifix", text: "A silver crucifix lies beneath the head of the table, wrapped in a napkin." },
   "dining-plate": { fear: 1, text: "The fruit collapses into a swarm of black flies. One spells your name." },

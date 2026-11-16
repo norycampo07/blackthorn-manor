@@ -170,12 +170,14 @@ test("drawer and fragment persist through actual save/load without duplicate rew
   state = investigate(state, scene.id, "compartment");
   assert.equal(saveGame(state), true);
   const pending = loadGame()!;
+  assert.equal(pending.inventory.includes("green-potion"), false);
   assert.equal(pending.inventory.includes("ancient-diary"), false);
   assert.equal(pending.clues.includes("family-fragment-i"), false);
   assert.equal(pending.journalEntries?.["library-desk:compartment"], undefined);
   assert.equal(pending.pendingDiscovery?.investigationId, scene.id);
   const taken = acceptDiscovery(pending);
-  assert.ok(taken.inventory.includes("ancient-diary"));
+  assert.ok(taken.inventory.includes("green-potion"));
+  assert.equal(taken.itemCharges["green-potion"], 1);
   assert.equal(taken.clues.includes("family-fragment-i"), false);
   assert.equal(taken.pendingDiscovery?.kind, "fragment");
   assert.equal(saveGame(taken), true);
@@ -183,7 +185,8 @@ test("drawer and fragment persist through actual save/load without duplicate rew
   assert.equal(restored.journalEntries?.["library-desk:compartment"].title, "Family Fragment I");
   assert.equal(restored.journalEntries?.["library-desk:compartment"].category, "Family Fragments");
   assert.ok(restored.clues.includes("family-fragment-i"));
-  assert.ok(restored.inventory.includes("ancient-diary"));
+  assert.ok(restored.inventory.includes("green-potion"));
+  assert.equal(restored.itemCharges["green-potion"], 1);
   assert.ok(restored.discoveries.includes("library-diary"));
   assert.ok(isInvestigationComplete(restored, scene.id));
   assert.equal(investigate(restored, scene.id, "compartment"), restored);
@@ -199,21 +202,25 @@ test("the complete desk loop preserves gameplay stats, room, inventory ownership
   assert.ok(restored.inventory.includes("brass-key"));
   assert.ok(restored.discoveries.includes("library-diary"));
   assert.ok(isInvestigationComplete(restored, scene.id));
-  assert.equal(restored.score, before.score + 200);
+  assert.equal(restored.score, before.score + 100);
   for (const field of ["roomId", "phase", "fear", "skill", "stamina", "luck", "visitedRooms"] as const) {
     assert.deepEqual(restored[field], before[field]);
   }
 });
-test("desk choice never grants the diary instantly, while the revealed compartment preserves its reward", () => {
+test("the Library desk awards a Green Potion, not Ancient Diary, alongside its Family Fragment", () => {
   const state = library();
   const instant = interact(state, "library-diary");
+  assert.equal(instant.inventory.includes("green-potion"), false);
   assert.equal(instant.inventory.includes("ancient-diary"), false);
   assert.equal(instant.discoveries.includes("library-diary"), false);
   const found = investigate(investigate(state, scene.id, "drawer"), scene.id, "compartment");
+  assert.equal(found.inventory.includes("green-potion"), false);
   assert.equal(found.inventory.includes("ancient-diary"), false);
   const opened = acceptAll(found);
-  assert.equal(opened.inventory.filter(id => id === "ancient-diary").length, 1);
-  assert.equal(opened.score, state.score + 100);
+  assert.equal(opened.inventory.filter(id => id === "green-potion").length, 1);
+  assert.equal(opened.itemCharges["green-potion"], 1);
+  assert.equal(opened.inventory.includes("ancient-diary"), false);
+  assert.equal(opened.score, state.score);
   assert.ok(opened.discoveries.includes("library-diary"));
   assert.equal(investigate(opened, scene.id, "compartment"), opened);
 });
@@ -227,14 +234,31 @@ test("a multi-card wall-panel investigation marks its action after the final rew
   assert.ok(state.discoveries.includes("stone-halls-wall-panel"));
   assert.ok(isInvestigationComplete(state, wallScene.id));
 });
-test("old diary owners can investigate without duplicate diary or secret-item points", () => {
+test("legacy Ancient Diary owners still receive the Library Green Potion", () => {
   const state = { ...library(), inventory: ["ancient-diary"], discoveries: ["library-diary"] };
   const found = investigate(investigate(state, scene.id, "drawer"), scene.id, "compartment");
-  assert.equal(found.pendingDiscovery?.kind, "fragment");
+  assert.equal(found.pendingDiscovery?.kind, "item");
+  assert.equal(found.pendingDiscovery?.itemId, "green-potion");
   const opened = acceptAll(found);
-  assert.deepEqual(opened.inventory, ["ancient-diary"]);
+  assert.deepEqual(opened.inventory, ["ancient-diary", "green-potion"]);
+  assert.equal(opened.itemCharges["green-potion"], 1);
   assert.equal(opened.score, state.score);
   assert.equal(opened.journalEntries?.["library-desk:compartment"].title, "Family Fragment I");
+});
+
+test("the Library Green Potion reward adds a dose to an existing stack", () => {
+  const state = {
+    ...library(),
+    inventory: ["green-potion"],
+    itemCharges: { "green-potion": 2 },
+  };
+  const found = investigate(investigate(state, scene.id, "drawer"), scene.id, "compartment");
+  assert.equal(found.pendingDiscovery?.itemId, "green-potion");
+  assert.equal(found.inventory.filter(id => id === "green-potion").length, 1);
+  assert.equal(found.itemCharges["green-potion"], 2);
+  const opened = acceptAll(found);
+  assert.equal(opened.inventory.filter(id => id === "green-potion").length, 1);
+  assert.equal(opened.itemCharges["green-potion"], 3);
 });
 test("invalid scene/hotspot, another room and combat cannot grant investigation rewards", () => {
   const state = library();

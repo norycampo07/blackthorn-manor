@@ -7,7 +7,7 @@ import { advanceOriginalManorCompletion, createGame, enterRoom, interact, isExit
 import { acceptDiscovery, stageDiscoveries } from "./discoveries";
 import { TORN_PAGES } from "./expansion-journal";
 import { isRetiredMemorandaEntry } from "./memoranda-policy";
-import { artForItem, artForRoom } from "./artwork";
+import { artForItem, artForRoom, iconForItem } from "./artwork";
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
@@ -138,11 +138,17 @@ test("Hidden Passage resolves to its new room illustration", () => {
   assert.equal(artForRoom("hidden-passage"), "/images/hidden-passage.webp");
 });
 
-test("Keeper item names and supplied illustrations are registered without changing Phase 3A rewards", () => {
+test("legacy diary and Blackthorn Journal remain distinct items with separate artwork", () => {
   assert.equal(ITEMS.find(item => item.id === "unknown-key")?.name, "Keeper's Key");
   assert.equal(artForItem("unknown-key"), "/images/keepers-key.webp");
   assert.equal(ITEMS.find(item => item.id === "keepers-tome")?.name, "Keeper's Tome");
   assert.equal(artForItem("keepers-tome"), "/images/keepers-tome.webp");
+  assert.equal(ITEMS.find(item => item.id === "ancient-diary")?.name, "Ancient Diary");
+  assert.equal(artForItem("ancient-diary"), "/images/ancient-diary.webp");
+  assert.equal(ITEMS.find(item => item.id === "blackthorn-journal")?.name, "Blackthorn Journal");
+  assert.equal(artForItem("blackthorn-journal"), "/images/blackthorn-journal.webp");
+  assert.equal(iconForItem("keepers-tome"), "/images/icon-keepers-tome.webp");
+  assert.equal(iconForItem("blackthorn-journal"), "/images/blackthorn-journal.webp");
 });
 
 test("the lower compartment uses a saved lock dialog, requires an accepted Butler Key, and is not consumed", () => {
@@ -232,6 +238,7 @@ for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 
         assert.equal(state.pendingDiscovery?.clueId, "adrian-blackthorn-journal");
         assert.equal(state.pendingDiscovery?.journalEntry?.title, "Adrian Blackthorn's Journal");
         assert.equal(state.pendingDiscovery?.story, "Three damaged journal pages have been reconstructed into a recovered journal entry written by Adrian Blackthorn.");
+        assert.equal(state.pendingDiscovery?.following?.[0]?.itemId, "blackthorn-journal");
         assert.ok(!(state.memorandaNewEntryIds ?? []).some(id => id.startsWith("torn-journal-page-")));
         state = reload(state);
         assert.equal(state.pendingDiscovery?.clueId, "adrian-blackthorn-journal");
@@ -255,6 +262,8 @@ for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 
     assert.equal(state.journalEntries?.["adrian-blackthorn-journal"]?.subtitle, "Reconstructed from recovered journal pages.");
     assert.equal(state.journalEntries?.["adrian-blackthorn-journal"]?.category, "Family Fragments");
     assert.equal(state.clues.filter(id => id === "adrian-blackthorn-journal").length, 1);
+    assert.equal(state.inventory.filter(id => id === "blackthorn-journal").length, 1);
+    assert.equal(state.inventory.includes("ancient-diary"), false);
     TORN_PAGES.forEach(([, flag]) => assert.equal(state[flag], true));
     const score = state.score;
     state = reload({ ...state, memorandaUnread: false });
@@ -264,6 +273,33 @@ for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 
     assert.equal(investigate({ ...state, roomId: "portrait-gallery" }, "portrait-gallery-empty-frame", "compartment").pendingDiscovery, undefined);
   });
 }
+
+test("completed legacy page records grant Blackthorn Journal once without migrating Ancient Diary", () => {
+  let state = fresh("entrance-hall");
+  state.TornJournalPageICollected = true;
+  state.TornJournalPageIICollected = true;
+  state.TornJournalPageIIICollected = true;
+  state.clues = ["adrian-blackthorn-journal"];
+  state.journalEntries = {
+    "adrian-blackthorn-journal": {
+      title: "Adrian Blackthorn's Journal",
+      subtitle: "Reconstructed from recovered journal pages.",
+      category: "Family Fragments",
+      clueId: "adrian-blackthorn-journal",
+      text: '"It\'s not even a door.\n\nWhy do I even call it a door?"\n\n— Adrian Blackthorn',
+    },
+  };
+  state.inventory = ["ancient-diary"];
+  state = reload(state);
+  assert.equal(state.pendingDiscovery?.itemId, "blackthorn-journal");
+  assert.equal(Boolean(state.pendingDiscovery?.following?.some(reward => reward.itemId === "blackthorn-journal")), false);
+  state = reload(state);
+  assert.equal(state.pendingDiscovery?.itemId, "blackthorn-journal");
+  state = acceptDiscovery(state);
+  assert.ok(state.inventory.includes("ancient-diary"));
+  assert.ok(state.inventory.includes("blackthorn-journal"));
+  assert.equal(state.pendingDiscovery, undefined);
+});
 
 test("legacy page items and pending cards migrate to knowledge without premature acceptance", () => {
   assert.ok(!ITEMS.some(item => item.id.startsWith("torn-journal-page")));

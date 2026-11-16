@@ -47,6 +47,7 @@ export const ITEMS = [
   { id: "kitchen-knife", name: "Kitchen Knife", description: "A plain kitchen knife, kept sharp by habit." },
   { id: "matchbox", name: "Matchbox", description: "Seven dry matches remain." },
   { id: "ancient-diary", name: "Ancient Diary", description: "The leather cover bears your initials." },
+  { id: "blackthorn-journal", name: "Blackthorn Journal", description: "A recovered journal reconstructed from three torn pages of Adrian Blackthorn's writing." },
   { id: "rusty-revolver", name: "Rusty Revolver", description: "One chamber is loaded. The others are sealed with rust." },
   { id: "rope", name: "Rope", description: "A length of hemp, frayed but strong." },
   { id: "red-gem", name: "Red Gem", description: "A dark red stone pulses faintly in your palm." },

@@ -6,6 +6,7 @@ import { EXPANSION_INVESTIGATIONS } from "./expansion-investigations";
 import { ITEM_LOCK_MESSAGES } from "./content";
 import { isRetiredMemorandaEntry } from "./memoranda-policy";
 import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE } from "./memoranda-content";
+import { isPotionItemId } from "./potion-drops";
 
 export type JournalEntry = {
   title: string;
@@ -22,6 +23,7 @@ export type InvestigationHotspot = {
   bounds: [number, number, number, number];
   requires?: string[];
   itemId?: string;
+  itemQuantity?: number;
   requiredItem?: string;
   itemScore?: number;
   completesChoiceId?: string;
@@ -101,7 +103,8 @@ export const INVESTIGATIONS: InvestigationScene[] = [{
     {
       id: "compartment", tooltip: "Something seems unusual here.",
       bounds: [48, 77, 8, 7], requires: ["drawer"],
-      itemId: "ancient-diary", itemScore: 100, completesChoiceId: "library-diary",
+      itemId: "green-potion", itemQuantity: 1, completesChoiceId: "library-diary",
+      itemStory: "A sealed Green Potion rests inside the compartment.",
       clueId: "family-fragment-i",
       journal: {
         title: "Family Fragment I", category: "Family Fragments",
@@ -239,7 +242,10 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
     : undefined;
   // Retired evidence still appears in the live investigation reading; it is not saved as a permanent Memoranda entry.
   const savedJournalEntry = journalEntry && !isRetiredMemorandaEntry(journalEntry) ? journalEntry : undefined;
-  const newItem = hotspot.itemId && !state.inventory.includes(hotspot.itemId);
+  const newItem = Boolean(hotspot.itemId && !state.inventory.includes(hotspot.itemId));
+  const potionQuantity = hotspot.itemId && hotspot.itemQuantity && isPotionItemId(hotspot.itemId)
+    ? hotspot.itemQuantity : 0;
+  const hasItemReward = newItem || potionQuantity > 0;
   const newFragment = hotspot.clueId && !state.clues.includes(hotspot.clueId);
   const newJournalEntry = Boolean(
     savedJournalEntry && !state.journalEntries?.[journalKey] && !newFragment,
@@ -252,11 +258,14 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
       ...(state.investigationProgress ?? {}),
       [sceneId]: nextProgress,
     },
-    inventory: hotspot.itemId && !state.inventory.includes(hotspot.itemId)
-      ? [...state.inventory, hotspot.itemId] : state.inventory,
+    inventory: newItem && hotspot.itemId ? [...state.inventory, hotspot.itemId] : state.inventory,
+    itemCharges: potionQuantity && hotspot.itemId ? {
+      ...state.itemCharges,
+      [hotspot.itemId]: (state.inventory.includes(hotspot.itemId) ? state.itemCharges[hotspot.itemId] ?? 1 : 0) + potionQuantity,
+    } : state.itemCharges,
     clues: newFragment ? [...state.clues, hotspot.clueId!] : state.clues,
     score: state.score + (hotspot.itemId && !state.inventory.includes(hotspot.itemId) ? hotspot.itemScore ?? 0 : 0),
-    discoveries: completesChoiceId && hotspot.itemId && !newItem
+    discoveries: completesChoiceId && hotspot.itemId && !hasItemReward
       ? [...new Set([...state.discoveries, completesChoiceId])] : state.discoveries,
     journalEntries: savedJournalEntry
       ? { ...(state.journalEntries ?? {}), [journalKey]: savedJournalEntry }
@@ -264,9 +273,10 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
     lastEvent: undefined,
   };
   const rewards: NonNullable<GameState["pendingDiscovery"]>[] = [];
-  if (newItem) rewards.push({
+  if (hasItemReward && hotspot.itemId) rewards.push({
     kind: "item", title: "ITEM FOUND", itemId: hotspot.itemId,
-    rewardScore: hotspot.itemScore ?? 0,
+    itemQuantity: potionQuantity || undefined,
+    rewardScore: newItem ? hotspot.itemScore ?? 0 : 0,
     story: hotspot.itemStory ?? (fragment ? hotspot.journal!.text : `You discover the ${hotspot.tooltip}.`),
     investigationId: sceneId, completesChoiceId,
     usedItemId: hotspot.requiredItem ?? requiredItem,
@@ -385,8 +395,9 @@ export function migrateInvestigationJournal(state: GameState): GameState {
       const [first, ...rest] = following;
       return first ? { ...first, following: rest.length ? rest : undefined } : undefined;
     }
-    const primary = INVESTIGATIONS.flatMap(scene => scene.hotspots.map(hotspot => ({ scene, hotspot }))).find(({ hotspot }) =>
-      hotspot.completesChoiceId && (reward.kind === "item" ? Boolean(reward.itemId) && hotspot.itemId === reward.itemId
+    const primary = INVESTIGATIONS.flatMap(scene => scene.hotspots.map(hotspot => ({ scene, hotspot }))).find(({ scene, hotspot }) =>
+      hotspot.completesChoiceId && (reward.kind === "item" ? Boolean(reward.itemId)
+        && (hotspot.itemId === reward.itemId || (scene.id === "library-desk" && hotspot.id === "compartment" && reward.itemId === "ancient-diary"))
         : reward.kind === "discovery" ? Boolean(reward.discoveryId) && hotspot.discoveryId === reward.discoveryId : false));
     const completionId = reward.completesChoiceId ?? primary?.hotspot.completesChoiceId;
     return { ...reward, completesChoiceId: completionId, following: following.length ? following : undefined };
@@ -395,6 +406,7 @@ export function migrateInvestigationJournal(state: GameState): GameState {
   for (const scene of INVESTIGATIONS) {
     for (const hotspot of scene.hotspots.filter(h => h.completesChoiceId)) {
       if ((hotspot.itemId && state.inventory.includes(hotspot.itemId))
+        || (scene.id === "library-desk" && hotspot.id === "compartment" && state.inventory.includes("ancient-diary"))
         || (hotspot.discoveryId && discoveries.has(hotspot.discoveryId))) {
         discoveries.add(hotspot.completesChoiceId!);
       }
