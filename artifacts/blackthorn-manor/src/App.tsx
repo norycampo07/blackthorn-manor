@@ -109,7 +109,6 @@ function Game() {
   const [mapConnectorLayout, setMapConnectorLayout] = useState<MapConnectorLayout | null>(null);
   const miniMapRef = useRef<HTMLDivElement>(null);
   const mapZoomAnchorRef = useRef<HTMLDivElement>(null);
-  const mapZoomEnterTimer = useRef<number | null>(null);
   const mapZoomExitTimer = useRef<number | null>(null);
   const investigationReturn = useRef<HTMLElement | null>(null);
   const investigationSceneReturn = useRef<string | null>(null);
@@ -135,10 +134,6 @@ function Game() {
   const collapsedRoomsKey = (game?.collapsedRooms ?? []).join('|');
   const visitedRoomsKey = (game?.visitedRooms ?? []).join('|');
   const monster = game?.combat ? getMonster(game.combat.monsterId) : undefined;
-  const clearMapZoomEnterTimer = () => {
-    if (mapZoomEnterTimer.current !== null) window.clearTimeout(mapZoomEnterTimer.current);
-    mapZoomEnterTimer.current = null;
-  };
   const clearMapZoomExitTimer = () => {
     if (mapZoomExitTimer.current !== null) window.clearTimeout(mapZoomExitTimer.current);
     mapZoomExitTimer.current = null;
@@ -202,7 +197,6 @@ function Game() {
     setMapOverflowPreviewOpen(false);
   }, [game?.roomId]);
   useEffect(() => () => {
-    clearMapZoomEnterTimer();
     clearMapZoomExitTimer();
   }, []);
   useEffect(() => {
@@ -1006,7 +1000,6 @@ Whatever secrets remain within are lost forever.`,
   const activeScene = investigation && game.phase === 'playing' && !encounterIntro ? INVESTIGATIONS.find(scene => scene.id === investigation && scene.roomId === game.roomId) : undefined;
   const roomScenes = investigationsForRoom(room.id).filter(scene => !scene.replaceChoiceId);
   const journal = Object.entries(game.journalEntries ?? {});
-  const familyClues = game.clues.filter(isFamilyFragmentClue);
   const fragmentDetails = (id: string) => getAuthoredFamilyFragmentMemoranda(id)
     ?? journal.find(([, entry]) => entry.category === 'Family Fragments' && (entry.clueId === id || entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === id))?.[1];
   return (<>
@@ -1054,34 +1047,20 @@ Whatever secrets remain within are lost forever.`,
               applyResult(game, beginPendingEncounter(game));
             }}
             onLeave={() => { setDiscoveryDialog(null); persist(leavePendingEncounter(game)); }} /> : <>
-          <CurrentLeads key={game.startedAt} leads={getCurrentLeads(game)}
-            initialLeads={battleLeadSnapshot.current}
-            onInitialLeadsConsumed={consumeBattleLeadSnapshot}
-            suspended={Boolean(panel || investigation || activeScene || discoveryDialog || game.pendingDiscovery || game.pendingEncounter?.stage === 'intro' || victory || fearTransition || luckTransition || game.phase !== 'playing')}
-            revealedIds={game.leadProgress?.revealedIds ?? []}
-            onReveal={acknowledgeLeads}
-            onOpen={lead => openPanel('clues', getLeadMemorandaIds(game, lead))}
-            onReviewMemoranda={() => openPanel('clues')} />
           <div
             ref={mapZoomAnchorRef}
             className={`map-card map-zoom-anchor ${mapZoomActive ? 'zoom-active' : ''}`}
             onPointerEnter={event => {
               if (event.pointerType !== 'mouse' || window.matchMedia('(hover: none)').matches) return;
               clearMapZoomExitTimer();
-              if (mapZoomActive || mapZoomEnterTimer.current !== null) return;
-              mapZoomEnterTimer.current = window.setTimeout(() => {
-                setMapZoomActive(true);
-                mapZoomEnterTimer.current = null;
-              }, 350);
+              setMapZoomActive(true);
             }}
             onPointerLeave={event => {
               if (event.pointerType !== 'mouse') return;
-              clearMapZoomEnterTimer();
               if (mapZoomActive) scheduleMapZoomExit();
             }}
             onFocusCapture={event => {
               if (!event.target.matches(':focus-visible')) return;
-              clearMapZoomEnterTimer();
               clearMapZoomExitTimer();
               setMapZoomActive(true);
             }}
@@ -1128,7 +1107,16 @@ Whatever secrets remain within are lost forever.`,
               })}
             </div>}
           </div>}</div>
-          {room.id !== 'mysterious-room' && <button className="map-open" onClick={() => openPanel('map')}><span className="map-open-label">Open full map</span><ArrowRight size={14} /></button>}</div></div>
+          {room.id !== 'mysterious-room' && <button type="button" className="rail-navigation-link map-open" onClick={() => openPanel('map')}>Open Full Map →</button>}</div></div>
+          <CurrentLeads key={game.startedAt} leads={getCurrentLeads(game)}
+            initialLeads={battleLeadSnapshot.current}
+            onInitialLeadsConsumed={consumeBattleLeadSnapshot}
+            suspended={Boolean(panel || investigation || activeScene || discoveryDialog || game.pendingDiscovery || game.pendingEncounter?.stage === 'intro' || victory || fearTransition || luckTransition || game.phase !== 'playing')}
+            revealedIds={game.leadProgress?.revealedIds ?? []}
+            onReveal={acknowledgeLeads}
+            onOpen={lead => openPanel('clues', getLeadMemorandaIds(game, lead))}
+            onReviewMemoranda={() => openPanel('clues')}
+            reviewMemorandaUnread={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length)} />
           <div className="side-section inventory-summary">
             <div className="side-heading"><span>INVENTORY ({items.length})</span></div>
             <div className="inventory-snapshot-equipment" aria-label="Equipped items">
@@ -1179,12 +1167,11 @@ Whatever secrets remain within are lost forever.`,
                 </button>;
               })}
             </div>
-            <button type="button" className={`inventory-full-link ${game.pocketsNewItemIds?.length ? 'inventory-full-link-unread' : ''}`}
+            <button type="button" className={`rail-navigation-link inventory-full-link ${game.pocketsNewItemIds?.length ? 'inventory-full-link-unread rail-navigation-link-unread' : ''}`}
               aria-label={game.pocketsNewItemIds?.length ? 'View Full Inventory — new items' : 'View Full Inventory'}
               data-testid="button-view-full-inventory"
               onClick={() => openPanel('inventory')}>View Full Inventory →</button>
           </div>
-          <div className="side-section"><div className="side-heading"><span>FRAGMENTS ({familyClues.length})</span><button className={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'memoranda-unread' : ''} aria-label={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length) ? 'Open Memoranda — unread journal' : 'Open Memoranda'} onClick={() => openPanel('clues')}>MEMORANDA</button></div>{familyClues.length ? familyClues.slice(0, 2).map(clue => <div className="clue-row" key={clue}><span className="clue-mark" /><span>{fragmentDetails(clue)?.title ?? pretty(clue)}</span></div>) : <p className="side-empty">The family story is still obscured.</p>}</div>
           </>}
         </aside>
       </div>

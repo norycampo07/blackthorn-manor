@@ -132,6 +132,37 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
   .game-top { min-height:58px; padding:0 16px; gap:12px; }.chapter-mark { display:none; }.top-actions { gap:12px; }.top-actions button { padding:8px 0; }.top-actions button span { display:none; }.top-actions svg { width:17px; }.wordmark { font-size:9px; gap:6px; }.game-grid { display:flex; flex-direction:column; padding:17px 14px 86px; gap:16px; }.character-rail { order:1; width:100%; display:grid; grid-template-columns:55px 1fr auto; align-items:center; gap:4px 12px; padding:12px; border:1px solid var(--line); background:#211e1a; }.character-rail .rail-heading { grid-column:1/-1; margin-bottom:5px; }.heir-initial { width:45px;height:48px;margin:0;font-size:30px; grid-row:2/4; }.character-rail h2 { font-size:20px; align-self:end; margin:0; }.heir-kicker { margin:0; align-self:start; }.character-rail .stat-block { display:none; }.fear-card { grid-column:3; grid-row:2/4; width:110px; margin:0; padding:8px; }.fear-card .fear-caption { font-size:7px; }.candle-figure { height:54px; }.candle-halo { width:45px;height:45px; }.flame { bottom:31px; transform:scale(.7); }.candle-wick { bottom:28px; }.candle-body { height:27px;width:13px; }.wax-drip { bottom:14px; }.fear-card p { font-size:8px; }.rail-counts { display:none; }.luck-sidebar { grid-column:1/-1; margin:5px 0 0; justify-content:center; padding:8px; }.story-column { width:100%; order:0; }.room-image { height:53vw; min-height:205px; max-height:300px; }.story-card { padding:22px 19px 19px; }.story-card h1 { font-size:39px; }.story-copy { font-size:16px; }.story-choice { grid-template-columns:28px 1fr 19px; padding:13px 2px; }.choice-label { font-size:16px; }.story-actions { gap:15px; }.story-actions button { font-size:9px; }.mobile-tools { position:fixed; z-index:10; bottom:0; left:0; right:0; display:flex; justify-content:space-around; padding:9px 8px calc(9px + env(safe-area-inset-bottom)); border-top:1px solid #89764b66; background:#191713f5; backdrop-filter:blur(12px); }.mobile-tools button { border:0;background:transparent;color:#a99a7f;display:grid;justify-items:center;gap:4px;font:8px var(--type);letter-spacing:.04em;min-width:54px;cursor:pointer; }.mobile-tools svg { width:17px;height:17px;color:#c1a66c; }
   .combat-layout { display:flex; flex-direction:column; }.combat-art { min-height:48vh; height:48vh; border-right:0; border-bottom:1px solid var(--line); }.monster-title { bottom:47px; }.monster-title h1 { font-size:clamp(44px,13vw,66px); }.monster-title p { font-size:15px; }.combat-art-footer { bottom:15px; font-size:7px; }.combat-controls { padding:29px 22px 48px; width:auto; max-width:none; }.combat-controls h2 { font-size:34px; margin-bottom:16px; }.ending-stats { gap:18px; }.ending-stats span { font-size:15px; }.ending-stats small { font-size:7px; }.side-panel { padding:22px 19px 60px; }.full-map-room { grid-template-columns:29px 1fr; }.full-map-room small { grid-column:2; }
 }
+
+/* Shared right-aligned navigation links in the room rail. */
+.rail-navigation-link {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: #978767;
+  text-align: right;
+  font: 500 8px/12px var(--type);
+  letter-spacing: .035em;
+  cursor: pointer;
+  transition: color .2s, text-shadow .2s;
+}
+.rail-navigation-link:hover { color: #d1bd8c; }
+.rail-navigation-link:focus-visible { outline: 1px solid #b89d6970; outline-offset: 3px; }
+.rail-navigation-link.rail-navigation-link-unread,
+.rail-navigation-link.inventory-full-link-unread {
+  color: #eed49b;
+  text-shadow: 0 0 5px #bf914e99, 0 0 12px #bf914e66;
+  animation: inventory-link-text-glow 1.8s ease-in-out infinite alternate;
+}
+.map-card .map-open { width: max-content; margin: 8px 0 0 auto; padding: 3px 0; border: 0; text-align: right; justify-content: initial; }
+.inventory-summary .inventory-full-link.rail-navigation-link { margin: 8px 0 0 auto; }
+.right-rail .map-card { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .rail-navigation-link.rail-navigation-link-unread,
+  .rail-navigation-link.inventory-full-link-unread { animation: none; }
+}
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; } }
 
 /* Fear is the central resource: ten individual flames, never a conventional progress bar. */
@@ -218,7 +249,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 @keyframes fragile-flame { 0%,100% { transform:rotate(5deg) scale(.94); opacity:.8; } 25% { transform:rotate(-7deg) scale(1.05,.9); opacity:.92; } 48% { transform:rotate(3deg) scale(.8,1.08); opacity:.62; } 54% { opacity:.36; } 70% { transform:rotate(-3deg) scale(1,.95); opacity:.9; } }
 @keyframes smoke-rise { 0% { opacity:.6; transform:translateY(0) scaleX(1); } 100% { opacity:0; transform:translate(6px,-28px) scaleX(4); } }
 @keyframes wick-ember { 0% { background:#da7935; box-shadow:0 0 5px #d97b3f; } 100% { background:#241c15; box-shadow:none; } }
-.right-rail .map-card { position:sticky; top:24px; z-index:4; margin-top:clamp(205px,26vh,300px); }
+.right-rail .map-card { position:sticky; top:24px; z-index:4; margin-top:0; }
 .mini-map { height:210px; }
 .map-node { transition:filter .18s,transform .18s,border-color .18s; }
 .map-node:hover { z-index:5; filter:brightness(1.35); transform:scale(1.08); border-color:#e0c17d; }
@@ -238,7 +269,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 @keyframes room-change-glow { 0%,100% { background:transparent; } 50% { background:#b8995b0e; } }
 .whisper-note-highlighted { border-color:#d0a66b !important; box-shadow:0 0 30px #d1a75b38; animation:whisper-reveal 1.2s ease-out; }
 .whisper-note-highlighted p { color:#ecd5aa; }
-.inventory-summary .inventory-full-link { display:block; width:max-content; max-width:100%; margin:11px 0 0 auto; padding:3px 0; border:0; background:transparent; color:#978767; text-align:right; font:500 8px/1.4 var(--type); letter-spacing:.035em; cursor:pointer; }
+.inventory-summary .inventory-full-link { display:block; width:max-content; max-width:100%; margin:8px 0 0 auto; padding:3px 0; border:0; background:transparent; color:#978767; text-align:right; font:500 8px/12px var(--type); letter-spacing:.035em; cursor:pointer; }
 .inventory-summary .inventory-full-link:hover { color:#d1bd8c; }
 .inventory-summary .inventory-full-link:focus-visible { outline:1px solid #b89d6970; outline-offset:3px; }
 .inventory-summary .inventory-full-link.inventory-full-link-unread {

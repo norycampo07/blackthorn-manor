@@ -9,7 +9,7 @@ export type LeadCondition =
 export type LeadDefinition = {
   id: string; chapter: number; type: "primary" | "supporting"; order: number; regions?: string[];
   title: string; description: string; entries: string[];
-  activation?: LeadCondition; completion?: LeadCondition; placeholder?: boolean; bridge?: boolean;
+  activation?: LeadCondition; completion?: LeadCondition; completionRequiresActivation?: boolean; placeholder?: boolean; bridge?: boolean;
 };
 
 // Narrative chapters are independent of Map Drawer regions.
@@ -120,6 +120,11 @@ export const LEADS: LeadDefinition[] = [
     title: "Adrian’s Investigation",
     description: "Follow the recovered journal thread and the traces left by Adrian.",
     entries: ["adrian-blackthorn-journal", "passage-inscription", "carved-writings"].map(clue),
+    activation: all(
+      { entry: clue("adrian-blackthorn-journal") },
+      { any: [{ entry: clue("passage-inscription") }, { entry: clue("carved-writings") }] },
+    ),
+    completionRequiresActivation: true,
     completion: { puzzle: "winding-passages" },
   },
   {

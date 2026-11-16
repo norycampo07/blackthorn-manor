@@ -43,10 +43,8 @@
 .map-frame { height: 143px; position: relative; }
 .map-exit-preview { position: absolute; z-index: 8; top: 126px; right: 7px; }
 .map-more-label { display: block; padding: 3px 5px; border: 1px solid #8b775133; background: #1c1a17e8; color: #a89368; font: 8px var(--type); letter-spacing: .06em; white-space: nowrap; }
-.map-more-label > span, .map-open-label, .map-open > svg { transition: opacity .16s ease; }
-.map-zoom-surface.overflow-active .map-more-label > span,
-.map-zoom-surface.overflow-active .map-open-label,
-.map-zoom-surface.overflow-active .map-open > svg { opacity: .55; }
+.map-more-label > span { transition: opacity .16s ease; }
+.map-zoom-surface.overflow-active .map-more-label > span { opacity: .55; }
 .map-exit-preview:focus-visible { outline: 1px solid #c1a56e; outline-offset: 2px; }
 .map-overflow-list { position: absolute; top: 100%; right: 0; z-index: 10; display: grid; grid-template-columns: repeat(3, 56px); gap: 5px; width: max-content; border: 0; background: transparent; }
 .map-overflow-list button.map-overflow-room { position: relative; width: 56px; height: 31px; padding: 0 3px; border: 1px solid #756b54; background: #282720; display: grid; grid-template-columns: 1fr; gap: 0; place-items: center; color: #89806c; font: 7px var(--type); letter-spacing: .08em; text-align: center; }

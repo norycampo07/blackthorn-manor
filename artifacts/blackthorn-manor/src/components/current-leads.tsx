@@ -10,13 +10,14 @@ type Props = {
   onReveal: (ids: string[]) => void;
   onOpen: (lead: EvaluatedLead) => void;
   onReviewMemoranda: () => void;
+  reviewMemorandaUnread?: boolean;
   suspended?: boolean;
 };
 
 type OutgoingLead = { lead: EvaluatedLead; top: number; height: number };
 
 /** Graduated from the approved journal mockup; no game state or reward mutation. */
-export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, revealedIds, onReveal, onOpen, onReviewMemoranda, suspended = false }: Props) {
+export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, revealedIds, onReveal, onOpen, onReviewMemoranda, reviewMemorandaUnread = false, suspended = false }: Props) {
   const [displayed, setDisplayed] = useState(() => initialLeads ?? leads);
   const [leaving, setLeaving] = useState<string[]>([]);
   const [fading, setFading] = useState<string[]>([]);
@@ -214,7 +215,7 @@ export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, reve
           </span>
         </div>)}
       </div>
-      <button type="button" className="current-lead-review" onClick={onReviewMemoranda}>Review Memoranda →</button>
+      <button type="button" className={`rail-navigation-link current-lead-review ${reviewMemorandaUnread ? 'rail-navigation-link-unread' : ''}`} onClick={onReviewMemoranda}>Review Memoranda →</button>
     </div>
   </section>;
 }

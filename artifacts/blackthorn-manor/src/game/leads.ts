@@ -93,6 +93,7 @@ export function reconcileLeads(game: GameState, previous?: GameState): GameState
   for (const lead of LEADS) {
     if (!lead.placeholder && lead.completion
       && (!lead.bridge || active.has(lead.id))
+      && (!lead.completionRequiresActivation || active.has(lead.id))
       && conditionMatches(game, lead.completion, acquired, active, completed, lead.id)) completed.add(lead.id);
   }
   // Bridge activation is evaluated after ordinary Leads so an active story thread

@@ -35,16 +35,7 @@
   align-self: flex-end;
   flex: 0 0 auto;
   margin: auto 0 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #978767;
-  font: 500 8px/12px var(--type);
-  letter-spacing: .035em;
-  cursor: pointer;
 }
-.current-lead-review:hover { color: #d1bd8c; }
-.current-lead-review:focus-visible { outline: 1px solid #b89d6970; outline-offset: 3px; }
 .current-lead-empty {
   display: grid;
   grid-template-columns: 12px minmax(0, 1fr);

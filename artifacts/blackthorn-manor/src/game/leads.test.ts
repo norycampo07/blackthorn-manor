@@ -145,7 +145,7 @@ test("Hidden Leads complete and automatically promote without a backlog display"
     clues: ["warm-cradle", "hidden-heir-page", "oath-under-stone", "chapel-burial", "passage-inscription"],
     discoveries: ["ancient-well-stones"],
   }));
-  assert.equal(status(state, "witness-bound-below"), "hidden");
+  assert.equal(status(state, "witness-bound-below"), "current");
   state = reconcileLeads({ ...state, inventory: ["blackthorn-dagger"], windingPassagesSolved: true });
   assert.equal(status(state, "witness-bound-below"), "completed");
   assert.ok(getCurrentLeads(state).some(l => l.id === "unnamed-heir"));
@@ -180,6 +180,20 @@ test("a journal is required along with visiting Ancient Entrance", () => {
   assert.equal(status(fresh({ visitedRooms: ["ancient-entrance"], clues: ["adrian-blackthorn-journal"] }), "journal-in-pieces"), "completed");
 });
 
+test("Adrian’s Investigation requires the reconstructed journal and either passage clue", () => {
+  assert.equal(status(fresh({ clues: ["adrian-blackthorn-journal"] }), "adrians-investigation"), "inactive");
+  assert.equal(status(fresh({ clues: ["passage-inscription"] }), "adrians-investigation"), "inactive");
+  assert.equal(status(fresh({ clues: ["carved-writings"] }), "adrians-investigation"), "inactive");
+  assert.equal(status(fresh({ clues: ["adrian-blackthorn-journal", "passage-inscription"] }), "adrians-investigation"), "current");
+  assert.equal(status(fresh({ clues: ["adrian-blackthorn-journal", "carved-writings"] }), "adrians-investigation"), "current");
+  assert.equal(status(fresh({
+    clues: ["passage-inscription"], windingPassagesSolved: true,
+  }), "adrians-investigation"), "inactive");
+  assert.equal(status(fresh({
+    clues: ["adrian-blackthorn-journal", "carved-writings"], windingPassagesSolved: true,
+  }), "adrians-investigation"), "completed");
+});
+
 test("water events activate without creating fabricated Memoranda entries", () => {
   for (const event of ["ancient-well-stones", "ancient-well-offering-shelf"]) {
     const state = fresh({ discoveries: [event] });
@@ -193,7 +207,10 @@ test("water events activate without creating fabricated Memoranda entries", () =
 });
 
 test("puzzle, Keeper, Kindred, and boss rewards use their actual durable state", () => {
-  const state = fresh({ windingPassagesSolved: true, defeatedMonsters: ["keeper", "kindred"], clues: ["blackthorn-fall"], inventory: ["true-eye"] });
+  const state = fresh({
+    windingPassagesSolved: true, defeatedMonsters: ["keeper", "kindred"],
+    clues: ["blackthorn-fall", "adrian-blackthorn-journal", "passage-inscription"], inventory: ["true-eye"],
+  });
   for (const id of ["adrians-investigation", "seal-beneath-manor", "interred-and-remembered", "ritual-and-crimson-eye"]) assert.equal(status(state, id), "completed");
   assert.notEqual(status({ ...state, inventory: [] }, "ritual-and-crimson-eye"), "completed");
 });
