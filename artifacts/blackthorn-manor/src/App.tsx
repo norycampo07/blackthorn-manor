@@ -28,18 +28,21 @@ import { OriginalManorCompletion } from '@/components/original-manor-completion'
 import { Memoranda } from '@/components/memoranda';
 import {
   INVESTIGATIONS, investigate, investigationsForRoom,
-  isInvestigationComplete, markInvestigationCompleteIfReady, type InvestigationHotspot,
+  investigationUnlockFlag, isInvestigationComplete, markInvestigationCompleteIfReady, type InvestigationHotspot,
 } from '@/game/investigations';
 import { cluePresentationKind, isFamilyFragmentClue, isRetiredMemorandaEntry } from '@/game/memoranda-policy';
 import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE, getAuthoredFamilyFragmentMemoranda, getFamilyFragmentMemorandaId } from '@/game/memoranda-content';
 import { HIDDEN_HEIR_PAGE_POPUP_TEXT } from '@/game/luck-events';
-import { isPotionItemId, POTION_ITEM_IDS } from '@/game/potion-drops';
+import { isPotionItemId } from '@/game/potion-drops';
 import { HoverTooltips } from '@/components/hover-tooltips';
 import { TOOLTIPS, tooltip } from '@/game/tooltips';
 import { knownLocks } from '@/game/map-state';
 import { getLocalMapExits, getProgressiveMapDrawer, isMapDrawerRoomDiscovered } from '@/game/map-navigation';
 import { DEFEAT_TRANSITION_MS, defeatSnapshot, isFinalEnemyDefeat } from '@/game/encounter-transitions';
-import { equipmentEffectText, isArmorItem, isWeaponItem } from '@/game/item-roles';
+import {
+  CONSUMABLE_ITEM_IDS, equipmentEffectText, isArmorItem, isConsumableItem, isWeaponItem,
+  hasUsableItem,
+} from '@/game/item-roles';
 import {
   ArrowLeft, ArrowRight, BadgeCheck, Ban, BookOpen, ChevronDown, Compass, Eye, EyeOff, Heart, KeyRound, Map, Moon, Save,
   Shield, Skull, Sparkles, Swords, Volume2, VolumeX, Wind, X,
@@ -323,10 +326,10 @@ function Game() {
       oscillator.stop(at + duration + 0.02);
     });
   };
-  const openInvestigation = (sceneId: string, launcher?: HTMLElement) => {
-    if (!game || transitionLocked.current || investigation || discoveryDialog || game.phase !== 'playing') return;
-    const completed = reconcileLeads(markInvestigationCompleteIfReady(game, sceneId), game);
-    if (completed !== game) {
+  const openInvestigation = (sceneId: string, launcher?: HTMLElement, sourceGame: GameState | null = game) => {
+    if (!sourceGame || transitionLocked.current || investigation || discoveryDialog || sourceGame.phase !== 'playing') return;
+    const completed = reconcileLeads(markInvestigationCompleteIfReady(sourceGame, sceneId), sourceGame);
+    if (completed !== sourceGame) {
       setGame(completed);
       saveGame(completed);
     }
@@ -375,6 +378,19 @@ function Game() {
   const equipInventoryItem = (slot: 'weapon' | 'armor', itemId: string | null) => {
     if (!game) return;
     persist(setEquippedItem(game, slot, itemId));
+  };
+  const performInventoryAction = (itemId: string) => {
+    if (isPotionItemId(itemId)) {
+      drinkPotion(itemId);
+      return;
+    }
+    if (isWeaponItem(itemId)) {
+      equipInventoryItem('weapon', game?.equippedWeapon === itemId ? null : itemId);
+      return;
+    }
+    if (isArmorItem(itemId)) {
+      equipInventoryItem('armor', game?.equippedArmor === itemId ? null : itemId);
+    }
   };
   const markGuidance = (patch: Partial<GuidanceState>) => {
     setGuidance(current => ({ ...current, ...patch }));
@@ -596,7 +612,9 @@ Whatever secrets remain within are lost forever.`,
     }
     const scene = investigationsForRoom(game.roomId).find(entry => entry.replaceChoiceId === choice.id);
     setGuidance(current => advanceGuidance(current, game, game, { choiceId: choice.id }));
-    if (choice.requires && (!game.inventory.includes(choice.requires) || (choice.requires === 'matchbox' && (game.itemCharges.matchbox ?? 0) <= 0))) {
+    const sceneAlreadyUnlocked = scene && game.roomEventFlags?.includes(investigationUnlockFlag(scene.id));
+    if (choice.requires && !game.discoveries.includes(choice.id) && !sceneAlreadyUnlocked
+      && !hasUsableItem(game.inventory, game.itemCharges, choice.requires)) {
       setGame(current => current ? { ...current, knownLockedChoices: [...new Set([...(current.knownLockedChoices ?? []), choice.id])] } : current);
       setDiscoveryDialog({
         kind: 'locked',
@@ -607,7 +625,16 @@ Whatever secrets remain within are lost forever.`,
       });
       return;
     }
-    if (scene) { openInvestigation(scene.id, launcher); return; }
+    if (scene) {
+      const entered = interact(game, choice.id);
+      const committed = reconcileLeads(ensureEquipmentDefaults(entered), game);
+      if (committed !== game) {
+        setGame(committed);
+        saveGame(committed);
+      }
+      openInvestigation(scene.id, launcher, committed);
+      return;
+    }
     const encounterMonster = getChoiceEncounterMonster(choice.id);
     if (game.discoveries.includes(choice.id) && choice.id !== 'kitchen-cupboard'
       && !(encounterMonster && !game.defeatedMonsters.includes(encounterMonster))) {
@@ -698,12 +725,13 @@ Whatever secrets remain within are lost forever.`,
     if (next.phase === 'dead' || next.phase === 'ending') return undefined;
     if (next.pendingDiscovery) return next.pendingDiscovery;
     const itemRewards: DiscoveryModal[] = [
-      ...next.inventory.filter(id => !previous.inventory.includes(id) && !isPotionItemId(id)).map(itemId => ({
+      ...next.inventory.filter(id => !previous.inventory.includes(id) && !isConsumableItem(id)).map(itemId => ({
         kind: 'item' as const, title: 'ITEM FOUND', story, itemId,
       })),
-      ...POTION_ITEM_IDS.flatMap(itemId => {
-        const previousQuantity = previous.inventory.includes(itemId) ? previous.itemCharges[itemId] ?? 1 : 0;
-        const nextQuantity = next.inventory.includes(itemId) ? next.itemCharges[itemId] ?? 1 : 0;
+      ...(CONSUMABLE_ITEM_IDS as readonly string[]).flatMap(itemId => {
+        const fallbackQuantity = itemId === 'matchbox' ? 7 : 1;
+        const previousQuantity = previous.inventory.includes(itemId) ? previous.itemCharges[itemId] ?? fallbackQuantity : 0;
+        const nextQuantity = next.inventory.includes(itemId) ? next.itemCharges[itemId] ?? fallbackQuantity : 0;
         const itemQuantity = nextQuantity - previousQuantity;
         return itemQuantity > 0 ? [{
           kind: 'item' as const,
@@ -1126,14 +1154,18 @@ Whatever secrets remain within are lost forever.`,
             {inventorySnapshotItems.length ? <div className="inventory-snapshot-grid" aria-label="Recent inventory items">
               {inventorySnapshotItems.map(item => {
                 const isNew = game.pocketsNewItemIds?.includes(item.id) ?? false;
-                const charges = game.itemCharges[item.id];
+                const charges = isConsumableItem(item.id)
+                  ? game.itemCharges[item.id] ?? (item.id === 'matchbox' ? 7 : 1) : undefined;
                 return <button type="button" key={item.id} className={`inventory-snapshot-tile ${isNew ? 'inventory-tile-new' : ''}`}
                   onClick={() => { setInventorySelectionId(item.id); openPanel('inventory'); }}
+                  onDoubleClick={() => performInventoryAction(item.id)}
                   aria-label={`${item.name}${charges !== undefined ? `, ${charges} charges` : ''}${isNew ? ', new item' : ''}`}>
-                  <ItemArt id={item.id} variant="icon" />
+                  <span className="inventory-art-frame snapshot-art-frame">
+                    <ItemArt id={item.id} variant="icon" />
+                    {charges !== undefined && charges > 0 && <small className="inventory-charge-badge">×{charges}</small>}
+                  </span>
                   <span>{item.name}</span>
                   {isNew && <small className="inventory-new-badge">NEW</small>}
-                  {charges !== undefined && <small className="inventory-charge-badge">×{charges}</small>}
                 </button>;
               })}
             </div> : <p className="side-empty inventory-snapshot-empty">Your inventory is empty.</p>}
@@ -1191,40 +1223,44 @@ Whatever secrets remain within are lost forever.`,
             {items.length ? <>
               <div className="inventory-grid" aria-label="All inventory items">
                 {items.map(item => {
-                  const charges = game.itemCharges[item.id];
+                  const charges = isConsumableItem(item.id)
+                    ? game.itemCharges[item.id] ?? (item.id === 'matchbox' ? 7 : 1) : undefined;
                   const isNew = game.pocketsNewItemIds?.includes(item.id) ?? false;
                   return <button type="button" key={item.id}
                     className={`inventory-tile ${selectedInventoryItem?.id === item.id ? 'is-selected' : ''} ${isNew ? 'inventory-tile-new' : ''}`}
                     aria-pressed={selectedInventoryItem?.id === item.id}
                     aria-label={`${item.name}${charges !== undefined ? `, ${charges} charges` : ''}${isNew ? ', new item' : ''}`}
-                    onMouseEnter={() => setInventorySelectionId(item.id)}
                     onFocus={() => setInventorySelectionId(item.id)}
-                    onClick={() => setInventorySelectionId(item.id)}>
-                    <ItemArt id={item.id} variant="icon" />
+                    onClick={() => setInventorySelectionId(item.id)}
+                    onDoubleClick={() => performInventoryAction(item.id)}>
+                    <span className="inventory-art-frame">
+                      <ItemArt id={item.id} variant="icon" />
+                      {charges !== undefined && charges > 0 && <small className="inventory-charge-badge">×{charges}</small>}
+                    </span>
                     <span className="inventory-tile-name">{item.name}</span>
                     {isNew && <small className="inventory-new-badge">NEW</small>}
-                    {charges !== undefined && <small className="inventory-charge-badge">×{charges}</small>}
                   </button>;
                 })}
               </div>
               {selectedInventoryItem && (() => {
                 const item = selectedInventoryItem;
                 const legendary = ['blackthorn-dagger', 'red-gem', 'family-seal-ring', 'blackthorn-journal'].includes(item.id);
-                const charges = game.itemCharges[item.id];
-                const used = !legendary && (item.id === 'matchbox' || item.id === 'rusty-revolver'
-                  ? (charges ?? (item.id === 'matchbox' ? 7 : 1)) <= 0
-                  : game.usedItems.includes(item.id));
+                const charges = isConsumableItem(item.id)
+                  ? game.itemCharges[item.id] ?? (item.id === 'matchbox' ? 7 : 1) : game.itemCharges[item.id];
+                const used = item.id === 'rusty-revolver' && (charges ?? 1) <= 0;
                 const description = item.id === 'matchbox'
                   ? `${charges ?? 7} dry matches remain.`
-                  : item.id === 'rusty-revolver' && used ? 'The single chamber is empty.' : item.description;
+                  : item.id === 'brass-key' ? `${charges ?? 1} key${charges === 1 ? '' : 's'} remain.`
+                    : item.id === 'rusty-revolver' ? used ? 'The single chamber is empty.' : 'One chamber holds a bullet.'
+                      : item.description;
                 const weapon = isWeaponItem(item.id);
                 const armor = isArmorItem(item.id);
                 const equipped = weapon ? game.equippedWeapon === item.id : armor && game.equippedArmor === item.id;
-                const passiveEffect = item.id === 'keepers-tome' ? equipmentEffectText(item.id) : undefined;
+                const passiveEffect = ['keepers-tome', 'family-seal-ring'].includes(item.id) ? equipmentEffectText(item.id) : undefined;
                 const chargeText = item.id.endsWith('-potion')
                   ? charges === 0 ? 'Empty vial' : `${charges ?? 1} sealed dose${(charges ?? 1) === 1 ? '' : 's'}`
                   : item.id === 'matchbox' ? `${charges ?? 7} matches remain`
-                    : item.id === 'rusty-revolver' ? `${charges ?? 1} round${charges === 1 ? '' : 's'} remain` : '';
+                    : item.id === 'brass-key' ? `${charges ?? 1} key${charges === 1 ? '' : 's'} remain` : '';
                 return <section className="inventory-inspect" aria-live="polite">
                   <ItemArt id={item.id} className="inventory-inspect-art" />
                   <div className="inventory-inspect-copy">

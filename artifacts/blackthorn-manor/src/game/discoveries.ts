@@ -1,8 +1,8 @@
 import { getItem, getRoom, getChoicePrimaryOutcome, type GameState, type PendingDiscovery } from "./engine";
 import { reconcileExpansionJournal } from "./expansion-journal";
 import { cluePresentationKind, isRetiredMemorandaEntry } from "./memoranda-policy";
-import { isPotionItemId } from "./potion-drops";
 import { getFamilyFragmentMemorandaId } from "./memoranda-content";
+import { isConsumableItem } from "./item-roles";
 
 /** Add a visible Memoranda entry to the unread state without changing its content. */
 export function markMemorandaEntryUnread(state: GameState, entryId: string): GameState {
@@ -19,7 +19,7 @@ export function stageDiscoveries(previous: GameState, next: GameState, dialog?: 
   const deferredItems = new Set<string>();
   const deferredClues = new Set<string>();
   const deferredJournal = new Set<string>();
-  const deferredPotionCharges = new Map<string, number>();
+  const deferredConsumableCharges = new Map<string, number>();
   let deferredScore = 0;
   const queue = [dialog, ...(dialog.following ?? [])].map(entry => {
     const reward = { ...entry, following: undefined };
@@ -29,15 +29,16 @@ export function stageDiscoveries(previous: GameState, next: GameState, dialog?: 
       reward.rewardScore = entry.rewardScore ?? (entry.itemId === "blackthorn-dagger" ? 150 : 100);
       deferredScore += reward.rewardScore;
     }
-    if (entry.kind === "item" && entry.itemId && entry.itemQuantity && isPotionItemId(entry.itemId)) {
+    if (entry.kind === "item" && entry.itemId && isConsumableItem(entry.itemId)) {
       const previousQuantity = previous.inventory.includes(entry.itemId)
-        ? previous.itemCharges[entry.itemId] ?? 1
+        ? previous.itemCharges[entry.itemId] ?? (entry.itemId === "matchbox" ? 7 : 1)
         : 0;
       const nextQuantity = next.inventory.includes(entry.itemId)
-        ? next.itemCharges[entry.itemId] ?? 1
+        ? next.itemCharges[entry.itemId] ?? (entry.itemId === "matchbox" ? 7 : 1)
         : 0;
       if (nextQuantity > previousQuantity) {
-        deferredPotionCharges.set(entry.itemId, previousQuantity);
+        deferredConsumableCharges.set(entry.itemId, previousQuantity);
+        reward.itemQuantity ??= nextQuantity - previousQuantity;
         if (previous.inventory.includes(entry.itemId)) reward.rewardScore = 0;
       }
     }
@@ -67,7 +68,7 @@ export function stageDiscoveries(previous: GameState, next: GameState, dialog?: 
     if (reward.completesChoiceId && !previous.discoveries.includes(reward.completesChoiceId)) deferredChoices.add(reward.completesChoiceId);
   }
   const itemCharges = { ...next.itemCharges };
-  for (const [itemId, quantity] of deferredPotionCharges) itemCharges[itemId] = quantity;
+  for (const [itemId, quantity] of deferredConsumableCharges) itemCharges[itemId] = quantity;
   const [first, ...following] = queue;
   return {
     ...next,
@@ -106,11 +107,14 @@ export function acceptDiscovery(state: GameState): GameState {
       : undefined;
   const requiredItem = dialog.completesChoiceId
     ? getRoom(state.roomId)?.choices.find(choice => choice.id === dialog.completesChoiceId)?.requires : undefined;
+  const itemChargeAward = dialog.itemId && isConsumableItem(dialog.itemId)
+    ? dialog.itemQuantity ?? (dialog.itemId === "matchbox" ? 7 : 1) : dialog.itemQuantity;
   const accepted = reconcileExpansionJournal({
     ...state,
     inventory: newItem ? [...state.inventory, newItem] : state.inventory,
-    itemCharges: dialog.kind === "item" && dialog.itemId && dialog.itemQuantity
-      ? { ...state.itemCharges, [dialog.itemId]: (state.inventory.includes(dialog.itemId) ? state.itemCharges[dialog.itemId] ?? 1 : 0) + dialog.itemQuantity }
+    itemCharges: dialog.kind === "item" && dialog.itemId && itemChargeAward
+      ? { ...state.itemCharges, [dialog.itemId]: (state.inventory.includes(dialog.itemId)
+        ? state.itemCharges[dialog.itemId] ?? (dialog.itemId === "matchbox" ? 7 : 1) : 0) + itemChargeAward }
       : state.itemCharges,
     clues: newClue ? [...state.clues, newClue] : state.clues,
     journalEntries: newClue && dialog.journalKey && dialog.journalEntry

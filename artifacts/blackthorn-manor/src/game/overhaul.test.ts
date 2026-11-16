@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { combatTurn, continueCombatDialogue, createGame, getDisplayItem, loadGame, saveGame, startCombat, submitScore, testLuck, usePotion, type GameState } from "./engine";
+import { canUseCombatItem, combatTurn, continueCombatDialogue, createGame, getDisplayItem, loadGame, saveGame, startCombat, submitScore, testLuck, usePotion, type GameState } from "./engine";
 import { LUCK_ENCOUNTERS, availableLuckEvents } from "./luck-events";
 import { combatDialogue, weaknessBonus } from "./combat-lore";
 import { acceptDiscovery, stageDiscoveries } from "./discoveries";
@@ -27,7 +27,8 @@ test("fixed potions identify on first use, apply exact effects, and cannot repea
     assert.ok(getDisplayItem(state, id)!.name.endsWith("Potion"));
     const next = usePotion(state, id);
     assert.equal(next[field], state[field] + delta);
-    assert.equal(next.itemCharges[id], 0);
+    assert.equal(next.inventory.includes(id), false);
+    assert.equal(next.itemCharges[id], undefined);
     assert.equal(next.identifiedPotions.includes(id), true);
     assert.notEqual(getDisplayItem(next, id)!.name, getDisplayItem(state, id)!.name);
     assert.equal(usePotion(next, id)[field], next[field]);
@@ -94,12 +95,35 @@ test("enemy dialogue thresholds fire once and human/demon thresholds stay distin
 test("item weaknesses add exactly one damage and matchbox use consumes a match", () => {
   assert.equal(weaknessBonus("shadow-hound", "lantern"), 1);
   for (const id of ["lantern", "matchbox"]) assert.equal(weaknessBonus("bat-swarm", id), 1);
+  assert.equal(weaknessBonus("hanging-lady", "silver-crucifix"), 1);
+  assert.equal(weaknessBonus("hanging-lady", "lantern"), 0);
+  assert.equal(weaknessBonus("lord-blackthorn", "silver-crucifix"), 0);
+  assert.equal(weaknessBonus("lord-blackthorn", "blackthorn-dagger"), 1);
+  assert.equal(weaknessBonus("lord-blackthorn", "family-seal-ring"), 0);
   const state = startCombat({ ...createGame("Test Heir"), inventory: ["rusty-revolver"] }, "butler");
   const next = random(0.99, () => combatTurn(state, "item", "rusty-revolver"));
   assert.equal(next.combat!.enemyStamina, state.combat!.enemyStamina - 7);
   const bats = startCombat({ ...createGame("Test Heir"), inventory: ["matchbox"] }, "bat-swarm");
   const burned = random(0.99, () => combatTurn(bats, "item", "matchbox"));
   assert.equal(burned.itemCharges.matchbox, 6);
+});
+test("Family Seal Ring is a carried passive that reduces Lord Blackthorn's damage and FEAR", () => {
+  const encounter = (ring: boolean) => startCombat({
+    ...createGame("Test Heir"),
+    skill: 0,
+    stamina: 20,
+    fear: 0,
+    inventory: ["blackthorn-dagger", ...(ring ? ["family-seal-ring"] : [])],
+  }, "lord-blackthorn");
+  const withRing = encounter(true);
+  assert.equal(canUseCombatItem(withRing, "family-seal-ring"), false);
+  const roll = [0.99, 0.99, 0.99, 0.99, 0.99, 0];
+  const protectedHit = random(roll, () => combatTurn(withRing, "attack"));
+  const unprotectedHit = random(roll, () => combatTurn(encounter(false), "attack"));
+  assert.equal(withRing.stamina - protectedHit.stamina, 1);
+  assert.equal(protectedHit.fear, 1);
+  assert.equal(encounter(false).stamina - unprotectedHit.stamina, 2);
+  assert.equal(unprotectedHit.fear, 2);
 });
 test("passive dodge avoids damage without spending Luck or extra clicks", () => {
   const state = startCombat(createGame("Test Heir"), "butler");

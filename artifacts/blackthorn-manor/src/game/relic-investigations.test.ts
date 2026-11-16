@@ -36,7 +36,8 @@ test("all three relic actions replace existing choices without new menus or inst
     assert.ok(getRoom(room)!.choices.some(choice => choice.id === entry.replaceChoiceId));
     const before = at(room, [...inventory]);
     const next = interact(before, entry.replaceChoiceId!);
-    assert.deepEqual(next.inventory, before.inventory);
+    assert.deepEqual(next.inventory, id === "master-bedroom-wardrobe" ? [] : before.inventory);
+    if (id === "master-bedroom-wardrobe") assert.ok(next.usedItems.includes("brass-key"));
     assert.equal(next.discoveries.includes(entry.replaceChoiceId!), false);
   }
 });
@@ -70,7 +71,8 @@ test("wardrobe retains the Brass Key lock; only accepting the Ring completes it"
   const locked = at("master-bedroom");
   assert.equal(investigate(locked, entry.id, "pocket"), locked);
   assert.ok(interact(locked, "bedroom-wardrobe").knownLockedChoices?.includes("bedroom-wardrobe"));
-  const before = at("master-bedroom", ["brass-key"]);
+  const before = interact(at("master-bedroom", ["brass-key"]), "bedroom-wardrobe");
+  assert.equal(before.inventory.includes("brass-key"), false);
   const note = investigate(before, entry.id, "case");
   assert.equal(note.discoveries.includes("bedroom-wardrobe"), false);
   const found = restore(investigate(note, entry.id, "pocket"));
@@ -80,7 +82,7 @@ test("wardrobe retains the Brass Key lock; only accepting the Ring completes it"
   assert.ok(taken.inventory.includes("family-seal-ring"));
   assert.ok(taken.discoveries.includes("bedroom-wardrobe"));
   assert.ok(taken.usedItems.includes("brass-key"));
-  assert.equal(taken.inventory.includes("brass-key"), true);
+  assert.equal(taken.inventory.includes("brass-key"), false);
   assert.equal(investigate(taken, entry.id, "pocket"), taken);
 });
 

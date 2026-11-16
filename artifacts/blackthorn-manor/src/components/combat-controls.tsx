@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Backpack, Pause, Play, Swords, Wind, X } from 'lucide-react';
 import { canUseCombatItem, getDisplayItem, getMonster, type GameState } from '@/game/engine';
 import { ItemArt } from '@/components/item-art';
-import { CONSUMABLE_ITEM_IDS, isWeaponItem } from '@/game/item-roles';
+import { isConsumableItem, isWeaponItem } from '@/game/item-roles';
 import './combat-controls.css';
 
 type Props = {
@@ -29,8 +29,8 @@ export function CombatControls({ game, running, guided, onAttack, onPause, onIte
   const started = combat.round > 0;
   const caseItems = game.inventory.filter(id => {
     if (isWeaponItem(id)) return true;
-    if ((CONSUMABLE_ITEM_IDS as readonly string[]).includes(id)) return canUseCombatItem(game, id);
-    return id === 'family-seal-ring' && canUseCombatItem(game, id);
+    if (isConsumableItem(id)) return canUseCombatItem(game, id);
+    return false;
   });
   const selectedId = selectedItemId && caseItems.includes(selectedItemId) ? selectedItemId : caseItems[0];
   const selectedItem = selectedId ? getDisplayItem(game, selectedId) : undefined;
@@ -99,7 +99,7 @@ export function CombatControls({ game, running, guided, onAttack, onPause, onIte
               if (!info) return null;
               const weapon = isWeaponItem(id);
               const equipped = weapon && game.equippedWeapon === id;
-              const charges = game.itemCharges[id];
+              const charges = isConsumableItem(id) ? game.itemCharges[id] ?? (id === 'matchbox' ? 7 : 1) : undefined;
               const spent = charges !== undefined && charges <= 0;
               const actionLabel = weapon ? equipped ? 'EQUIPPED' : 'EQUIP' : 'USE';
               return (
@@ -117,10 +117,12 @@ export function CombatControls({ game, running, guided, onAttack, onPause, onIte
                       onItem(id);
                     }
                   }}>
-                  <ItemArt id={id} className="cc-item-art" variant="icon" />
+                  <span className="cc-item-art-frame">
+                    <ItemArt id={id} className="cc-item-art" variant="icon" />
+                    {charges !== undefined && charges > 0 && <small className="cc-item-count">×{charges}</small>}
+                  </span>
                   <span className="cc-item-name">{info.name}</span>
                   {equipped && <small className="cc-item-equipped">EQUIPPED</small>}
-                  {charges !== undefined && <small className="cc-item-count">{spent ? 'EMPTY' : `×${charges}`}</small>}
                 </button>
               );
             })}

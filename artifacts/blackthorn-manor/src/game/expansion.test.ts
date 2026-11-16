@@ -151,7 +151,7 @@ test("legacy diary and Blackthorn Journal remain distinct items with separate ar
   assert.equal(iconForItem("blackthorn-journal"), "/images/blackthorn-journal.webp");
 });
 
-test("the lower compartment uses a saved lock dialog, requires an accepted Butler Key, and is not consumed", () => {
+test("the lower compartment consumes its Butler Key after unlocking", () => {
   let state = fresh("butlers-office");
   state = investigate(state, "butlers-office-key-panel", "lower-compartment");
   assert.equal(state.pendingDiscovery?.kind, "locked");
@@ -169,7 +169,7 @@ test("the lower compartment uses a saved lock dialog, requires an accepted Butle
   assert.equal(state.pendingDiscovery?.clueId, "torn-journal-page-i");
   state = acceptAll(reload(state));
   assert.equal(state.TornJournalPageICollected, true);
-  assert.equal(state.inventory.includes("butler-key"), true);
+  assert.equal(state.inventory.includes("butler-key"), false);
   assert.ok(state.usedItems.includes("butler-key"));
   assert.ok(state.discoveries.includes("office-key-panel"));
 });

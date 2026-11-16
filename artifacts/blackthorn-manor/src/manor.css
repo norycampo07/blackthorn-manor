@@ -257,10 +257,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 .inventory-snapshot-tile img { width:34px; height:34px; object-fit:contain; filter:drop-shadow(0 3px 3px #0009); }
 .inventory-snapshot-tile .item-art-placeholder { width:34px; height:34px; display:grid; place-items:center; }
 .inventory-snapshot-tile .item-art-placeholder svg { width:19px; }
-.inventory-snapshot-tile > span:not(.item-art-placeholder) { width:100%; overflow:hidden; font:7px/1.1 var(--type); text-align:center; text-overflow:ellipsis; white-space:nowrap; }
-.inventory-new-badge,.inventory-charge-badge { position:absolute; z-index:1; color:#e0c580; font:7px var(--type); letter-spacing:.04em; }
+.inventory-snapshot-tile > span:not(.inventory-art-frame):not(.item-art-placeholder) { width:100%; overflow:hidden; font:7px/1.1 var(--type); text-align:center; text-overflow:ellipsis; white-space:nowrap; }
+.inventory-art-frame { position:relative; width:52px; height:51px; flex:0 0 51px; display:grid; place-items:center; }
+.snapshot-art-frame { width:34px; height:34px; flex-basis:34px; }
+.inventory-new-badge,.inventory-charge-badge { position:absolute; z-index:1; letter-spacing:.04em; }
+.inventory-new-badge { color:#e0c580; font:7px var(--type); }
 .inventory-new-badge { top:2px; right:3px; }
-.inventory-charge-badge { right:3px; bottom:3px; color:#d7c7a8; }
+.inventory-charge-badge { right:0; bottom:0; min-width:18px; padding:3px 4px 2px; border:1px solid #d3b96d; border-radius:9px; background:#16130fee; box-shadow:0 1px 4px #000b; color:#fff0b4; font:8px/1 var(--type); text-align:center; text-shadow:0 1px 2px #000; }
 .inventory-tile-new { animation:inventory-acquired 2.6s ease-in-out infinite; }
 @keyframes inventory-acquired { 0%,100% { box-shadow:0 0 0 #e2b65900; } 50% { box-shadow:inset 0 0 14px #e2b65938,0 0 9px #e2b6592f; } }
 .inventory-snapshot-empty { margin-top:8px; }

@@ -6,7 +6,9 @@ import { EXPANSION_INVESTIGATIONS } from "./expansion-investigations";
 import { ITEM_LOCK_MESSAGES } from "./content";
 import { isRetiredMemorandaEntry } from "./memoranda-policy";
 import { AUTHORED_INVESTIGATION_NOTES_BY_CLUE } from "./memoranda-content";
-import { isPotionItemId } from "./potion-drops";
+import {
+  ONE_USE_KEY_ITEM_IDS, consumeItemUse, hasUsableItem, isConsumableItem,
+} from "./item-roles";
 
 export type JournalEntry = {
   title: string;
@@ -167,11 +169,18 @@ export function investigationsForRoom(roomId: string): InvestigationScene[] {
   return INVESTIGATIONS.filter(scene => scene.roomId === roomId);
 }
 
+export function investigationUnlockFlag(sceneId: string): string {
+  return `investigation-opened:${sceneId}`;
+}
+
 export function hotspotAvailable(state: GameState, scene: InvestigationScene, hotspot: InvestigationHotspot): boolean {
   const discovered = state.investigationProgress?.[scene.id] ?? [];
   const requiredItem = roomById(scene.roomId)?.choices.find(choice => choice.id === scene.replaceChoiceId)?.requires;
+  const unlockedWithItem = !requiredItem
+    || state.inventory.includes(requiredItem)
+    || Boolean(state.roomEventFlags?.includes(investigationUnlockFlag(scene.id)));
   return state.phase === "playing" && state.roomId === scene.roomId
-    && (!requiredItem || state.inventory.includes(requiredItem))
+    && unlockedWithItem
     && (hotspot.requires ?? []).every(id => discovered.includes(id));
 }
 
@@ -225,16 +234,16 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
   const scene = INVESTIGATIONS.find(entry => entry.id === sceneId);
   const hotspot = scene?.hotspots.find(entry => entry.id === hotspotId);
   if (!scene || !hotspot || !hotspotAvailable(state, scene, hotspot) || !interactionReady(state, scene, hotspot) || state.pendingDiscovery) return state;
-  if (hotspot.requiredItem && !state.inventory.includes(hotspot.requiredItem)) {
+  const progress = state.investigationProgress?.[sceneId] ?? [];
+  if (progress.includes(hotspotId)) return state;
+  if (hotspot.requiredItem && !hasUsableItem(state.inventory, state.itemCharges, hotspot.requiredItem)) {
     return { ...state, pendingDiscovery: {
       kind: "locked", title: `THE ${hotspot.requiredItem.replace(/-/g, " ").toUpperCase()} IS NEEDED`,
       story: ITEM_LOCK_MESSAGES[hotspot.requiredItem] ?? "The fitting is locked. Something is missing.",
       investigationId: sceneId,
     } };
   }
-  const progress = state.investigationProgress?.[sceneId] ?? [];
   const nextProgress = [...progress, hotspotId];
-  if (progress.includes(hotspotId)) return state;
   const journalKey = `${sceneId}:${hotspotId}`;
   const fragment = hotspot.journal?.category === "Family Fragments";
   const journalEntry = hotspot.journal
@@ -243,25 +252,27 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
   // Retired evidence still appears in the live investigation reading; it is not saved as a permanent Memoranda entry.
   const savedJournalEntry = journalEntry && !isRetiredMemorandaEntry(journalEntry) ? journalEntry : undefined;
   const newItem = Boolean(hotspot.itemId && !state.inventory.includes(hotspot.itemId));
-  const potionQuantity = hotspot.itemId && hotspot.itemQuantity && isPotionItemId(hotspot.itemId)
-    ? hotspot.itemQuantity : 0;
-  const hasItemReward = newItem || potionQuantity > 0;
+  const itemQuantity = hotspot.itemId && isConsumableItem(hotspot.itemId)
+    ? hotspot.itemQuantity ?? (hotspot.itemId === "matchbox" ? 7 : 1) : 0;
+  const hasItemReward = newItem || itemQuantity > 0;
   const newFragment = hotspot.clueId && !state.clues.includes(hotspot.clueId);
   const newJournalEntry = Boolean(
     savedJournalEntry && !state.journalEntries?.[journalKey] && !newFragment,
   );
   const requiredItem = roomById(scene.roomId)?.choices.find(choice => choice.id === scene.replaceChoiceId)?.requires;
   const completesChoiceId = hotspot.completesChoiceId;
-  const next: GameState = {
+  let next: GameState = {
     ...state,
     investigationProgress: {
       ...(state.investigationProgress ?? {}),
       [sceneId]: nextProgress,
     },
     inventory: newItem && hotspot.itemId ? [...state.inventory, hotspot.itemId] : state.inventory,
-    itemCharges: potionQuantity && hotspot.itemId ? {
+    itemCharges: itemQuantity && hotspot.itemId ? {
       ...state.itemCharges,
-      [hotspot.itemId]: (state.inventory.includes(hotspot.itemId) ? state.itemCharges[hotspot.itemId] ?? 1 : 0) + potionQuantity,
+      [hotspot.itemId]: (state.inventory.includes(hotspot.itemId)
+        ? state.itemCharges[hotspot.itemId] ?? (hotspot.itemId === "matchbox" ? 7 : 1)
+        : 0) + itemQuantity,
     } : state.itemCharges,
     clues: newFragment ? [...state.clues, hotspot.clueId!] : state.clues,
     score: state.score + (hotspot.itemId && !state.inventory.includes(hotspot.itemId) ? hotspot.itemScore ?? 0 : 0),
@@ -272,10 +283,14 @@ export function investigate(state: GameState, sceneId: string, hotspotId: string
       : state.journalEntries,
     lastEvent: undefined,
   };
+  const usedItem = hotspot.requiredItem;
+  if (usedItem && (isConsumableItem(usedItem) || (ONE_USE_KEY_ITEM_IDS as readonly string[]).includes(usedItem))) {
+    next = consumeItemUse(next, usedItem);
+  }
   const rewards: NonNullable<GameState["pendingDiscovery"]>[] = [];
   if (hasItemReward && hotspot.itemId) rewards.push({
     kind: "item", title: "ITEM FOUND", itemId: hotspot.itemId,
-    itemQuantity: potionQuantity || undefined,
+    itemQuantity: itemQuantity || undefined,
     rewardScore: newItem ? hotspot.itemScore ?? 0 : 0,
     story: hotspot.itemStory ?? (fragment ? hotspot.journal!.text : `You discover the ${hotspot.tooltip}.`),
     investigationId: sceneId, completesChoiceId,

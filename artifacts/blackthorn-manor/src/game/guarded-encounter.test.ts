@@ -73,6 +73,7 @@ test('victory awards the original Narrow Way outcome and the existing score exac
   assert.equal(next.pendingEncounter, undefined);
   assert.equal(next.score - previous.score, 100);
   assert.equal(next.lastEvent?.message, 'The passage opens into a chamber that has no door above.');
+  assert.equal(next.inventory.includes('rope'), false);
   const staged = stageDiscoveries(previous, next, {
     kind: 'discovery', clueId: 'narrow-way', title: 'Narrow Way',
     story: next.lastEvent!.message,
@@ -117,6 +118,7 @@ test('fleeing grants no fragment and leaves the guard encounter retryable', () =
   const previous = bats();
   const escaped = fixed(() => combatTurn(previous, 'flee'));
   assert.equal(escaped.phase, 'playing');
+  assert.equal(escaped.inventory.includes('rope'), true);
   assert.ok(!escaped.clues.includes('narrow-way'));
   assert.ok(!escaped.discoveries.includes('tunnel-crack'));
   const retry = fixed(() => interact(escaped, 'tunnel-crack'));

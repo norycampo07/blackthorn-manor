@@ -30,7 +30,7 @@ export function weaknessBonus(monster: string, item: string) {
   const weaknesses: Record<string, string[]> = {
     "shadow-hound": ["lantern"], "bat-swarm": ["lantern", "matchbox"],
     "hanging-lady": ["silver-crucifix"], butler: ["rusty-revolver"],
-    "lord-blackthorn": ["clear-potion", "silver-crucifix", "family-seal-ring"],
+    "lord-blackthorn": ["clear-potion", "blackthorn-dagger"],
   };
   return weaknesses[monster]?.includes(item) ? 1 : 0;
 }

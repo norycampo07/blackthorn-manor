@@ -157,10 +157,25 @@ test("key is queued and only collected and scored on acceptance, including when 
   const after = acceptDiscovery(found);
   assert.equal(after.score, before.score + 100);
   assert.equal(after.inventory.filter(id => id === "brass-key").length, 1);
+  assert.equal(after.itemCharges["brass-key"], 1);
   assert.equal(investigate(after, scene.id, "key"), after);
   const alreadyOwned = investigate({ ...before, inventory: ["brass-key"] }, scene.id, "key");
   assert.equal(alreadyOwned.inventory.length, 1);
   assert.ok(alreadyOwned.investigationProgress?.[scene.id].includes("key"));
+  const stacked = acceptDiscovery(alreadyOwned);
+  assert.equal(stacked.itemCharges["brass-key"], 2);
+  assert.equal(stacked.score, before.score);
+});
+test("the Library and Servant Corridor keys stack, then each lock consumes one", () => {
+  let state = acceptDiscovery(investigate(library(), scene.id, "key"));
+  state = interact({ ...state, roomId: "servant-corridor" }, "corridor-panel");
+  assert.equal(state.itemCharges["brass-key"], 2);
+  state = interact({ ...state, roomId: "master-bedroom" }, "bedroom-wardrobe");
+  assert.ok(state.inventory.includes("brass-key"));
+  assert.equal(state.itemCharges["brass-key"], 1);
+  state = interact({ ...state, roomId: "nursery", discoveries: [] }, "nursery-music");
+  assert.equal(state.inventory.includes("brass-key"), false);
+  assert.equal(state.itemCharges["brass-key"], undefined);
 });
 test("drawer and fragment persist through actual save/load without duplicate rewards", () => {
   let state = investigate(library(), scene.id, "drawer");
