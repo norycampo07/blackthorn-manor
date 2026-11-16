@@ -105,6 +105,10 @@ function Game() {
   const [investigation, setInvestigation] = useState<string | null>(null);
   const [mapOverflowPreviewOpen, setMapOverflowPreviewOpen] = useState(false);
   const [mapZoomActive, setMapZoomActive] = useState(false);
+  const inventorySnapshotClickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
+  }, []);
   const [collapsedMapGroups, setCollapsedMapGroups] = useState<Set<string>>(() => new Set());
   const [mapConnectorLayout, setMapConnectorLayout] = useState<MapConnectorLayout | null>(null);
   const miniMapRef = useRef<HTMLDivElement>(null);
@@ -376,20 +380,38 @@ function Game() {
   const performInventoryAction = (itemId: string) => {
     if (isPotionItemId(itemId)) {
       drinkPotion(itemId);
-      return;
+      return true;
     }
     if (isWeaponItem(itemId)) {
       equipInventoryItem('weapon', game?.equippedWeapon === itemId ? null : itemId);
-      return;
+      return true;
     }
     if (isArmorItem(itemId)) {
       equipInventoryItem('armor', game?.equippedArmor === itemId ? null : itemId);
+      return true;
     }
+    return false;
+  };
+  const scheduleInventorySnapshotOpen = (itemId?: string) => {
+    if (itemId) setInventorySelectionId(itemId);
+    if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
+    inventorySnapshotClickTimer.current = setTimeout(() => {
+      inventorySnapshotClickTimer.current = null;
+      openPanel('inventory');
+    }, 450);
+  };
+  const performInventorySnapshotAction = (itemId: string) => {
+    if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
+    inventorySnapshotClickTimer.current = null;
+    setInventorySelectionId(itemId);
+    if (!performInventoryAction(itemId)) openPanel('inventory');
   };
   const markGuidance = (patch: Partial<GuidanceState>) => {
     setGuidance(current => ({ ...current, ...patch }));
   };
   const openPanel = (next: Panel, linkedEntryIds: string[] = []) => {
+    if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
+    inventorySnapshotClickTimer.current = null;
     if (transitionLocked.current || (next === 'map' && game?.roomId === 'mysterious-room')) return;
     if (next === 'map') markGuidance({ mapOpened: true });
     if (panel === 'inventory' && next !== 'inventory' && game?.pocketsNewItemIds?.length) {
@@ -1126,9 +1148,14 @@ Whatever secrets remain within are lost forever.`,
                   : 'No weapon is currently equipped.'}
                 data-testid="inventory-equipped-weapon"
                 onClick={() => {
-                if (game.equippedWeapon) setInventorySelectionId(game.equippedWeapon);
-                openPanel('inventory');
-              }} aria-label={`Equipped weapon: ${game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}`}>
+                if (game.equippedWeapon) scheduleInventorySnapshotOpen(game.equippedWeapon);
+                else openPanel('inventory');
+              }}
+                onDoubleClick={() => {
+                  if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
+                  inventorySnapshotClickTimer.current = null;
+                  if (game.equippedWeapon) equipInventoryItem('weapon', null);
+                }} aria-label={`Equipped weapon: ${game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}`}>
                 {game.equippedWeapon ? <ItemArt id={game.equippedWeapon} variant="icon" /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
                 <span><small>WEAPON</small></span>
               </button>
@@ -1138,9 +1165,14 @@ Whatever secrets remain within are lost forever.`,
                   : 'No armor is currently equipped.'}
                 data-testid="inventory-equipped-armor"
                 onClick={() => {
-                if (game.equippedArmor) setInventorySelectionId(game.equippedArmor);
-                openPanel('inventory');
-              }} aria-label={`Equipped armor: ${game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'None'}`}>
+                if (game.equippedArmor) scheduleInventorySnapshotOpen(game.equippedArmor);
+                else openPanel('inventory');
+              }}
+                onDoubleClick={() => {
+                  if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
+                  inventorySnapshotClickTimer.current = null;
+                  if (game.equippedArmor) equipInventoryItem('armor', null);
+                }} aria-label={`Equipped armor: ${game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'None'}`}>
                 {game.equippedArmor ? <ItemArt id={game.equippedArmor} variant="icon" /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
                 <span><small>ARMOR</small></span>
               </button>
@@ -1156,8 +1188,8 @@ Whatever secrets remain within are lost forever.`,
                   ? game.itemCharges[item.id] ?? (item.id === 'matchbox' ? 7 : 1) : undefined;
                 return <button type="button" key={item.id} className="inventory-snapshot-tile"
                   title={item.name}
-                  onClick={() => { setInventorySelectionId(item.id); openPanel('inventory'); }}
-                  onDoubleClick={() => performInventoryAction(item.id)}
+                  onClick={() => scheduleInventorySnapshotOpen(item.id)}
+                  onDoubleClick={() => performInventorySnapshotAction(item.id)}
                   aria-label={`${item.name}${charges !== undefined ? `, ${charges} charges` : ''}`}
                   data-testid={`inventory-snapshot-item-${item.id}`}>
                   <span className="inventory-art-frame snapshot-art-frame">
@@ -1167,7 +1199,7 @@ Whatever secrets remain within are lost forever.`,
                 </button>;
               })}
             </div>
-            <button type="button" className={`rail-navigation-link inventory-full-link ${game.pocketsNewItemIds?.length ? 'inventory-full-link-unread rail-navigation-link-unread' : ''}`}
+            <button type="button" className={`rail-navigation-link inventory-full-link ${game.pocketsNewItemIds?.length ? 'rail-navigation-link-unread' : ''}`}
               aria-label={game.pocketsNewItemIds?.length ? 'View Full Inventory — new items' : 'View Full Inventory'}
               data-testid="button-view-full-inventory"
               onClick={() => openPanel('inventory')}>View Full Inventory →</button>
@@ -1206,7 +1238,8 @@ Whatever secrets remain within are lost forever.`,
               <button type="button" disabled={!game.equippedWeapon}
                 className={`inventory-equipment-slot ${game.equippedWeapon ? '' : 'is-empty'}`}
                 data-tooltip={game.equippedWeapon ? equipmentEffectText(game.equippedWeapon, game.itemCharges[game.equippedWeapon]) : 'No weapon is currently equipped.'}
-                onClick={() => game.equippedWeapon && setInventorySelectionId(game.equippedWeapon)}>
+                onClick={() => game.equippedWeapon && setInventorySelectionId(game.equippedWeapon)}
+                onDoubleClick={() => game.equippedWeapon && equipInventoryItem('weapon', null)}>
                 {game.equippedWeapon ? <ItemArt id={game.equippedWeapon} variant="icon" /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
                 <span><small className="inventory-slot-label">EQUIPPED WEAPON</small>
                   <b>{game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}</b></span>
@@ -1214,7 +1247,8 @@ Whatever secrets remain within are lost forever.`,
               <button type="button" disabled={!game.equippedArmor}
                 className={`inventory-equipment-slot ${game.equippedArmor ? '' : 'is-empty'}`}
                 data-tooltip={game.equippedArmor ? equipmentEffectText(game.equippedArmor) : 'No armor is currently equipped.'}
-                onClick={() => game.equippedArmor && setInventorySelectionId(game.equippedArmor)}>
+                onClick={() => game.equippedArmor && setInventorySelectionId(game.equippedArmor)}
+                onDoubleClick={() => game.equippedArmor && equipInventoryItem('armor', null)}>
                 {game.equippedArmor ? <ItemArt id={game.equippedArmor} variant="icon" /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
                 <span><small className="inventory-slot-label">EQUIPPED ARMOR</small>
                   <b>{game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'Unequipped'}</b></span>

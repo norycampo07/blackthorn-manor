@@ -161,13 +161,17 @@ export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, reve
 
   const fadeGlow = () => setGlowingIds([]);
   return <section className="current-leads" data-suspended={suspended || undefined}
+    data-empty={!displayed.length && !outgoing.length || undefined}
     aria-label="Current Leads" data-testid="current-leads"
     onPointerEnter={event => { if (event.pointerType === 'mouse') fadeGlow(); }}
     onClick={fadeGlow}
     onFocusCapture={fadeGlow}>
     <h2 className="side-heading">CURRENT LEADS</h2>
     <div className="current-lead-backdrop">
-      <div ref={listRef} className="current-lead-list">
+      <div ref={listRef} className="current-lead-list"
+        style={outgoing.length
+          ? { minHeight: `${Math.max(...outgoing.map(entry => entry.top + entry.height))}px` }
+          : undefined}>
         {!displayed.length && <p className="current-lead-empty"><span aria-hidden="true">└</span><span>No current leads</span></p>}
         {displayed.map((lead, index) => <button type="button" key={lead.id}
           className={`current-lead ${leaving.includes(lead.id) ? 'lead-leaving' : ''} ${fading.includes(lead.id) ? 'lead-completion-fading' : ''} ${arriving.includes(lead.id) ? 'lead-arriving' : ''}`}

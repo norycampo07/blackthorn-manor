@@ -11,30 +11,35 @@
 .current-lead-backdrop {
   box-sizing: border-box;
   display: flex;
-  height: calc(3 * var(--lead-entry-height) + 36px);
+  height: auto;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
   overflow: hidden;
-  padding: 8px 9px 6px;
+  padding: 6px 9px 5px;
   background:
     radial-gradient(ellipse at 48% 43%, rgba(55, 50, 42, .34), rgba(26, 24, 21, .2) 74%, rgba(14, 13, 11, .22)),
     repeating-linear-gradient(93deg, transparent 0 23px, rgba(205, 195, 172, .014) 23px 24px),
     linear-gradient(128deg, rgba(47, 43, 36, .5), rgba(32, 29, 25, .38));
 }
-.current-leads > h2 { margin: 0 0 9px; font-weight: 400; }
+.current-leads > h2 { margin: 0 0 6px; font-weight: 400; }
 .current-lead-list {
   position: relative;
   display: flex;
   flex: 0 0 auto;
-  height: calc(3 * var(--lead-entry-height) + 4px);
+  height: auto;
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
 }
+.current-leads[data-empty="true"] .current-lead-backdrop {
+  gap: 2px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
 .current-lead-review {
   align-self: flex-end;
   flex: 0 0 auto;
-  margin: auto 0 0;
+  margin: 0 0 0 auto;
 }
 .current-lead-empty {
   display: grid;
