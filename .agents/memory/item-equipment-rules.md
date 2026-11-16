@@ -10,7 +10,9 @@ description: Approved distinctions between active combat items, equipped armor, 
 - Inventory is an art-first snapshot: show equipped slots and a compact item-art grid in the room rail, with the full inventory in a larger grid. Do not use a text-only item list.
 - The Attaché Case is an art-first combat-action grid inside the Battle Scene action panel, opened from Item; do not replace it with a list or a separate modal.
 - Keep atmospheric item illustrations separate from transparent recognition icons. Use illustrations for acquisition, examination, and detail views; use icons for inventory/equipment grids and the Attaché Case. If an icon is not supplied, fall back to the item's illustration.
+- Family Seal Ring is a carried passive Relic: reduce Lord Blackthorn's damage and FEAR by 1; it is never equipped or shown in the Attaché Case.
+- Brass Keys stack from separate sources and one charge is spent per lock action. Lantern and Matchbox retain combat access; preserve their target-specific effects, with Matchbox charges consumed on use.
 
-**Why:** The user explicitly approved distinct atmospheric and recognition artwork roles, and clarified that approved mockups are the intended UI.
+**Why:** The user approved the item-art presentation and explicitly clarified the Family Seal Ring, Brass Key stacking, and Lantern/Matchbox behavior.
 
-**How to apply:** Keep item category, equipped state, carried passive effect, and active combat use distinct; use the item artwork and grid layout as the primary Inventory and Attaché Case presentation.
+**How to apply:** Keep item category, equipped state, carried passive effect, and active combat use distinct; preserve the confirmed item effects and use artwork-first grids for the Inventory and Attaché Case.

@@ -117,6 +117,10 @@ test("Family Seal Ring is a carried passive that reduces Lord Blackthorn's damag
   }, "lord-blackthorn");
   const withRing = encounter(true);
   assert.equal(canUseCombatItem(withRing, "family-seal-ring"), false);
+  assert.equal(canUseCombatItem(startCombat({
+    ...createGame("Kitchen Heir"),
+    inventory: ["kitchen-knife"],
+  }, "watcher"), "kitchen-knife"), true);
   const roll = [0.99, 0.99, 0.99, 0.99, 0.99, 0];
   const protectedHit = random(roll, () => combatTurn(withRing, "attack"));
   const unprotectedHit = random(roll, () => combatTurn(encounter(false), "attack"));

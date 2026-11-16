@@ -73,6 +73,8 @@ test("wardrobe retains the Brass Key lock; only accepting the Ring completes it"
   assert.ok(interact(locked, "bedroom-wardrobe").knownLockedChoices?.includes("bedroom-wardrobe"));
   const before = interact(at("master-bedroom", ["brass-key"]), "bedroom-wardrobe");
   assert.equal(before.inventory.includes("brass-key"), false);
+  assert.equal(hotspotAvailable(before, entry, entry.hotspots.find(hotspot => hotspot.id === "case")!), true);
+  assert.equal(interact(before, "bedroom-wardrobe").pendingDiscovery, undefined);
   const note = investigate(before, entry.id, "case");
   assert.equal(note.discoveries.includes("bedroom-wardrobe"), false);
   const found = restore(investigate(note, entry.id, "pocket"));
