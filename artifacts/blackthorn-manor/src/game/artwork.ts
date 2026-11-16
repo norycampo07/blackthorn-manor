@@ -76,6 +76,10 @@ export const ARTWORK = {
     "skull-ring": "/images/skull-ring.webp",
     "true-eye": "/images/true-eye.webp",
   } satisfies Record<string, string>,
+  itemIcons: {
+    "blackthorn-dagger": "/images/icon-blackthorn-dagger.webp",
+    "keepers-tome": "/images/icon-keepers-tome.webp",
+  } satisfies Record<string, string>,
   endings: {
     true: "/images/true-ending.webp",
   } satisfies Record<string, string>,
@@ -105,6 +109,8 @@ export const artForEncounter = (id: string) => ({
   "shadow-hound": "/images/encounter-shadow-hound.webp",
 }[id] ?? artForMonster(id));
 export const artForItem = (id: string) => ARTWORK.items[id as keyof typeof ARTWORK.items];
+export const iconForItem = (id: string) =>
+  ARTWORK.itemIcons[id as keyof typeof ARTWORK.itemIcons] ?? artForItem(id);
 export const artForEnding = (id: string) => ARTWORK.endings[id as keyof typeof ARTWORK.endings];
 
 // Coordinates are percentages of the full illustration, not of a cropped viewport.

@@ -1110,7 +1110,7 @@ Whatever secrets remain within are lost forever.`,
                 if (game.equippedWeapon) setInventorySelectionId(game.equippedWeapon);
                 openPanel('inventory');
               }} aria-label={`Equipped weapon: ${game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}`}>
-                {game.equippedWeapon ? <ItemArt id={game.equippedWeapon} /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
+                {game.equippedWeapon ? <ItemArt id={game.equippedWeapon} variant="icon" /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
                 <span><small>WEAPON</small><b>{game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}</b></span>
               </button>
               <button type="button" className="inventory-snapshot-slot"
@@ -1119,7 +1119,7 @@ Whatever secrets remain within are lost forever.`,
                 if (game.equippedArmor) setInventorySelectionId(game.equippedArmor);
                 openPanel('inventory');
               }} aria-label={`Equipped armor: ${game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'None'}`}>
-                {game.equippedArmor ? <ItemArt id={game.equippedArmor} /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
+                {game.equippedArmor ? <ItemArt id={game.equippedArmor} variant="icon" /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
                 <span><small>ARMOR</small><b>{game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'Unequipped'}</b></span>
               </button>
             </div>
@@ -1130,7 +1130,7 @@ Whatever secrets remain within are lost forever.`,
                 return <button type="button" key={item.id} className={`inventory-snapshot-tile ${isNew ? 'inventory-tile-new' : ''}`}
                   onClick={() => { setInventorySelectionId(item.id); openPanel('inventory'); }}
                   aria-label={`${item.name}${charges !== undefined ? `, ${charges} charges` : ''}${isNew ? ', new item' : ''}`}>
-                  <ItemArt id={item.id} />
+                  <ItemArt id={item.id} variant="icon" />
                   <span>{item.name}</span>
                   {isNew && <small className="inventory-new-badge">NEW</small>}
                   {charges !== undefined && <small className="inventory-charge-badge">×{charges}</small>}
@@ -1176,14 +1176,14 @@ Whatever secrets remain within are lost forever.`,
               <button type="button" className="inventory-equipment-slot"
                 data-tooltip={game.equippedWeapon ? equipmentEffectText(game.equippedWeapon, game.itemCharges[game.equippedWeapon]) : 'No weapon is currently equipped.'}
                 onClick={() => game.equippedWeapon && setInventorySelectionId(game.equippedWeapon)}>
-                {game.equippedWeapon ? <ItemArt id={game.equippedWeapon} /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
+                {game.equippedWeapon ? <ItemArt id={game.equippedWeapon} variant="icon" /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
                 <span><small className="inventory-slot-label">EQUIPPED WEAPON</small>
                   <b>{game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}</b></span>
               </button>
               <button type="button" className="inventory-equipment-slot"
                 data-tooltip={game.equippedArmor ? equipmentEffectText(game.equippedArmor) : 'No armor is currently equipped.'}
                 onClick={() => game.equippedArmor && setInventorySelectionId(game.equippedArmor)}>
-                {game.equippedArmor ? <ItemArt id={game.equippedArmor} /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
+                {game.equippedArmor ? <ItemArt id={game.equippedArmor} variant="icon" /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
                 <span><small className="inventory-slot-label">EQUIPPED ARMOR</small>
                   <b>{game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'Unequipped'}</b></span>
               </button>
@@ -1200,7 +1200,7 @@ Whatever secrets remain within are lost forever.`,
                     onMouseEnter={() => setInventorySelectionId(item.id)}
                     onFocus={() => setInventorySelectionId(item.id)}
                     onClick={() => setInventorySelectionId(item.id)}>
-                    <ItemArt id={item.id} />
+                    <ItemArt id={item.id} variant="icon" />
                     <span className="inventory-tile-name">{item.name}</span>
                     {isNew && <small className="inventory-new-badge">NEW</small>}
                     {charges !== undefined && <small className="inventory-charge-badge">×{charges}</small>}
