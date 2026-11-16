@@ -82,7 +82,7 @@
 .isnap-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
+  gap: 3px;
 }
 
 .isnap-slot {
@@ -138,33 +138,19 @@
 
 .isnap-item-art {
   position: absolute;
-  top: 19%;
-  left: 19%;
-  width: 62%;
-  height: 55%;
+  top: 9%;
+  left: 9%;
+  width: 82%;
+  height: 82%;
   object-fit: contain;
   filter: drop-shadow(0 3px 4px #000d);
 }
 
-.isnap-item-name {
-  position: absolute;
-  right: 14%;
-  bottom: 19%;
-  left: 14%;
-  overflow: hidden;
-  color: #e8ddc2;
-  font: 8px 'DM Sans', sans-serif;
-  line-height: 1.1;
-  text-align: center;
-  text-overflow: ellipsis;
-  text-shadow: 0 1px 3px #000;
-  white-space: nowrap;
-}
-
 .isnap-quantity {
   position: absolute;
-  top: 20%;
-  right: 19%;
+  top: 12%;
+  right: 12%;
+  z-index: 1;
   color: #ead29b;
   font: 9px 'IBM Plex Mono', monospace;
   text-shadow: 0 1px 4px #000;
@@ -220,11 +206,7 @@
   }
 
   .isnap-grid {
-    gap: 5px;
-  }
-
-  .isnap-item-name {
-    font-size: 7px;
+    gap: 2px;
   }
 
   .isnap-equipment-slot {

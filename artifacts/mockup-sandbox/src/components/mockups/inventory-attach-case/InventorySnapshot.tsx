@@ -5,8 +5,8 @@ import './InventorySnapshot.css';
 const base = '/__mockup/images/inventory/';
 const slotFrame = `${base}inventory-snapshot-slot-border.png`;
 const items = [
-  { name: 'Blackthorn Dagger', image: 'blackthorn-dagger.webp', quantity: 1, detail: 'A silvered blade bearing the Blackthorn name.' },
-  { name: 'Keeper’s Tome', image: 'keepers-tome.webp', quantity: 1, detail: 'The Keeper’s records, bound in dark leather.' },
+  { name: 'Blackthorn Dagger', image: 'inventory-snapshot-blackthorn-dagger-icon.png', quantity: 1, detail: 'A silvered blade bearing the Blackthorn name.' },
+  { name: 'Keeper’s Tome', image: 'inventory-snapshot-keepers-tome-icon.png', quantity: 1, detail: 'The Keeper’s records, bound in dark leather.' },
   { name: 'Green Potion', image: 'green-potion.webp', quantity: 3, detail: 'Three doses of alchemical restoration.' },
 ];
 const slots = [...items, null, null, null, null, null];
@@ -71,7 +71,6 @@ export function InventorySnapshot() {
                 {item && (
                   <>
                     <img className="isnap-item-art" src={`${base}${item.image}`} alt="" />
-                    <span className="isnap-item-name">{item.name}</span>
                     {item.quantity > 1 && <span className="isnap-quantity">×{item.quantity}</span>}
                   </>
                 )}
