@@ -1,0 +1,239 @@
+.isnap-page {
+  padding: 16px;
+}
+
+.isnap-case {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.isnap-inner {
+  padding: 20px 18px 16px;
+}
+
+.isnap-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.isnap-section-label {
+  margin-bottom: 8px;
+}
+
+.isnap-equipment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.isnap-equipment-slot {
+  display: flex;
+  min-width: 0;
+  min-height: 72px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid rgba(130, 103, 60, .48);
+  background: rgba(12, 11, 9, .36);
+}
+
+.isnap-empty-frame {
+  position: relative;
+  flex: 0 0 54px;
+  width: 54px;
+  aspect-ratio: 1;
+  filter: brightness(.5);
+}
+
+.isnap-empty-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.isnap-equipment-slot small,
+.isnap-equipment-slot strong {
+  display: block;
+}
+
+.isnap-equipment-slot small {
+  color: #aa8b55;
+  font: 8px 'IBM Plex Mono', monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.isnap-equipment-slot strong {
+  margin-top: 4px;
+  color: #9d927d;
+  font: 11px 'IM Fell English SC', Georgia, serif;
+  line-height: 1.15;
+}
+
+.isnap-grid-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 8px;
+}
+
+.isnap-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.isnap-slot {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.isnap-slot:disabled {
+  cursor: default;
+}
+
+.isnap-slot-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.isnap-slot.is-empty .isnap-slot-frame {
+  filter: brightness(.5);
+}
+
+.isnap-slot.has-item:hover .isnap-slot-frame,
+.isnap-slot.has-item:focus-visible .isnap-slot-frame,
+.isnap-slot.has-item.is-selected .isnap-slot-frame {
+  filter: brightness(1.08);
+}
+
+.isnap-slot:focus-visible {
+  outline: none;
+}
+
+.isnap-slot.has-item:focus-visible::after,
+.isnap-slot.has-item.is-selected::after {
+  position: absolute;
+  inset: 8%;
+  border: 1px solid rgba(226, 193, 126, .88);
+  box-shadow: inset 0 0 14px rgba(221, 183, 106, .14);
+  content: '';
+  pointer-events: none;
+}
+
+.isnap-item-art {
+  position: absolute;
+  top: 19%;
+  left: 19%;
+  width: 62%;
+  height: 55%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px #000d);
+}
+
+.isnap-item-name {
+  position: absolute;
+  right: 14%;
+  bottom: 19%;
+  left: 14%;
+  overflow: hidden;
+  color: #e8ddc2;
+  font: 8px 'DM Sans', sans-serif;
+  line-height: 1.1;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+}
+
+.isnap-quantity {
+  position: absolute;
+  top: 20%;
+  right: 19%;
+  color: #ead29b;
+  font: 9px 'IBM Plex Mono', monospace;
+  text-shadow: 0 1px 4px #000;
+}
+
+.isnap-inspection-row {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.isnap-inspection-row .bt-inspect {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 51px;
+  font-size: 10px;
+}
+
+.isnap-inspection-row .bt-inspect strong {
+  font-size: 13px;
+}
+
+.bt-mock .isnap-full-link {
+  flex: 0 0 auto;
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+  color: #c19a59;
+  font: 9px 'IBM Plex Mono', monospace;
+  cursor: pointer;
+}
+
+.bt-mock .isnap-full-link:hover,
+.bt-mock .isnap-full-link:focus-visible {
+  color: #f0d99e;
+  outline: none;
+  text-decoration: underline;
+}
+
+.isnap-full-preview {
+  margin-top: 8px;
+}
+
+@media (max-width: 540px) {
+  .isnap-page {
+    padding: 12px;
+  }
+
+  .isnap-inner {
+    padding: 16px 12px 12px;
+  }
+
+  .isnap-grid {
+    gap: 5px;
+  }
+
+  .isnap-item-name {
+    font-size: 7px;
+  }
+
+  .isnap-equipment-slot {
+    gap: 5px;
+    padding: 5px;
+  }
+
+  .isnap-empty-frame {
+    flex-basis: 44px;
+    width: 44px;
+  }
+}
