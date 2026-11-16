@@ -1132,7 +1132,7 @@ Whatever secrets remain within are lost forever.`,
           <div className="side-section inventory-summary">
             <div className="side-heading"><span>INVENTORY ({items.length})</span></div>
             <div className="inventory-snapshot-equipment" aria-label="Equipped items">
-              <button type="button" className="inventory-snapshot-slot"
+              <button type="button" className={`inventory-snapshot-slot ${game.equippedWeapon ? '' : 'is-empty'}`}
                 data-tooltip={game.equippedWeapon
                   ? `${getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon)} · ${equipmentEffectText(game.equippedWeapon, game.itemCharges[game.equippedWeapon])}`
                   : 'No weapon is currently equipped.'}
@@ -1144,7 +1144,7 @@ Whatever secrets remain within are lost forever.`,
                 {game.equippedWeapon ? <ItemArt id={game.equippedWeapon} variant="icon" /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
                 <span><small>WEAPON</small></span>
               </button>
-              <button type="button" className="inventory-snapshot-slot"
+              <button type="button" className={`inventory-snapshot-slot ${game.equippedArmor ? '' : 'is-empty'}`}
                 data-tooltip={game.equippedArmor
                   ? `${getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor)} · ${equipmentEffectText(game.equippedArmor)}`
                   : 'No armor is currently equipped.'}
@@ -1216,14 +1216,16 @@ Whatever secrets remain within are lost forever.`,
             {mapDrawer.unmappedExits.map((exit, index) => <button key={exit.id} className="full-map-room" aria-label={`Enter unmapped passage ${index + 1}`} onClick={() => moveTo(exit.id)}><b>Unmapped passage</b><small>PASSAGE OPEN</small></button>)}
           </section>}</div> : panel === 'inventory' ? <div className="inventory-drawer">
             <section className="inventory-equipment" aria-label="Equipped items">
-              <button type="button" className="inventory-equipment-slot"
+              <button type="button" disabled={!game.equippedWeapon}
+                className={`inventory-equipment-slot ${game.equippedWeapon ? '' : 'is-empty'}`}
                 data-tooltip={game.equippedWeapon ? equipmentEffectText(game.equippedWeapon, game.itemCharges[game.equippedWeapon]) : 'No weapon is currently equipped.'}
                 onClick={() => game.equippedWeapon && setInventorySelectionId(game.equippedWeapon)}>
                 {game.equippedWeapon ? <ItemArt id={game.equippedWeapon} variant="icon" /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}
                 <span><small className="inventory-slot-label">EQUIPPED WEAPON</small>
                   <b>{game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}</b></span>
               </button>
-              <button type="button" className="inventory-equipment-slot"
+              <button type="button" disabled={!game.equippedArmor}
+                className={`inventory-equipment-slot ${game.equippedArmor ? '' : 'is-empty'}`}
                 data-tooltip={game.equippedArmor ? equipmentEffectText(game.equippedArmor) : 'No armor is currently equipped.'}
                 onClick={() => game.equippedArmor && setInventorySelectionId(game.equippedArmor)}>
                 {game.equippedArmor ? <ItemArt id={game.equippedArmor} variant="icon" /> : <span className="inventory-empty-art" aria-hidden="true">◇</span>}

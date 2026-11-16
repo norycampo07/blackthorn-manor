@@ -252,25 +252,33 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 }
 @media (prefers-reduced-motion:reduce) { .inventory-summary .inventory-full-link.inventory-full-link-unread { animation:none; } }
 .inventory-snapshot-equipment { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:10px; }
-.inventory-snapshot-slot { min-width:0; display:flex; align-items:center; gap:6px; padding:6px 5px; border:1px solid #a38b5c55; background:linear-gradient(135deg,#29251f,#201d19); color:#d3c7ae; text-align:left; cursor:pointer; }
+.inventory-snapshot-slot { min-width:0; min-height:60px; display:flex; align-items:center; gap:4px; padding:3px; border:1px solid #806d4a66; background:linear-gradient(135deg,#26221c,#1d1a16); color:#d3c7ae; text-align:left; cursor:pointer; }
 .inventory-snapshot-slot:hover,.inventory-snapshot-slot:focus-visible { border-color:#c3a976; outline:none; }
-.inventory-snapshot-slot img,.inventory-snapshot-slot .item-art-placeholder { width:30px; height:32px; flex:0 0 30px; object-fit:contain; color:#a28a59; }
-.inventory-snapshot-slot .item-art-placeholder svg { width:18px; }
+.inventory-snapshot-slot img,.inventory-snapshot-slot .item-art-placeholder { width:50px; height:50px; flex:0 0 50px; object-fit:contain; color:#a28a59; }
+.inventory-snapshot-slot .item-art-placeholder svg { width:24px; }
 .inventory-snapshot-slot > span:last-child { min-width:0; display:block; }
 .inventory-snapshot-slot small { color:#a28e65; font:6px var(--type); letter-spacing:.08em; }
-.inventory-snapshot-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(60px,auto)); gap:5px; margin-top:9px; }
-.inventory-snapshot-tile,.inventory-tile { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:5px 3px; border:1px solid #725c3b88; background:linear-gradient(145deg,#32291d,#1c1914 72%); color:#d7c9ac; cursor:pointer; }
-.inventory-snapshot-tile { min-height:60px; }
+.inventory-snapshot-slot.is-empty,.inventory-equipment-slot.is-empty { border-color:#51493b55; background:#191815; color:#777063; }
+.inventory-snapshot-slot.is-empty:hover,.inventory-snapshot-slot.is-empty:focus-visible,
+.inventory-equipment-slot.is-empty:hover,.inventory-equipment-slot.is-empty:focus-visible { border-color:#51493b55; background:#191815; box-shadow:none; }
+.inventory-snapshot-slot.is-empty .inventory-empty-art,.inventory-equipment-slot.is-empty .inventory-empty-art { opacity:.22; }
+.inventory-snapshot-slot.is-empty small,.inventory-equipment-slot.is-empty .inventory-slot-label,
+.inventory-equipment-slot.is-empty b { color:#726b5f; opacity:.68; }
+.inventory-snapshot-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(68px,auto)); gap:5px; margin-top:9px; }
+.inventory-snapshot-tile,.inventory-tile { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:3px 2px; border:1px solid #725c3b66; background:linear-gradient(145deg,#30281e,#1b1915 72%); color:#d7c9ac; cursor:pointer; }
+.inventory-snapshot-tile { min-height:68px; }
 .inventory-snapshot-empty-slot { color:#71654e; cursor:default; }
+.inventory-snapshot-empty-slot { border-color:#4a433655; background:#181715; box-shadow:none!important; transition:none; }
+.inventory-snapshot-empty-slot:hover,.inventory-snapshot-empty-slot:focus-visible { border-color:#4a433655; background:#181715; box-shadow:none!important; }
 .inventory-empty-art { width:30px; height:32px; display:grid; place-items:center; color:#625846; font:15px/1 var(--serif); }
-.inventory-snapshot-empty-slot .inventory-empty-art { width:34px; height:34px; font-size:21px; }
+.inventory-snapshot-empty-slot .inventory-empty-art { width:34px; height:34px; color:#777063; font-size:21px; opacity:.2; }
 .inventory-snapshot-tile:not(.inventory-snapshot-empty-slot):hover,.inventory-snapshot-tile:focus-visible,.inventory-tile:hover,.inventory-tile:focus-visible,.inventory-tile.is-selected { border-color:#d2ad6d; background:linear-gradient(145deg,#493820,#241e16); outline:none; }
 .inventory-snapshot-tile:focus-visible,.inventory-tile:focus-visible { box-shadow:0 0 0 2px #e7d4aa; }
-.inventory-snapshot-tile img { width:34px; height:34px; object-fit:contain; filter:drop-shadow(0 3px 3px #0009); }
-.inventory-snapshot-tile .item-art-placeholder { width:34px; height:34px; display:grid; place-items:center; }
-.inventory-snapshot-tile .item-art-placeholder svg { width:19px; }
-.inventory-art-frame { position:relative; width:52px; height:51px; flex:0 0 51px; display:grid; place-items:center; }
-.snapshot-art-frame { width:34px; height:34px; flex-basis:34px; }
+.inventory-snapshot-tile img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 3px 3px #0009); }
+.inventory-snapshot-tile .item-art-placeholder { width:100%; height:100%; display:grid; place-items:center; }
+.inventory-snapshot-tile .item-art-placeholder svg { width:30px; }
+.inventory-art-frame { position:relative; width:min(64px,100%); aspect-ratio:1; flex:0 0 auto; display:grid; place-items:center; }
+.snapshot-art-frame { width:min(60px,100%); }
 .inventory-new-badge,.inventory-charge-badge { position:absolute; z-index:1; letter-spacing:.04em; }
 .inventory-new-badge { color:#e0c580; font:7px var(--type); }
 .inventory-new-badge { top:2px; right:3px; }
@@ -280,19 +288,20 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 .inventory-snapshot-empty { margin-top:8px; }
 .inventory-drawer { padding-top:7px; }
 .inventory-equipment { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:12px 0; border-bottom:1px solid var(--line); }
-.inventory-equipment-slot { min-width:0; min-height:68px; display:flex; align-items:center; gap:9px; padding:8px; border:1px solid #a38b5c55; background:linear-gradient(135deg,#29251f,#201d19); color:inherit; text-align:left; cursor:pointer; }
+.inventory-equipment-slot { min-width:0; min-height:76px; display:flex; align-items:center; gap:7px; padding:5px; border:1px solid #806d4a66; background:linear-gradient(135deg,#29251f,#201d19); color:inherit; text-align:left; cursor:pointer; }
 .inventory-equipment-slot:hover,.inventory-equipment-slot:focus-visible { border-color:#c3a976; outline:none; }
 .inventory-equipment-slot:focus-visible { box-shadow:0 0 0 2px #c3a97666; }
-.inventory-equipment-slot > img,.inventory-equipment-slot > .item-art-placeholder { width:42px; height:46px; flex:0 0 42px; object-fit:contain; color:#a28a59; }
-.inventory-equipment-slot .item-art-placeholder svg { width:23px; }
+.inventory-equipment-slot.is-empty { cursor:default; }
+.inventory-equipment-slot > img,.inventory-equipment-slot > .item-art-placeholder { width:58px; height:58px; flex:0 0 58px; object-fit:contain; color:#a28a59; }
+.inventory-equipment-slot .item-art-placeholder svg { width:32px; }
 .inventory-equipment-slot > span:last-child { min-width:0; display:grid; gap:4px; }
 .inventory-slot-label { color:#a28e65; font:7px var(--type); letter-spacing:.08em; }
 .inventory-equipment-slot b { overflow:hidden; color:#e0d5be; font:14px/1.15 var(--serif); font-weight:500; text-overflow:ellipsis; }
-.inventory-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:14px 0; }
-.inventory-tile { min-height:91px; padding:7px 4px; }
-.inventory-tile img { width:52px; height:51px; object-fit:contain; filter:drop-shadow(0 4px 4px #0009); }
-.inventory-tile .item-art-placeholder { width:52px; height:51px; display:grid; place-items:center; color:#a28a59; }
-.inventory-tile .item-art-placeholder svg { width:26px; }
+.inventory-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; padding:14px 0; }
+.inventory-tile { min-height:94px; padding:3px 2px; }
+.inventory-tile img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 4px 4px #0009); }
+.inventory-tile .item-art-placeholder { width:100%; height:100%; display:grid; place-items:center; color:#a28a59; }
+.inventory-tile .item-art-placeholder svg { width:36px; }
 .inventory-tile-name { width:100%; overflow:hidden; color:#d7c9ac; font:9px/1.15 var(--sans); font-weight:600; text-align:center; text-overflow:ellipsis; white-space:nowrap; }
 .inventory-inspect { display:flex; gap:12px; align-items:flex-start; padding:11px; border-left:2px solid #b48a4f; background:#14120f; color:#bfb29b; }
 .inventory-inspect-art { width:58px; height:64px; flex:0 0 58px; object-fit:contain; background:#171613; border:1px solid #a58a5b55; }

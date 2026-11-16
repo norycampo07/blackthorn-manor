@@ -45,13 +45,13 @@
 .cc-items-head button { background: none; border: 0; color: #a89c86; cursor: pointer; display: grid; padding: 5px; }
 .cc-items-head button:hover { color: #e1d6bd; }
 .cc-item-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(62px,1fr)); align-content: start; gap: 7px; overflow-y: auto; min-height: 0; padding: 2px 2px 5px; scrollbar-width: thin; scrollbar-color: #8f795488 #0002; }
-.cc-item { position: relative; min-width: 0; min-height: 94px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; padding: 7px 4px; background: linear-gradient(145deg,#32291d,#1c1914 72%); border: 1px solid var(--line); text-align: center; cursor: pointer; transition: transform .16s ease,border-color .16s ease,background .16s ease; }
+.cc-item { position: relative; min-width: 0; min-height: 108px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 3px 2px; background: linear-gradient(145deg,#30281e,#1b1915 72%); border: 1px solid #725c3b66; text-align: center; cursor: pointer; transition: transform .16s ease,border-color .16s ease,background .16s ease; }
 .cc-item:hover:not(:disabled), .cc-item.is-selected { border-color: #ad925e; background: #312a20; }
 .cc-item:hover:not(:disabled) { transform: translateY(-2px); }
-.cc-item-art-frame { position: relative; width: 54px; height: 49px; flex: 0 0 49px; display: grid; place-items: center; }
-.cc-item .cc-item-art,.cc-item .item-art-placeholder { width: 54px; height: 49px; object-fit: contain; background: transparent; filter: drop-shadow(0 4px 4px #0009); }
+.cc-item-art-frame { position: relative; width: min(66px,100%); aspect-ratio: 1; flex: 0 0 auto; display: grid; place-items: center; }
+.cc-item .cc-item-art,.cc-item .item-art-placeholder { width: 100%; height: 100%; object-fit: contain; background: transparent; filter: drop-shadow(0 4px 4px #0009); }
 .cc-item .item-art-placeholder { display: grid; place-items: center; color: #a28a59; }
-.cc-item .item-art-placeholder svg { width: 25px; }
+.cc-item .item-art-placeholder svg { width: 36px; }
 .cc-item-name { width: 100%; min-height: 2.2em; overflow: hidden; color: #d7c9ac; font: 8px/1.1 var(--sans); font-weight: 600; text-align: center; text-overflow: ellipsis; }
 .cc-item-equipped { position: absolute; z-index: 1; top: 3px; color: #e0c580; font: 6px var(--type); letter-spacing: .04em; }
 .cc-item-equipped { left: 3px; }
