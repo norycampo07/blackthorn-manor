@@ -16,7 +16,7 @@ interface InventoryItem {
 const base = '/__mockup/images/inventory/';
 const weaponFrame = `${base}inventory-snapshot-weapon-slot-border.png`;
 const armorFrame = `${base}inventory-snapshot-armor-slot-border.png`;
-const bannerArt = `${base}inventory-snapshot-equipment-slot-backdrop.png`;
+const blockBackdrop = `${base}inventory-snapshot-equipment-inventory-backdrop.png`;
 const itemFrame = `${base}inventory-snapshot-slot-backdrop-border.png`;
 const initialInventory: InventoryItem[] = [
   { id: 'blackthorn-dagger', name: 'Blackthorn Dagger', image: 'inventory-snapshot-blackthorn-dagger-icon.png', quantity: 1, detail: 'A silvered blade bearing the Blackthorn name.', kind: 'weapon' },
@@ -85,50 +85,52 @@ export function InventorySnapshot() {
             <span>Stored Possessions</span>
           </div>
 
-          <div className="isnap-board" aria-label="Prepared equipment and stored possessions">
-            <div className="isnap-equipment-banner">
-              <img className="isnap-banner-art" src={bannerArt} alt="" aria-hidden="true" />
-              <button
-                className={`isnap-gear-slot isnap-weapon-slot ${equippedWeapon ? 'is-equipped' : ''}`}
-                type="button"
-                aria-label={equippedWeapon ? `Weapon slot, equipped ${equippedWeapon.name}; double-click to unequip` : 'Empty weapon slot'}
-                onDoubleClick={unequipWeapon}
-              >
-                <img className="isnap-gear-frame" src={weaponFrame} alt="" aria-hidden="true" />
-                {equippedWeapon && <img className="isnap-gear-item" src={`${base}${equippedWeapon.image}`} alt="" />}
-              </button>
-              <button
-                className={`isnap-gear-slot isnap-armor-slot ${equippedArmor ? 'is-equipped' : ''}`}
-                type="button"
-                aria-label={equippedArmor ? `Armor slot, equipped ${equippedArmor.name}; double-click to unequip` : 'Empty armor slot'}
-                onDoubleClick={unequipArmor}
-              >
-                <img className="isnap-gear-frame" src={armorFrame} alt="" aria-hidden="true" />
-                {equippedArmor && <img className="isnap-gear-item" src={`${base}${equippedArmor.image}`} alt="" />}
-              </button>
-            </div>
+          <div className="isnap-whole-block" aria-label="Prepared equipment and stored possessions">
+            <img className="isnap-whole-backdrop" src={blockBackdrop} alt="" aria-hidden="true" />
+            <div className="isnap-board">
+              <div className="isnap-equipment-area" aria-label="Prepared equipment">
+                <button
+                  className={`isnap-gear-slot isnap-weapon-slot ${equippedWeapon ? 'is-equipped' : ''}`}
+                  type="button"
+                  aria-label={equippedWeapon ? `Weapon slot, equipped ${equippedWeapon.name}; double-click to unequip` : 'Empty weapon slot'}
+                  onDoubleClick={unequipWeapon}
+                >
+                  <img className="isnap-gear-frame" src={weaponFrame} alt="" aria-hidden="true" />
+                  {equippedWeapon && <img className="isnap-gear-item" src={`${base}${equippedWeapon.image}`} alt="" />}
+                </button>
+                <button
+                  className={`isnap-gear-slot isnap-armor-slot ${equippedArmor ? 'is-equipped' : ''}`}
+                  type="button"
+                  aria-label={equippedArmor ? `Armor slot, equipped ${equippedArmor.name}; double-click to unequip` : 'Empty armor slot'}
+                  onDoubleClick={unequipArmor}
+                >
+                  <img className="isnap-gear-frame" src={armorFrame} alt="" aria-hidden="true" />
+                  {equippedArmor && <img className="isnap-gear-item" src={`${base}${equippedArmor.image}`} alt="" />}
+                </button>
+              </div>
 
-            {inventorySlots.map((item, index) => (
-              <button
-                className={`isnap-slot ${item ? 'has-item' : 'is-empty'} ${selectedItem?.id === item?.id ? 'is-selected' : ''}`}
-                key={item?.id ?? `empty-${index}`}
-                type="button"
-                disabled={!item}
-                aria-label={item ? `${item.name}, quantity ${item.quantity}; double-click to equip if applicable` : 'Empty inventory slot'}
-                aria-pressed={item ? selectedItem?.id === item.id : undefined}
-                title={item?.name}
-                onMouseEnter={() => item && setSelectedItem(item)}
-                onFocus={() => item && setSelectedItem(item)}
-                onClick={() => item && setSelectedItem(item)}
-                onDoubleClick={() => item && equipItem(item)}
-              >
-                <img className="isnap-slot-frame" src={itemFrame} alt="" aria-hidden="true" />
-                {item && (
-                  <img className="isnap-item-art" src={`${base}${item.image}`} alt="" />
-                )}
-                {item && item.quantity > 1 && <span className="isnap-quantity">×{item.quantity}</span>}
-              </button>
-            ))}
+              {inventorySlots.map((item, index) => (
+                <button
+                  className={`isnap-slot ${item ? 'has-item' : 'is-empty'} ${selectedItem?.id === item?.id ? 'is-selected' : ''}`}
+                  key={item?.id ?? `empty-${index}`}
+                  type="button"
+                  disabled={!item}
+                  aria-label={item ? `${item.name}, quantity ${item.quantity}; double-click to equip if applicable` : 'Empty inventory slot'}
+                  aria-pressed={item ? selectedItem?.id === item.id : undefined}
+                  title={item?.name}
+                  onMouseEnter={() => item && setSelectedItem(item)}
+                  onFocus={() => item && setSelectedItem(item)}
+                  onClick={() => item && setSelectedItem(item)}
+                  onDoubleClick={() => item && equipItem(item)}
+                >
+                  <img className="isnap-slot-frame" src={itemFrame} alt="" aria-hidden="true" />
+                  {item && (
+                    <img className="isnap-item-art" src={`${base}${item.image}`} alt="" />
+                  )}
+                  {item && item.quantity > 1 && <span className="isnap-quantity">×{item.quantity}</span>}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="isnap-inspection-row">
