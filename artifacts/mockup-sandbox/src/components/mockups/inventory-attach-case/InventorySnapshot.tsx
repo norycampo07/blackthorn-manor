@@ -17,7 +17,7 @@ const base = '/__mockup/images/inventory/';
 const weaponFrame = `${base}inventory-snapshot-weapon-slot-border.png`;
 const armorFrame = `${base}inventory-snapshot-armor-slot-border.png`;
 const bannerArt = `${base}inventory-snapshot-equipment-slot-backdrop.png`;
-const itemFrame = `${base}inventory-snapshot-slot-border.png`;
+const itemFrame = `${base}inventory-snapshot-slot-backdrop-border.png`;
 const initialInventory: InventoryItem[] = [
   { id: 'blackthorn-dagger', name: 'Blackthorn Dagger', image: 'inventory-snapshot-blackthorn-dagger-icon.png', quantity: 1, detail: 'A silvered blade bearing the Blackthorn name.', kind: 'weapon' },
   { id: 'keepers-tome', name: 'Keeper’s Tome', image: 'inventory-snapshot-keepers-tome-icon.png', quantity: 1, detail: 'The Keeper’s records, bound in dark leather.', kind: 'relic' },
@@ -81,8 +81,8 @@ export function InventorySnapshot() {
           <div className="bt-rule" />
 
           <div className="isnap-column-heads" aria-hidden="true">
-            <span>Prepared</span>
-            <span>Stored possessions</span>
+            <span>Prepared Equipment</span>
+            <span>Stored Possessions</span>
           </div>
 
           <div className="isnap-board" aria-label="Prepared equipment and stored possessions">
