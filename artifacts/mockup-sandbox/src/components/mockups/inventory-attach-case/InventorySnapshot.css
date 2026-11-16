@@ -5,7 +5,7 @@
 
 .isnap-column-heads {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
   gap: 0;
   margin: 0 0 6px;
   color: #b79c69;
@@ -20,8 +20,8 @@
 .isnap-board {
   display: grid;
   width: 100%;
-  aspect-ratio: 2 / 1;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  aspect-ratio: 2.2 / 1;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 0;
 }
@@ -33,7 +33,7 @@
   z-index: 1;
   min-width: 0;
   min-height: 0;
-  height: calc(100% + 14px);
+  height: 118%;
   align-self: center;
 }
 
@@ -48,8 +48,8 @@
 
 .isnap-gear-slot {
   position: absolute;
-  left: 4%;
-  width: 92%;
+  left: 14%;
+  width: 72%;
   overflow: hidden;
   padding: 0;
   border: 0;
@@ -58,12 +58,12 @@
 }
 
 .isnap-weapon-slot {
-  top: 7%;
+  top: 5.5%;
   aspect-ratio: 5 / 6;
 }
 
 .isnap-armor-slot {
-  top: 53%;
+  top: 56%;
   aspect-ratio: 1 / 1;
 }
 
