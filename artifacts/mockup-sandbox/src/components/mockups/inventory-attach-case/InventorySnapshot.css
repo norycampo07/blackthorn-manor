@@ -1,96 +1,95 @@
-.isnap-page {
-  padding: 16px;
-}
+.isnap-page { padding: 16px; }
+.isnap-case { max-width: 440px; margin: 0 auto; }
+.isnap-inner { padding: 20px 18px 16px; }
+.isnap-heading { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
 
-.isnap-case {
-  max-width: 440px;
-  margin: 0 auto;
-}
-
-.isnap-inner {
-  padding: 20px 18px 16px;
-}
-
-.isnap-heading {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.isnap-section-label {
-  margin-bottom: 8px;
-}
-
-.isnap-equipment {
+.isnap-column-heads {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.isnap-equipment-slot {
-  display: flex;
-  min-width: 0;
-  min-height: 72px;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border: 1px solid rgba(130, 103, 60, .48);
-  background: rgba(12, 11, 9, .36);
-}
-
-.isnap-empty-frame {
-  position: relative;
-  flex: 0 0 54px;
-  width: 54px;
-  aspect-ratio: 1;
-  filter: brightness(.5);
-}
-
-.isnap-empty-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.isnap-equipment-slot small,
-.isnap-equipment-slot strong {
-  display: block;
-}
-
-.isnap-equipment-slot small {
-  color: #aa8b55;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0 0 6px;
+  color: #b79c69;
   font: 8px 'IBM Plex Mono', monospace;
   letter-spacing: .08em;
   text-transform: uppercase;
 }
 
-.isnap-equipment-slot strong {
-  margin-top: 4px;
-  color: #9d927d;
-  font: 11px 'IM Fell English SC', Georgia, serif;
-  line-height: 1.15;
-}
+.isnap-column-heads span:first-child { grid-column: 1; }
+.isnap-column-heads span:last-child { grid-column: 2 / -1; padding-left: 5px; }
 
-.isnap-grid-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 16px 0 8px;
-}
-
-.isnap-grid {
+.isnap-board {
   display: grid;
+  width: 100%;
+  aspect-ratio: 2 / 1;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 3px;
+}
+
+.isnap-equipment-banner {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-width: 0;
+  min-height: 0;
+}
+
+.isnap-banner-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.isnap-gear-slot {
+  position: absolute;
+  left: 7%;
+  width: 86%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.isnap-weapon-slot { top: 7%; }
+.isnap-armor-slot { top: 51%; }
+
+.isnap-gear-slot.is-equipped { cursor: pointer; }
+
+.isnap-gear-slot:focus-visible {
+  outline: 1px solid #e3c681;
+  outline-offset: -5px;
+}
+
+.isnap-gear-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.isnap-gear-item {
+  position: absolute;
+  inset: 16%;
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px #000d);
 }
 
 .isnap-slot {
   position: relative;
   display: block;
   width: 100%;
+  height: 100%;
   min-width: 0;
-  aspect-ratio: 1;
+  min-height: 0;
   overflow: hidden;
   padding: 0;
   border: 0;
@@ -99,32 +98,24 @@
   cursor: pointer;
 }
 
-.isnap-slot:disabled {
-  cursor: default;
-}
+.isnap-slot:disabled { cursor: default; }
 
 .isnap-slot-frame {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: fill;
   pointer-events: none;
 }
 
-.isnap-slot.is-empty .isnap-slot-frame {
-  filter: brightness(.5);
-}
+.isnap-slot.is-empty .isnap-slot-frame { filter: brightness(.5); }
 
 .isnap-slot.has-item:hover .isnap-slot-frame,
 .isnap-slot.has-item:focus-visible .isnap-slot-frame,
-.isnap-slot.has-item.is-selected .isnap-slot-frame {
-  filter: brightness(1.08);
-}
+.isnap-slot.has-item.is-selected .isnap-slot-frame { filter: brightness(1.08); }
 
-.isnap-slot:focus-visible {
-  outline: none;
-}
+.isnap-slot:focus-visible { outline: none; }
 
 .isnap-slot.has-item:focus-visible::after,
 .isnap-slot.has-item.is-selected::after {
@@ -138,10 +129,10 @@
 
 .isnap-item-art {
   position: absolute;
-  top: 9%;
-  left: 9%;
-  width: 82%;
-  height: 82%;
+  top: 8%;
+  left: 8%;
+  width: 84%;
+  height: 84%;
   object-fit: contain;
   filter: drop-shadow(0 3px 4px #000d);
 }
@@ -152,7 +143,7 @@
   right: 12%;
   z-index: 1;
   color: #ead29b;
-  font: 9px 'IBM Plex Mono', monospace;
+  font: 10px 'IBM Plex Mono', monospace;
   text-shadow: 0 1px 4px #000;
 }
 
@@ -164,16 +155,8 @@
   margin-top: 10px;
 }
 
-.isnap-inspection-row .bt-inspect {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 51px;
-  font-size: 10px;
-}
-
-.isnap-inspection-row .bt-inspect strong {
-  font-size: 13px;
-}
+.isnap-inspection-row .bt-inspect { flex: 1 1 auto; min-width: 0; min-height: 51px; font-size: 10px; }
+.isnap-inspection-row .bt-inspect strong { font-size: 13px; }
 
 .bt-mock .isnap-full-link {
   flex: 0 0 auto;
@@ -192,30 +175,12 @@
   text-decoration: underline;
 }
 
-.isnap-full-preview {
-  margin-top: 8px;
-}
+.isnap-full-preview { margin-top: 8px; }
 
 @media (max-width: 540px) {
-  .isnap-page {
-    padding: 12px;
-  }
-
-  .isnap-inner {
-    padding: 16px 12px 12px;
-  }
-
-  .isnap-grid {
-    gap: 2px;
-  }
-
-  .isnap-equipment-slot {
-    gap: 5px;
-    padding: 5px;
-  }
-
-  .isnap-empty-frame {
-    flex-basis: 44px;
-    width: 44px;
-  }
+  .isnap-page { padding: 12px; }
+  .isnap-inner { padding: 16px 12px 12px; }
+  .isnap-board,
+  .isnap-column-heads { gap: 2px; }
+  .isnap-column-heads { font-size: 7px; }
 }
