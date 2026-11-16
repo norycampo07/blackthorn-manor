@@ -12,7 +12,8 @@ description: Approved distinctions between active combat items, equipped armor, 
 - Keep atmospheric item illustrations separate from transparent recognition icons. Use illustrations for acquisition, examination, and detail views; use icons for inventory/equipment grids and the Attaché Case. If an icon is not supplied, fall back to the item's illustration.
 - Family Seal Ring is a carried passive Relic: reduce Lord Blackthorn's damage and FEAR by 1; it is never equipped or shown in the Attaché Case.
 - Brass Keys stack from separate sources and one charge is spent per lock action. Lantern and Matchbox retain combat access; preserve their target-specific effects, with Matchbox charges consumed on use.
+- The room Inventory snapshot shows eight fixed icon slots, no item names, and no duplicate equipped items. Show consumable counts only above one; new-item attention glows on the “View Full Inventory” text only.
 
-**Why:** The user approved the item-art presentation and explicitly clarified the Family Seal Ring, Brass Key stacking, and Lantern/Matchbox behavior.
+**Why:** The user approved the item-art presentation and clarified the passive Ring effect, stacked Brass Keys, combat access, fixed icon grid, and quiet text-only notification.
 
-**How to apply:** Keep item category, equipped state, carried passive effect, and active combat use distinct; preserve the confirmed item effects and use artwork-first grids for the Inventory and Attaché Case.
+**How to apply:** Keep item category, equipped state, carried passive effect, and active combat use distinct. Keep equipped gear in its slot, provide item names through tooltips and the full drawer, and retain the fixed art-first grids.

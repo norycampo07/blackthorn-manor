@@ -39,7 +39,7 @@ export const LEADS: LeadDefinition[] = [
     completion: all(item("blackthorn-journal"), room("cellar")),
   },
   {
-    id: "children-of-the-manor", chapter: 2, type: "supporting", order: 2,
+    id: "children-of-the-manor", chapter: 2, type: "supporting", order: 5,
     title: "The Children of the Manor",
     description: "Investigate the signs left in the Manor and what they suggest about the children who lived there.",
     entries: [clue("warm-cradle"), clue("music-box-tune"), "nursery-wooden-horse:saddle", clue("counting-child")],
@@ -60,7 +60,7 @@ export const LEADS: LeadDefinition[] = [
     completion: item("torn-journal-page-iii"),
   },
   {
-    id: "witness-bound-below", chapter: 2, type: "supporting", order: 5,
+    id: "witness-bound-below", chapter: 2, type: "supporting", order: 2,
     title: "The Witness Bound Below",
     description: "Discover what was bound beneath the Manor and why someone swore to keep it there.",
     entries: [clue("oath-under-stone"), "cellar-shrine:crest", "cellar-shrine:prisoner", "cellar-shrine:roots", "cellar-shrine:offering"],

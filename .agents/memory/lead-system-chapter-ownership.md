@@ -29,6 +29,12 @@ Expanding the top Lead displaces Lead 2 and shortens Lead 3 first, if present. I
 
 **How to apply:** Detect truncation against the normal two-line allocation, redistribute the six description lines when expanding, and keep the map position stable without reserving additional height.
 
+Chapter II supporting Leads are prioritized: The Witness Bound Below, The Staff's Missing Records, The Unnamed Heir, then The Children of the Manor. When a visible Lead is replaced, the incoming Lead begins fading in halfway through the outgoing Lead's fade so both briefly overlap.
+
+**Why:** The user approved surfacing the Blackthorn Dagger investigative thread before other Chapter II Supporting Leads and requested an overlapping, mid-fade replacement.
+
+**How to apply:** Preserve this order when Current Lead slots are limited. Use the overlap for completion, hidden-Lead promotion, and priority-based replacements; avoid an empty gap between Leads.
+
 The Current Leads header stays outside a fixed-height journal-style backdrop. The backdrop fits three full Lead entries and a subtle bottom-right “Review Memoranda →” link; it should not look like a UI card.
 
 **Why:** The user approved the journal insert as a visual transition between Current Leads and the Interactive Map, while requiring a stable map position.

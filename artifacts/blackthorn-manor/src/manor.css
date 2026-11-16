@@ -241,23 +241,34 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 .inventory-summary .inventory-full-link { display:block; width:max-content; max-width:100%; margin:11px 0 0 auto; padding:3px 0; border:0; background:transparent; color:#978767; text-align:right; font:500 8px/1.4 var(--type); letter-spacing:.035em; cursor:pointer; }
 .inventory-summary .inventory-full-link:hover { color:#d1bd8c; }
 .inventory-summary .inventory-full-link:focus-visible { outline:1px solid #b89d6970; outline-offset:3px; }
+.inventory-summary .inventory-full-link.inventory-full-link-unread {
+  color:#eed49b;
+  text-shadow:0 0 5px #bf914e99,0 0 12px #bf914e66;
+  animation:inventory-link-text-glow 1.8s ease-in-out infinite alternate;
+}
+@keyframes inventory-link-text-glow {
+  from { color:#d8c28e; text-shadow:0 0 3px #bf914e66; }
+  to { color:#fff0c2; text-shadow:0 0 7px #bf914eaa,0 0 14px #bf914e77; }
+}
+@media (prefers-reduced-motion:reduce) { .inventory-summary .inventory-full-link.inventory-full-link-unread { animation:none; } }
 .inventory-snapshot-equipment { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:10px; }
 .inventory-snapshot-slot { min-width:0; display:flex; align-items:center; gap:6px; padding:6px 5px; border:1px solid #a38b5c55; background:linear-gradient(135deg,#29251f,#201d19); color:#d3c7ae; text-align:left; cursor:pointer; }
 .inventory-snapshot-slot:hover,.inventory-snapshot-slot:focus-visible { border-color:#c3a976; outline:none; }
 .inventory-snapshot-slot img,.inventory-snapshot-slot .item-art-placeholder { width:30px; height:32px; flex:0 0 30px; object-fit:contain; color:#a28a59; }
 .inventory-snapshot-slot .item-art-placeholder svg { width:18px; }
-.inventory-snapshot-slot > span:last-child { min-width:0; display:grid; gap:3px; }
+.inventory-snapshot-slot > span:last-child { min-width:0; display:block; }
 .inventory-snapshot-slot small { color:#a28e65; font:6px var(--type); letter-spacing:.08em; }
-.inventory-snapshot-slot b { overflow:hidden; color:#e0d5be; font:10px/1.15 var(--serif); font-weight:500; text-overflow:ellipsis; }
-.inventory-snapshot-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:9px; }
+.inventory-snapshot-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(60px,auto)); gap:5px; margin-top:9px; }
 .inventory-snapshot-tile,.inventory-tile { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:5px 3px; border:1px solid #725c3b88; background:linear-gradient(145deg,#32291d,#1c1914 72%); color:#d7c9ac; cursor:pointer; }
 .inventory-snapshot-tile { min-height:60px; }
-.inventory-snapshot-tile:hover,.inventory-snapshot-tile:focus-visible,.inventory-tile:hover,.inventory-tile:focus-visible,.inventory-tile.is-selected { border-color:#d2ad6d; background:linear-gradient(145deg,#493820,#241e16); outline:none; }
+.inventory-snapshot-empty-slot { color:#71654e; cursor:default; }
+.inventory-empty-art { width:30px; height:32px; display:grid; place-items:center; color:#625846; font:15px/1 var(--serif); }
+.inventory-snapshot-empty-slot .inventory-empty-art { width:34px; height:34px; font-size:21px; }
+.inventory-snapshot-tile:not(.inventory-snapshot-empty-slot):hover,.inventory-snapshot-tile:focus-visible,.inventory-tile:hover,.inventory-tile:focus-visible,.inventory-tile.is-selected { border-color:#d2ad6d; background:linear-gradient(145deg,#493820,#241e16); outline:none; }
 .inventory-snapshot-tile:focus-visible,.inventory-tile:focus-visible { box-shadow:0 0 0 2px #e7d4aa; }
 .inventory-snapshot-tile img { width:34px; height:34px; object-fit:contain; filter:drop-shadow(0 3px 3px #0009); }
 .inventory-snapshot-tile .item-art-placeholder { width:34px; height:34px; display:grid; place-items:center; }
 .inventory-snapshot-tile .item-art-placeholder svg { width:19px; }
-.inventory-snapshot-tile > span:not(.inventory-art-frame):not(.item-art-placeholder) { width:100%; overflow:hidden; font:7px/1.1 var(--type); text-align:center; text-overflow:ellipsis; white-space:nowrap; }
 .inventory-art-frame { position:relative; width:52px; height:51px; flex:0 0 51px; display:grid; place-items:center; }
 .snapshot-art-frame { width:34px; height:34px; flex-basis:34px; }
 .inventory-new-badge,.inventory-charge-badge { position:absolute; z-index:1; letter-spacing:.04em; }

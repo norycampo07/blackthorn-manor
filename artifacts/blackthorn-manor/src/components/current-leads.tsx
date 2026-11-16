@@ -6,7 +6,6 @@ type Props = {
   leads: EvaluatedLead[];
   initialLeads?: EvaluatedLead[];
   onInitialLeadsConsumed?: () => void;
-  completedIds: string[];
   revealedIds: string[];
   onReveal: (ids: string[]) => void;
   onOpen: (lead: EvaluatedLead) => void;
@@ -14,11 +13,14 @@ type Props = {
   suspended?: boolean;
 };
 
+type OutgoingLead = { lead: EvaluatedLead; top: number; height: number };
+
 /** Graduated from the approved journal mockup; no game state or reward mutation. */
-export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, completedIds, revealedIds, onReveal, onOpen, onReviewMemoranda, suspended = false }: Props) {
+export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, revealedIds, onReveal, onOpen, onReviewMemoranda, suspended = false }: Props) {
   const [displayed, setDisplayed] = useState(() => initialLeads ?? leads);
   const [leaving, setLeaving] = useState<string[]>([]);
   const [fading, setFading] = useState<string[]>([]);
+  const [outgoing, setOutgoing] = useState<OutgoingLead[]>([]);
   const [arriving, setArriving] = useState<string[]>([]);
   const [glowingIds, setGlowingIds] = useState<string[]>([]);
   const [active, setActive] = useState<number | null>(null);
@@ -26,8 +28,8 @@ export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, comp
   const listRef = useRef<HTMLDivElement>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const held = useRef(false);
-  const latest = useRef({ leads, completedIds, revealedIds, onReveal });
-  latest.current = { leads, completedIds, revealedIds, onReveal };
+  const latest = useRef({ leads, revealedIds, onReveal });
+  latest.current = { leads, revealedIds, onReveal };
   const currentKey = leads.map(lead => lead.id).join('|');
   const displayedKey = displayed.map(lead => lead.id).join('|');
 
@@ -37,37 +39,79 @@ export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, comp
 
   useEffect(() => {
     if (suspended) {
-      // If an overlay opens mid-transition, stop the animation and replay it
-      // when the player returns to the room. Completing Leads stay disabled.
+      // Keep the transition state so an overlay can pause it and replay it on return.
       setFading([]);
       return;
     }
-    const completed = displayed.filter(lead => !leads.some(next => next.id === lead.id) && completedIds.includes(lead.id));
+    const nextIds = new Set(leads.map(lead => lead.id));
+    const removed = displayed.flatMap((lead, index) => nextIds.has(lead.id) ? [] : [{ lead, index }]);
     setActive(null);
-    if (!completed.length) { setDisplayed(leads); setLeaving([]); setFading([]); return; }
-    const completedIdsToRemove = completed.map(lead => lead.id);
-    setLeaving(completedIdsToRemove);
-    setFading(completedIdsToRemove);
+    if (!removed.length) {
+      const arrivingNow = leads.filter(lead => !displayed.some(previous => previous.id === lead.id)).map(lead => lead.id);
+      setDisplayed(leads);
+      setLeaving([]);
+      setFading([]);
+      if (!outgoing.length) setArriving(arrivingNow);
+      return;
+    }
+    const removedIds = removed.map(({ lead }) => lead.id);
+    setLeaving(removedIds);
+    setFading(removedIds);
+    setArriving([]);
+    setOutgoing([]);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer = window.setTimeout(() => {
+    if (reduced) {
       setDisplayed(latest.current.leads);
       setLeaving([]);
       setFading([]);
-    }, reduced ? 0 : 3500);
-    return () => window.clearTimeout(timer);
-    // Defer a whole priority change while gameplay is obscured.
+      return;
+    }
+    const midpointTimer = window.setTimeout(() => {
+      const next = latest.current.leads;
+      const list = listRef.current;
+      const nodes = list ? Array.from(list.querySelectorAll<HTMLElement>(':scope > .current-lead:not(.lead-crossfade-out)')) : [];
+      setOutgoing(removed.map(({ lead, index }) => {
+        const node = nodes[index];
+        const listTop = list?.getBoundingClientRect().top ?? 0;
+        return {
+          lead,
+          top: node ? node.getBoundingClientRect().top - listTop : index * 56,
+          height: node?.getBoundingClientRect().height ?? 54,
+        };
+      }));
+      setDisplayed(next);
+      setLineCounts([]);
+      setLeaving([]);
+      setFading([]);
+      setArriving(next.filter(lead => !displayed.some(previous => previous.id === lead.id)).map(lead => lead.id));
+    }, 1750);
+    return () => window.clearTimeout(midpointTimer);
+    // Defer a whole priority change while gameplay is obscured. The replacement
+    // begins halfway through the departing Lead's fade.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentKey, suspended]);
 
   useEffect(() => {
+    if (suspended || !outgoing.length) return;
+    const timer = window.setTimeout(() => setOutgoing([]), 1750);
+    return () => window.clearTimeout(timer);
+  }, [outgoing, suspended]);
+
+  useEffect(() => {
     if (suspended) {
       setGlowingIds([]);
-      setArriving([]);
       return;
     }
     const fresh = displayed.filter(lead => !latest.current.revealedIds.includes(lead.id)).map(lead => lead.id);
-    setArriving(fresh);
-    if (!fresh.length) return;
+    const displayedIds = new Set(displayed.map(lead => lead.id));
+    const entering = arriving.filter(id => displayedIds.has(id));
+    const animationIds = [...new Set([...fresh, ...entering])];
+    setArriving(animationIds);
+    if (!fresh.length) {
+      if (!animationIds.length) return;
+      const revealTimer = window.setTimeout(() => setArriving([]), 650);
+      return () => window.clearTimeout(revealTimer);
+    }
     setGlowingIds(fresh);
     latest.current.onReveal(fresh);
     const glowTimer = window.setTimeout(() => setGlowingIds([]), 4300);
@@ -83,7 +127,7 @@ export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, comp
     let alive = true;
     const measure = () => {
       if (!alive) return;
-      const counts = Array.from(list.querySelectorAll<HTMLElement>('.current-lead-description')).map(description => {
+       const counts = Array.from(list.querySelectorAll<HTMLElement>(':scope > .current-lead:not(.lead-crossfade-out) .current-lead-description')).map(description => {
         const probe = description.cloneNode(true) as HTMLElement;
         Object.assign(probe.style, {
           position: 'absolute', visibility: 'hidden', pointerEvents: 'none',
@@ -160,6 +204,15 @@ export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, comp
             <span className="current-lead-description">{lead.description}</span>
           </span>
         </button>)}
+        {outgoing.map(entry => <div key={`outgoing-${entry.lead.id}`} aria-hidden="true"
+          className="current-lead lead-crossfade-out"
+          style={{ '--lead-top': `${entry.top}px`, '--lead-height': `${entry.height}px`, '--lead-lines': 2 } as CSSProperties}>
+          <span className="current-lead-title"><span aria-hidden="true">•</span><span>{entry.lead.title}</span></span>
+          <span className="current-lead-description-row">
+            <span aria-hidden="true">└</span>
+            <span className="current-lead-description">{entry.lead.description}</span>
+          </span>
+        </div>)}
       </div>
       <button type="button" className="current-lead-review" onClick={onReviewMemoranda}>Review Memoranda →</button>
     </div>

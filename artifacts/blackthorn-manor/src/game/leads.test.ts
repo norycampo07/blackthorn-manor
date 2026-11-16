@@ -107,20 +107,46 @@ test("pending, unaccepted rewards do not activate or complete Leads", () => {
 
 test("later Primary wins; only one Primary is visible, then ordered Supporting Leads", () => {
   const state = fresh({ clues: ["returning-footprints", "warm-cradle", "hidden-heir-page", "oath-under-stone", "stone-channels", "chapel-burial"] });
-  assert.deepEqual(getCurrentLeads(state).map(l => l.id), ["seal-beneath-manor", "interred-and-remembered", "children-of-the-manor"]);
+  assert.deepEqual(getCurrentLeads(state).map(l => l.id), ["seal-beneath-manor", "interred-and-remembered", "witness-bound-below"]);
   assert.equal(status(state, "manor-welcomes-you"), "hidden");
   assert.equal(status(state, "unnamed-heir"), "hidden");
 });
 
+test("Chapter II prioritizes Witness, Staff Records, Unnamed Heir, then Children", () => {
+  const chapterLeads = LEADS.filter(entry => entry.chapter === 2 && !entry.bridge)
+    .sort((a, b) => a.order - b.order)
+    .map(entry => entry.id);
+  assert.deepEqual(chapterLeads, [
+    "unrecorded-room", "witness-bound-below", "staff-missing-records", "unnamed-heir", "children-of-the-manor",
+  ]);
+  const note = (title: string) => ({ title, text: "", category: "Investigation Notes" as const });
+  const state = fresh({
+    clues: ["hollow-library-wall", "oath-under-stone", "hidden-heir-page", "warm-cradle"],
+    journalEntries: {
+      "butlers-office-key-panel:empty-hook": note("Empty Key Hook"),
+      "butlers-office-key-panel:missing-card": note("Missing Record Card"),
+    },
+  });
+  assert.deepEqual(getCurrentLeads(state).map(entry => entry.id), [
+    "unrecorded-room", "witness-bound-below", "staff-missing-records",
+  ]);
+  assert.deepEqual(lead("witness-bound-below").completion, { item: "blackthorn-dagger" });
+  assert.equal(status(state, "unnamed-heir"), "hidden");
+  assert.equal(status(state, "children-of-the-manor"), "hidden");
+});
+
 test("three Supporting Leads can fill the block without a Primary", () => {
   const state = fresh({ clues: ["warm-cradle", "hidden-heir-page", "oath-under-stone"] });
-  assert.deepEqual(getCurrentLeads(state).map(l => l.id), ["children-of-the-manor", "unnamed-heir", "witness-bound-below"]);
+  assert.deepEqual(getCurrentLeads(state).map(l => l.id), ["witness-bound-below", "unnamed-heir", "children-of-the-manor"]);
 });
 
 test("Hidden Leads complete and automatically promote without a backlog display", () => {
-  let state = reconcileLeads(fresh({ clues: ["warm-cradle", "hidden-heir-page", "oath-under-stone", "chapel-burial"] }));
+  let state = reconcileLeads(fresh({
+    clues: ["warm-cradle", "hidden-heir-page", "oath-under-stone", "chapel-burial", "passage-inscription"],
+    discoveries: ["ancient-well-stones"],
+  }));
   assert.equal(status(state, "witness-bound-below"), "hidden");
-  state = reconcileLeads({ ...state, inventory: ["blackthorn-dagger", "red-gem"] });
+  state = reconcileLeads({ ...state, inventory: ["blackthorn-dagger"], windingPassagesSolved: true });
   assert.equal(status(state, "witness-bound-below"), "completed");
   assert.ok(getCurrentLeads(state).some(l => l.id === "unnamed-heir"));
 });
