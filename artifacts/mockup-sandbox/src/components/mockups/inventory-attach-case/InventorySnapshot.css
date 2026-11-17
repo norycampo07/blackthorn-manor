@@ -72,7 +72,7 @@
 }
 
 .isnap-weapon-slot { top: 3.5%; aspect-ratio: 5 / 6; }
-.isnap-armor-slot { top: 53%; aspect-ratio: 1 / 1; }
+.isnap-armor-slot { top: 58.7%; aspect-ratio: 1 / 1; }
 .isnap-gear-slot.is-equipped { cursor: pointer; }
 
 .isnap-gear-slot:focus-visible {
