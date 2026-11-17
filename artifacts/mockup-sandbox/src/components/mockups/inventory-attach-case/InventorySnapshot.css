@@ -1,65 +1,69 @@
 .isnap-page { padding: 16px; }
-.isnap-case { max-width: 440px; margin: 0 auto; }
-.isnap-inner { padding: 20px 18px 16px; }
+.isnap-case { max-width: 790px; margin: 0 auto; }
+.isnap-inner { padding: 20px 22px 17px; }
 .isnap-heading { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
 
 .isnap-column-heads {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
-  gap: 0;
-  margin: 0 0 6px;
+  grid-template-columns: 32% 68%;
+  margin: 0 0 8px;
   color: #b79c69;
-  font: 8px 'IBM Plex Mono', monospace;
-  letter-spacing: .08em;
+  font: 9px 'IBM Plex Mono', monospace;
+  letter-spacing: .1em;
   text-transform: uppercase;
 }
 
-.isnap-column-heads span:first-child { grid-column: 1; text-align: center; }
-.isnap-column-heads span:last-child { grid-column: 2 / -1; padding-left: 0; text-align: center; }
-
-.isnap-board {
-  position: absolute;
-  inset: 7.6% 0;
-  display: grid;
-  width: 100%;
-  height: 84.8%;
-  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 0;
-}
+.isnap-column-heads span { text-align: center; }
 
 .isnap-whole-block {
   position: relative;
+  display: grid;
+  grid-template-columns: 32% 68%;
+  align-items: center;
   width: 100%;
-  aspect-ratio: 1.86 / 1;
   isolation: isolate;
+  border: 1px solid rgba(180, 143, 83, .7);
+  background:
+    radial-gradient(ellipse at 34% 50%, rgba(104, 54, 42, .25), transparent 42%),
+    linear-gradient(145deg, rgba(14, 12, 10, .48), rgba(22, 18, 14, .87));
+  box-shadow: inset 0 0 0 4px rgba(10, 9, 8, .64), inset 0 0 0 5px rgba(167, 127, 67, .15);
 }
 
-.isnap-whole-backdrop {
+.isnap-whole-block::before {
   position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
+  inset: 8px;
+  z-index: -1;
+  border: 1px solid rgba(193, 154, 89, .13);
+  content: '';
   pointer-events: none;
 }
 
 .isnap-equipment-area {
   position: relative;
-  z-index: 1;
-  grid-column: 1;
-  grid-row: 1 / span 2;
+  align-self: stretch;
   min-width: 0;
   min-height: 0;
-  height: 118%;
-  align-self: center;
+  aspect-ratio: 1 / 2.02;
+}
+
+.isnap-equipment-banner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.isnap-gear-layer {
+  position: absolute;
+  inset: 9% 0 20%;
 }
 
 .isnap-gear-slot {
   position: absolute;
-  left: 14%;
-  width: 72%;
+  left: 17%;
+  width: 66%;
   overflow: hidden;
   padding: 0;
   border: 0;
@@ -67,16 +71,8 @@
   cursor: default;
 }
 
-.isnap-weapon-slot {
-  top: 5.5%;
-  aspect-ratio: 5 / 6;
-}
-
-.isnap-armor-slot {
-  top: 56%;
-  aspect-ratio: 1 / 1;
-}
-
+.isnap-weapon-slot { top: 3.5%; aspect-ratio: 5 / 6; }
+.isnap-armor-slot { top: 48%; aspect-ratio: 1 / 1; }
 .isnap-gear-slot.is-equipped { cursor: pointer; }
 
 .isnap-gear-slot:focus-visible {
@@ -102,6 +98,17 @@
   filter: drop-shadow(0 3px 5px #000d);
 }
 
+.isnap-board {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  align-self: center;
+  min-width: 0;
+  aspect-ratio: 3 / 2;
+}
+
 .isnap-slot {
   position: relative;
   display: block;
@@ -115,6 +122,7 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
+  aspect-ratio: 1 / 1;
 }
 
 .isnap-slot:disabled { cursor: default; }
@@ -124,16 +132,14 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   pointer-events: none;
 }
 
 .isnap-slot.is-empty .isnap-slot-frame { filter: brightness(.5); }
-
 .isnap-slot.has-item:hover .isnap-slot-frame,
 .isnap-slot.has-item:focus-visible .isnap-slot-frame,
 .isnap-slot.has-item.is-selected .isnap-slot-frame { filter: brightness(1.08); }
-
 .isnap-slot:focus-visible { outline: none; }
 
 .isnap-slot.has-item:focus-visible::after,
@@ -196,8 +202,11 @@
 
 .isnap-full-preview { margin-top: 8px; }
 
-@media (max-width: 540px) {
-  .isnap-page { padding: 12px; }
+@media (max-width: 600px) {
+  .isnap-page { padding: 10px; }
   .isnap-inner { padding: 16px 12px 12px; }
-  .isnap-column-heads { font-size: 7px; }
+  .isnap-column-heads { font-size: 7px; letter-spacing: .06em; }
+  .isnap-whole-block { grid-template-columns: 31% 69%; }
+  .isnap-gear-slot { left: 14%; width: 72%; }
+  .isnap-quantity { font-size: 8px; }
 }

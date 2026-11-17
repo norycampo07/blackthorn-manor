@@ -16,7 +16,7 @@ interface InventoryItem {
 const base = '/__mockup/images/inventory/';
 const weaponFrame = `${base}inventory-snapshot-weapon-slot-border.png`;
 const armorFrame = `${base}inventory-snapshot-armor-slot-border.png`;
-const blockBackdrop = `${base}inventory-snapshot-equipment-inventory-backdrop.png`;
+const equipmentBanner = `${base}inventory-snapshot-equipment-slot-backdrop.png`;
 const itemFrame = `${base}inventory-snapshot-slot-backdrop-border.png`;
 const initialInventory: InventoryItem[] = [
   { id: 'blackthorn-dagger', name: 'Blackthorn Dagger', image: 'inventory-snapshot-blackthorn-dagger-icon.png', quantity: 1, detail: 'A silvered blade bearing the Blackthorn name.', kind: 'weapon' },
@@ -86,9 +86,9 @@ export function InventorySnapshot() {
           </div>
 
           <div className="isnap-whole-block" aria-label="Prepared equipment and stored possessions">
-            <img className="isnap-whole-backdrop" src={blockBackdrop} alt="" aria-hidden="true" />
-            <div className="isnap-board">
-              <div className="isnap-equipment-area" aria-label="Prepared equipment">
+            <div className="isnap-equipment-area" aria-label="Prepared equipment">
+              <img className="isnap-equipment-banner" src={equipmentBanner} alt="" aria-hidden="true" />
+              <div className="isnap-gear-layer">
                 <button
                   className={`isnap-gear-slot isnap-weapon-slot ${equippedWeapon ? 'is-equipped' : ''}`}
                   type="button"
@@ -108,7 +108,9 @@ export function InventorySnapshot() {
                   {equippedArmor && <img className="isnap-gear-item" src={`${base}${equippedArmor.image}`} alt="" />}
                 </button>
               </div>
+            </div>
 
+            <div className="isnap-board" aria-label="Stored possessions">
               {inventorySlots.map((item, index) => (
                 <button
                   className={`isnap-slot ${item ? 'has-item' : 'is-empty'} ${selectedItem?.id === item?.id ? 'is-selected' : ''}`}
