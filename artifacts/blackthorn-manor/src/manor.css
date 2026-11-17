@@ -271,41 +271,47 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
   from { color:#d8c28e; text-shadow:0 0 3px #bf914e66; }
   to { color:#fff0c2; text-shadow:0 0 7px #bf914eaa,0 0 14px #bf914e77; }
 }
-.inventory-snapshot-equipment { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:10px; }
-.inventory-snapshot-slot { min-width:0; min-height:60px; display:flex; align-items:center; gap:4px; padding:3px; border:1px solid #806d4a66; background:linear-gradient(135deg,#26221c,#1d1a16); color:#d3c7ae; text-align:left; cursor:pointer; }
-.inventory-snapshot-slot:hover,.inventory-snapshot-slot:focus-visible { border-color:#c3a976; outline:none; }
-.inventory-snapshot-slot img,.inventory-snapshot-slot .item-art-placeholder { width:50px; height:50px; flex:0 0 50px; object-fit:contain; color:#a28a59; }
-.inventory-snapshot-slot .item-art-placeholder svg { width:24px; }
-.inventory-snapshot-slot > span:last-child { min-width:0; display:block; }
-.inventory-snapshot-slot small { color:#a28e65; font:6px var(--type); letter-spacing:.08em; }
-.inventory-snapshot-slot.is-empty,.inventory-equipment-slot.is-empty { border-color:#51493b55; background:#191815; color:#777063; }
-.inventory-snapshot-slot.is-empty:hover,.inventory-snapshot-slot.is-empty:focus-visible,
+.inventory-snapshot-labels { display:grid; grid-template-columns:32% 68%; margin:10px 0 5px; color:#a99160; font:6px/1.3 var(--type); letter-spacing:.08em; }
+.inventory-snapshot-labels span { min-width:0; text-align:center; }
+.inventory-snapshot-block { position:relative; display:grid; grid-template-columns:32% 68%; align-items:center; width:100%; box-sizing:border-box; padding:5px; isolation:isolate; border:1px solid #806d4a88; background:linear-gradient(145deg,#211d18,#15130f 78%); box-shadow:inset 0 0 0 3px #08070688,inset 0 0 0 4px #a77f4326; }
+.inventory-snapshot-block::before { position:absolute; inset:7px; z-index:-1; border:1px solid #c19a591f; content:''; pointer-events:none; }
+.inventory-snapshot-equipment { position:relative; align-self:stretch; min-width:0; min-height:0; aspect-ratio:1 / 2.02; }
+.inventory-snapshot-banner { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.inventory-snapshot-gear-layer { position:absolute; inset:9% 0 20%; }
+.inventory-snapshot-gear-slot { position:absolute; left:17%; width:66%; overflow:hidden; padding:0; border:0; background:transparent; cursor:pointer; }
+.inventory-snapshot-weapon-slot { top:3.5%; aspect-ratio:5 / 6; }
+.inventory-snapshot-armor-slot { top:58.7%; aspect-ratio:1 / 1; }
+.inventory-snapshot-gear-slot:focus-visible { outline:1px solid #e3c681; outline-offset:-4px; }
+.inventory-snapshot-gear-frame { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
+.inventory-snapshot-gear-art { position:absolute; inset:3%; width:94%; height:94%; object-fit:contain; filter:drop-shadow(0 2px 4px #000d); }
+.inventory-snapshot-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:0; align-self:center; min-width:0; aspect-ratio:3 / 2; }
+.inventory-snapshot-tile { position:relative; display:grid; place-items:center; min-width:0; min-height:0; overflow:hidden; padding:0; border:0; background:transparent; color:#d7c9ac; cursor:pointer; aspect-ratio:1 / 1; }
+.inventory-snapshot-tile:disabled { cursor:default; }
+.inventory-snapshot-tile-frame { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
+.inventory-snapshot-empty-slot .inventory-snapshot-tile-frame { filter:brightness(.5); }
+.inventory-snapshot-item-frame { position:absolute; inset:9%; display:grid; place-items:center; }
+.inventory-snapshot-item-art { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 3px 4px #000d); }
+.inventory-snapshot-quantity { position:absolute; z-index:1; top:12%; right:12%; color:#ead29b; font:7px/1 var(--type); text-shadow:0 1px 4px #000; pointer-events:none; }
+.inventory-snapshot-tile.is-selected::after,.inventory-snapshot-tile:focus-visible::after { position:absolute; inset:8%; border:1px solid #e2c17ed1; box-shadow:inset 0 0 12px #ddb76a24; content:''; pointer-events:none; }
+.inventory-snapshot-tile:focus-visible { outline:none; }
+.inventory-snapshot-tile:hover .inventory-snapshot-tile-frame,.inventory-snapshot-tile:focus-visible .inventory-snapshot-tile-frame { filter:brightness(1.08); }
+.inventory-snapshot-empty-slot:hover .inventory-snapshot-tile-frame,.inventory-snapshot-empty-slot:focus-visible .inventory-snapshot-tile-frame { filter:brightness(.5); }
+.inventory-equipment-slot.is-empty { border-color:#51493b55; background:#191815; color:#777063; }
 .inventory-equipment-slot.is-empty:hover,.inventory-equipment-slot.is-empty:focus-visible { border-color:#51493b55; background:#191815; box-shadow:none; }
-.inventory-snapshot-slot.is-empty .inventory-empty-art,.inventory-equipment-slot.is-empty .inventory-empty-art { opacity:.22; }
-.inventory-snapshot-slot.is-empty small,.inventory-equipment-slot.is-empty .inventory-slot-label,
-.inventory-equipment-slot.is-empty b { color:#726b5f; opacity:.68; }
-.inventory-snapshot-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(68px,auto)); gap:5px; margin-top:9px; }
-.inventory-snapshot-tile,.inventory-tile { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:3px 2px; border:1px solid #725c3b66; background:linear-gradient(145deg,#30281e,#1b1915 72%); color:#d7c9ac; cursor:pointer; }
-.inventory-snapshot-tile { min-height:68px; }
-.inventory-snapshot-empty-slot { color:#71654e; cursor:default; }
-.inventory-snapshot-empty-slot { border-color:#4a433655; background:#181715; box-shadow:none!important; transition:none; }
-.inventory-snapshot-empty-slot:hover,.inventory-snapshot-empty-slot:focus-visible { border-color:#4a433655; background:#181715; box-shadow:none!important; }
+.inventory-equipment-slot.is-empty .inventory-empty-art { opacity:.22; }
+.inventory-equipment-slot.is-empty .inventory-slot-label,.inventory-equipment-slot.is-empty b { color:#726b5f; opacity:.68; }
+.inventory-tile { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:3px 2px; border:1px solid #725c3b66; background:linear-gradient(145deg,#30281e,#1b1915 72%); color:#d7c9ac; cursor:pointer; }
+.inventory-tile { min-height:94px; padding:3px 2px; }
 .inventory-empty-art { width:30px; height:32px; display:grid; place-items:center; color:#625846; font:15px/1 var(--serif); }
-.inventory-snapshot-empty-slot .inventory-empty-art { width:34px; height:34px; color:#777063; font-size:21px; opacity:.2; }
-.inventory-snapshot-tile:not(.inventory-snapshot-empty-slot):hover,.inventory-snapshot-tile:focus-visible,.inventory-tile:hover,.inventory-tile:focus-visible,.inventory-tile.is-selected { border-color:#d2ad6d; background:linear-gradient(145deg,#493820,#241e16); outline:none; }
-.inventory-snapshot-tile:focus-visible,.inventory-tile:focus-visible { box-shadow:0 0 0 2px #e7d4aa; }
-.inventory-snapshot-tile img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 3px 3px #0009); }
-.inventory-snapshot-tile .item-art-placeholder { width:100%; height:100%; display:grid; place-items:center; }
-.inventory-snapshot-tile .item-art-placeholder svg { width:30px; }
+.inventory-tile:hover,.inventory-tile:focus-visible,.inventory-tile.is-selected { border-color:#d2ad6d; background:linear-gradient(145deg,#493820,#241e16); outline:none; }
+.inventory-tile:focus-visible { box-shadow:0 0 0 2px #e7d4aa; }
 .inventory-art-frame { position:relative; width:min(64px,100%); aspect-ratio:1; flex:0 0 auto; display:grid; place-items:center; }
-.snapshot-art-frame { width:min(60px,100%); }
 .inventory-new-badge,.inventory-charge-badge { position:absolute; z-index:1; letter-spacing:.04em; }
 .inventory-new-badge { color:#e0c580; font:7px var(--type); }
 .inventory-new-badge { top:2px; right:3px; }
 .inventory-charge-badge { right:0; bottom:0; min-width:18px; padding:3px 4px 2px; border:1px solid #d3b96d; border-radius:9px; background:#16130fee; box-shadow:0 1px 4px #000b; color:#fff0b4; font:8px/1 var(--type); text-align:center; text-shadow:0 1px 2px #000; }
 .inventory-tile-new { animation:inventory-acquired 2.6s ease-in-out infinite; }
 @keyframes inventory-acquired { 0%,100% { box-shadow:0 0 0 #e2b65900; } 50% { box-shadow:inset 0 0 14px #e2b65938,0 0 9px #e2b6592f; } }
-.inventory-snapshot-empty { margin-top:8px; }
 .inventory-drawer { padding-top:7px; }
 .inventory-equipment { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:12px 0; border-bottom:1px solid var(--line); }
 .inventory-equipment-slot { min-width:0; min-height:76px; display:flex; align-items:center; gap:7px; padding:5px; border:1px solid #806d4a66; background:linear-gradient(135deg,#29251f,#201d19); color:inherit; text-align:left; cursor:pointer; }
