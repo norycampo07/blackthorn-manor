@@ -79,7 +79,14 @@ export const ARTWORK = {
   } satisfies Record<string, string>,
   itemIcons: {
     "blackthorn-dagger": "/images/icon-blackthorn-dagger.webp",
+    "blackthorn-journal": "/images/icon-blackthorn-journal.webp",
+    "butler-key": "/images/icon-butler-key.webp",
+    "family-seal-ring": "/images/icon-family-seal-ring.webp",
     "keepers-tome": "/images/icon-keepers-tome.webp",
+    "red-gem": "/images/icon-red-gem.webp",
+    "skull-ring": "/images/icon-skull-ring.webp",
+    chainmail: "/images/icon-chainmail.webp",
+    "unknown-key": "/images/icon-keepers-key.webp",
   } satisfies Record<string, string>,
   endings: {
     true: "/images/true-ending.webp",

@@ -138,6 +138,21 @@ test("Hidden Passage resolves to its new room illustration", () => {
   assert.equal(artForRoom("hidden-passage"), "/images/hidden-passage.webp");
 });
 
+test("replacement room illustrations and item icons resolve to their assets", () => {
+  assert.equal(artForRoom("entrance-hall"), "/images/entrance-hall.webp");
+  assert.equal(artForRoom("cellar"), "/images/cellar.webp");
+  assert.equal(artForRoom("servant-corridor"), "/images/servant-corridor.webp");
+  assert.equal(artForItem("red-gem"), "/images/red-gem.webp");
+  assert.equal(iconForItem("red-gem"), "/images/icon-red-gem.webp");
+  assert.equal(iconForItem("blackthorn-dagger"), "/images/icon-blackthorn-dagger.webp");
+  assert.equal(iconForItem("unknown-key"), "/images/icon-keepers-key.webp");
+  assert.equal(iconForItem("chainmail"), "/images/icon-chainmail.webp");
+  assert.equal(iconForItem("skull-ring"), "/images/icon-skull-ring.webp");
+  assert.equal(iconForItem("family-seal-ring"), "/images/icon-family-seal-ring.webp");
+  assert.equal(iconForItem("butler-key"), "/images/icon-butler-key.webp");
+  assert.equal(iconForItem("blackthorn-journal"), "/images/icon-blackthorn-journal.webp");
+});
+
 test("legacy diary and Blackthorn Journal remain distinct items with separate artwork", () => {
   assert.equal(ITEMS.find(item => item.id === "unknown-key")?.name, "Keeper's Key");
   assert.equal(artForItem("unknown-key"), "/images/keepers-key.webp");
@@ -148,7 +163,7 @@ test("legacy diary and Blackthorn Journal remain distinct items with separate ar
   assert.equal(ITEMS.find(item => item.id === "blackthorn-journal")?.name, "Blackthorn Journal");
   assert.equal(artForItem("blackthorn-journal"), "/images/blackthorn-journal.webp");
   assert.equal(iconForItem("keepers-tome"), "/images/icon-keepers-tome.webp");
-  assert.equal(iconForItem("blackthorn-journal"), "/images/blackthorn-journal.webp");
+  assert.equal(iconForItem("blackthorn-journal"), "/images/icon-blackthorn-journal.webp");
 });
 
 test("the lower compartment consumes its Butler Key after unlocking", () => {
