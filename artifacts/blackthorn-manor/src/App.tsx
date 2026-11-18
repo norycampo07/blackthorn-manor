@@ -868,9 +868,9 @@ Whatever secrets remain within are lost forever.`,
         <header className="title-brand"><span className="brand-mark">B</span><span>BLACKTHORN <i>MANOR</i></span><span className="brand-rule" /></header>
         <div className="title-content">
           <section className="title-copy">
-            <div className="eyebrow"><span className="red-dot" /> A story that remembers you</div>
-            <h1>The house<br />is <em>awake.</em></h1>
-            <p className="title-deck">The storm has sealed every door but one.<br />Your family name is already inside.</p>
+            <div className="eyebrow"><span className="red-dot" /> A story of secrets, legacy, and loss</div>
+            <h1>The<br />manor<br /><em>remembers</em></h1>
+            <p className="title-deck">A forgotten inheritance draws you back to Blackthorn Manor.<br /><br />What remains of the family waits to be found.</p>
             <label className="name-label" htmlFor="heir-name">ENTER THE NAME OF THE HEIR</label>
             <div className="name-entry">
              <input id="heir-name" value={name} onChange={event => { setName(event.target.value); setNameError(''); }} onKeyDown={event => event.key === 'Enter' && begin()} placeholder="Your name…" maxLength={24} aria-invalid={Boolean(nameError)} aria-describedby={nameError ? 'name-error' : undefined} />
