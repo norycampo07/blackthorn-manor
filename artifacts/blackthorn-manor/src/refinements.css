@@ -10,7 +10,7 @@
     linear-gradient(rgba(27, 24, 19, .68), rgba(27, 24, 19, .68)),
     url('/images/map-backdrop-blackthorn-wing.webp');
   background-position: center;
-  background-size: 100% 100%, contain;
+  background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 .map-zoom-anchor .mini-map[data-region-theme="original-manor"] {
@@ -19,7 +19,7 @@
     linear-gradient(rgba(27, 24, 19, .68), rgba(27, 24, 19, .68)),
     url('/images/map-backdrop-original-manor.webp');
   background-position: center;
-  background-size: 100% 100%, contain;
+  background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 .map-zoom-anchor .mini-map[data-region-theme="decline-wing"] {
@@ -28,7 +28,7 @@
     linear-gradient(rgba(27, 24, 19, .68), rgba(27, 24, 19, .68)),
     url('/images/map-backdrop-decline-wing.webp');
   background-position: center;
-  background-size: 100% 100%, contain;
+  background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 .map-zoom-anchor .mini-map[data-region-theme="estate-grounds"] {
@@ -37,7 +37,7 @@
     linear-gradient(rgba(27, 24, 19, .68), rgba(27, 24, 19, .68)),
     url('/images/map-backdrop-estate-grounds.webp');
   background-position: center;
-  background-size: 100% 100%, contain;
+  background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 .map-zoom-anchor .mini-map[data-region-theme="moor-gate"] {
