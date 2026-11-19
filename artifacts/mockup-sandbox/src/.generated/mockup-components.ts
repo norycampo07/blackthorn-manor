@@ -7,13 +7,13 @@ export const modules: ModuleMap = {
   "./components/mockups/inventory-attach-case-copy-Q8PKIWcU/InventoryGridBackdrop.tsx": () => import("../components/mockups/inventory-attach-case-copy-Q8PKIWcU/InventoryGridBackdrop.tsx"),
   "./components/mockups/inventory-attach-case-copy-Q8PKIWcU/ItemInspection.tsx": () => import("../components/mockups/inventory-attach-case-copy-Q8PKIWcU/ItemInspection.tsx"),
   "./components/mockups/inventory-attach-case-copy-Q8PKIWcU/MobileAdaptation.tsx": () => import("../components/mockups/inventory-attach-case-copy-Q8PKIWcU/MobileAdaptation.tsx"),
+  "./components/mockups/lead-ui/Current.tsx": () => import("../components/mockups/lead-ui/Current.tsx"),
+  "./components/mockups/lead-ui/CurrentLeadsBackdrop.tsx": () => import("../components/mockups/lead-ui/CurrentLeadsBackdrop.tsx"),
+  "./components/mockups/lead-ui/JournalStyle.tsx": () => import("../components/mockups/lead-ui/JournalStyle.tsx"),
   "./components/mockups/inventory-attach-case/AttachCase.tsx": () => import("../components/mockups/inventory-attach-case/AttachCase.tsx"),
   "./components/mockups/inventory-attach-case/AttachCasePanel.tsx": () => import("../components/mockups/inventory-attach-case/AttachCasePanel.tsx"),
   "./components/mockups/inventory-attach-case/InventoryGridBackdrop.tsx": () => import("../components/mockups/inventory-attach-case/InventoryGridBackdrop.tsx"),
   "./components/mockups/inventory-attach-case/InventorySnapshot.tsx": () => import("../components/mockups/inventory-attach-case/InventorySnapshot.tsx"),
   "./components/mockups/inventory-attach-case/ItemInspection.tsx": () => import("../components/mockups/inventory-attach-case/ItemInspection.tsx"),
-  "./components/mockups/inventory-attach-case/MobileAdaptation.tsx": () => import("../components/mockups/inventory-attach-case/MobileAdaptation.tsx"),
-  "./components/mockups/lead-ui/Current.tsx": () => import("../components/mockups/lead-ui/Current.tsx"),
-  "./components/mockups/lead-ui/CurrentLeadsBackdrop.tsx": () => import("../components/mockups/lead-ui/CurrentLeadsBackdrop.tsx"),
-  "./components/mockups/lead-ui/JournalStyle.tsx": () => import("../components/mockups/lead-ui/JournalStyle.tsx")
+  "./components/mockups/inventory-attach-case/MobileAdaptation.tsx": () => import("../components/mockups/inventory-attach-case/MobileAdaptation.tsx")
 };
