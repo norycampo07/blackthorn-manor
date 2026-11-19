@@ -11,17 +11,64 @@
 .current-lead-backdrop {
   box-sizing: border-box;
   display: flex;
+  position: relative;
   height: auto;
   flex-direction: column;
-  gap: 3px;
   overflow: hidden;
-  padding: 6px 9px 5px;
-  background:
-    radial-gradient(ellipse at 48% 43%, rgba(55, 50, 42, .34), rgba(26, 24, 21, .2) 74%, rgba(14, 13, 11, .22)),
-    repeating-linear-gradient(93deg, transparent 0 23px, rgba(205, 195, 172, .014) 23px 24px),
-    linear-gradient(128deg, rgba(47, 43, 36, .5), rgba(32, 29, 25, .38));
+  isolation: isolate;
+  filter: drop-shadow(0 9px 13px rgba(0, 0, 0, .25));
 }
 .current-leads > h2 { margin: 0 0 6px; font-weight: 400; }
+.current-lead-paper-cap {
+  z-index: 2;
+  flex: 0 0 auto;
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.current-lead-paper-cap-top {
+  aspect-ratio: 1536 / 220;
+  background-image: url('/images/current-leads-top.webp');
+}
+.current-lead-paper-cap-bottom {
+  position: relative;
+  aspect-ratio: 1536 / 230;
+  background-image: url('/images/current-leads-bottom.webp');
+}
+.current-lead-paper-middle {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 43px;
+  background-color: #30281f;
+  background-image:
+    linear-gradient(rgba(27, 23, 19, .15), rgba(27, 23, 19, .15)),
+    url('/images/current-leads-paper-texture.webp');
+  background-repeat: repeat, repeat-y;
+  background-size: auto, 100% auto;
+}
+.current-lead-paper-edge {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  pointer-events: none;
+}
+.current-lead-paper-edge-left {
+  left: 0;
+  background-image: url('/images/current-leads-left-edge.webp');
+}
+.current-lead-paper-edge-right {
+  right: 0;
+  background-image: url('/images/current-leads-right-edge.webp');
+}
+.current-lead-paper-content {
+  position: relative;
+  z-index: 2;
+  padding: 2px 18px 5px;
+}
 .current-lead-list {
   position: relative;
   display: flex;
@@ -31,15 +78,12 @@
   gap: 2px;
   overflow: hidden;
 }
-.current-leads[data-empty="true"] .current-lead-backdrop {
-  gap: 2px;
-  padding-top: 5px;
-  padding-bottom: 5px;
-}
 .current-lead-review {
-  align-self: flex-end;
-  flex: 0 0 auto;
-  margin: 0 0 0 auto;
+  position: absolute;
+  z-index: 3;
+  right: 25px;
+  bottom: 12px;
+  white-space: nowrap;
 }
 .current-lead-empty {
   display: grid;

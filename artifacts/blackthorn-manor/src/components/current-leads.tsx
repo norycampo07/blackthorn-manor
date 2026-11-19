@@ -168,58 +168,67 @@ export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, reve
     onFocusCapture={fadeGlow}>
     <h2 className="side-heading">CURRENT LEADS</h2>
     <div className="current-lead-backdrop">
-      <div ref={listRef} className="current-lead-list"
-        style={outgoing.length
-          ? { minHeight: `${Math.max(...outgoing.map(entry => entry.top + entry.height))}px` }
-          : undefined}>
-        {!displayed.length && <p className="current-lead-empty"><span aria-hidden="true">└</span><span>No current leads</span></p>}
-        {displayed.map((lead, index) => <button type="button" key={lead.id}
-          className={`current-lead ${leaving.includes(lead.id) ? 'lead-leaving' : ''} ${fading.includes(lead.id) ? 'lead-completion-fading' : ''} ${arriving.includes(lead.id) ? 'lead-arriving' : ''}`}
-          data-glowing={glowingIds.includes(lead.id) || undefined}
-          style={{ '--lead-lines': allocations[index] } as CSSProperties}
-          data-testid={`current-lead-${lead.id}`}
-          aria-label={`${lead.title}. ${lead.description}. Open linked Memoranda`}
-          aria-expanded={(lineCounts[index] ?? 2) > 2 ? active === index : undefined}
-          disabled={leaving.includes(lead.id)}
-          onPointerEnter={event => { if (event.pointerType === 'mouse') expand(index); }}
-          onPointerLeave={event => { if (event.pointerType === 'mouse') setActive(null); }}
-          onFocus={event => { if (event.currentTarget.matches(':focus-visible')) expand(index); }}
-          onBlur={() => setActive(null)}
-          onKeyDown={() => { held.current = false; }}
-          onPointerDown={event => {
-            held.current = false;
-            fadeGlow();
-            if (event.pointerType !== 'touch') return;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            stopHold();
-            // Even a non-truncated long press must not become an unintended navigation.
-            holdTimer.current = setTimeout(() => { held.current = true; expand(index); }, 450);
-          }}
-          onPointerUp={() => { stopHold(); if (held.current) setActive(null); }}
-          onPointerCancel={() => { stopHold(); held.current = true; setActive(null); }}
-          onContextMenu={event => event.preventDefault()}
-          onClick={() => {
-            fadeGlow();
-            if (held.current) { held.current = false; return; }
-            onOpen(lead);
-          }}>
-          <span className="current-lead-title"><span aria-hidden="true">•</span><span>{lead.title}</span></span>
-          <span className="current-lead-description-row" aria-hidden={allocations[index] === 0 || undefined}>
-            <span aria-hidden="true">└</span>
-            <span className="current-lead-description">{lead.description}</span>
-          </span>
-        </button>)}
-        {outgoing.map(entry => <div key={`outgoing-${entry.lead.id}`} aria-hidden="true"
-          className="current-lead lead-crossfade-out"
-          style={{ '--lead-top': `${entry.top}px`, '--lead-height': `${entry.height}px`, '--lead-lines': 2 } as CSSProperties}>
-          <span className="current-lead-title"><span aria-hidden="true">•</span><span>{entry.lead.title}</span></span>
-          <span className="current-lead-description-row">
-            <span aria-hidden="true">└</span>
-            <span className="current-lead-description">{entry.lead.description}</span>
-          </span>
-        </div>)}
+      <div className="current-lead-paper-cap current-lead-paper-cap-top" aria-hidden="true" />
+      <div className="current-lead-paper-middle">
+        <div className="current-lead-paper-edge current-lead-paper-edge-left" aria-hidden="true" />
+        <div className="current-lead-paper-edge current-lead-paper-edge-right" aria-hidden="true" />
+        <div className="current-lead-paper-content">
+          <div ref={listRef} className="current-lead-list"
+            style={outgoing.length
+              ? { minHeight: `${Math.max(...outgoing.map(entry => entry.top + entry.height))}px` }
+              : undefined}>
+            {!displayed.length && <p className="current-lead-empty"><span aria-hidden="true">└</span><span>No current leads</span></p>}
+            {displayed.map((lead, index) => <button type="button" key={lead.id}
+              className={`current-lead ${leaving.includes(lead.id) ? 'lead-leaving' : ''} ${fading.includes(lead.id) ? 'lead-completion-fading' : ''} ${arriving.includes(lead.id) ? 'lead-arriving' : ''}`}
+              data-glowing={glowingIds.includes(lead.id) || undefined}
+              style={{ '--lead-lines': allocations[index] } as CSSProperties}
+              data-testid={`current-lead-${lead.id}`}
+              aria-label={`${lead.title}. ${lead.description}. Open linked Memoranda`}
+              aria-expanded={(lineCounts[index] ?? 2) > 2 ? active === index : undefined}
+              disabled={leaving.includes(lead.id)}
+              onPointerEnter={event => { if (event.pointerType === 'mouse') expand(index); }}
+              onPointerLeave={event => { if (event.pointerType === 'mouse') setActive(null); }}
+              onFocus={event => { if (event.currentTarget.matches(':focus-visible')) expand(index); }}
+              onBlur={() => setActive(null)}
+              onKeyDown={() => { held.current = false; }}
+              onPointerDown={event => {
+                held.current = false;
+                fadeGlow();
+                if (event.pointerType !== 'touch') return;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                stopHold();
+                // Even a non-truncated long press must not become an unintended navigation.
+                holdTimer.current = setTimeout(() => { held.current = true; expand(index); }, 450);
+              }}
+              onPointerUp={() => { stopHold(); if (held.current) setActive(null); }}
+              onPointerCancel={() => { stopHold(); held.current = true; setActive(null); }}
+              onContextMenu={event => event.preventDefault()}
+              onClick={() => {
+                fadeGlow();
+                if (held.current) { held.current = false; return; }
+                onOpen(lead);
+              }}>
+              <span className="current-lead-title"><span aria-hidden="true">•</span><span>{lead.title}</span></span>
+              <span className="current-lead-description-row" aria-hidden={allocations[index] === 0 || undefined}>
+                <span aria-hidden="true">└</span>
+                <span className="current-lead-description">{lead.description}</span>
+              </span>
+            </button>)}
+            {outgoing.map(entry => <div key={`outgoing-${entry.lead.id}`} aria-hidden="true"
+              className="current-lead lead-crossfade-out"
+              style={{ '--lead-top': `${entry.top}px`, '--lead-height': `${entry.height}px`, '--lead-lines': 2 } as CSSProperties}>
+              <span className="current-lead-title"><span aria-hidden="true">•</span><span>{entry.lead.title}</span></span>
+              <span className="current-lead-description-row">
+                <span aria-hidden="true">└</span>
+                <span className="current-lead-description">{entry.lead.description}</span>
+              </span>
+            </div>)}
+          </div>
+        </div>
       </div>
-      <button type="button" className={`rail-navigation-link current-lead-review ${reviewMemorandaUnread ? 'rail-navigation-link-unread' : ''}`} onClick={onReviewMemoranda}>Review Memoranda →</button>
+      <div className="current-lead-paper-cap current-lead-paper-cap-bottom">
+        <button type="button" className={`rail-navigation-link current-lead-review ${reviewMemorandaUnread ? 'rail-navigation-link-unread' : ''}`} onClick={onReviewMemoranda}>Review Memoranda →</button>
+      </div>
     </div>
   </section>;
 }
