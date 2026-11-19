@@ -93,6 +93,7 @@
 }
 
 .leads-paper-cap-bottom {
+  position: relative;
   aspect-ratio: 1536 / 230;
   background-image: url('/__mockup/images/current-leads-bottom.webp');
 }
@@ -190,10 +191,13 @@
 }
 
 .leads-paper-footer {
-  align-self: flex-end;
+  position: absolute;
+  right: 25px;
+  bottom: 12px;
   color: #c0a97a;
   font: 8px/1.3 'Special Elite', monospace;
   text-align: right;
+  white-space: nowrap;
 }
 
 @media (max-width: 620px) {

@@ -56,10 +56,11 @@ function JournalBackdrop({ label, leads }: (typeof states)[number]) {
                   <span>No current leads</span>
                 </p>
               )}
-              <div className="leads-paper-footer">Review Memoranda →</div>
             </div>
           </div>
-          <div className="leads-paper-cap leads-paper-cap-bottom" aria-hidden="true" />
+          <div className="leads-paper-cap leads-paper-cap-bottom">
+            <div className="leads-paper-footer">Review Memoranda →</div>
+          </div>
         </div>
       </section>
     </article>
