@@ -1,0 +1,208 @@
+.leads-backdrop-study {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 28px 34px 34px;
+  color: #e7ddc8;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(90, 74, 52, .16), transparent 55%),
+    #191713;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.leads-backdrop-study *,
+.leads-backdrop-study *::before,
+.leads-backdrop-study *::after {
+  box-sizing: border-box;
+}
+
+.leads-backdrop-intro {
+  width: min(100%, 740px);
+  margin: 0 auto 22px;
+  border-bottom: 1px solid rgba(193, 173, 128, .16);
+  padding-bottom: 14px;
+}
+
+.leads-backdrop-intro > span,
+.leads-backdrop-state-label {
+  color: #9b8a68;
+  font: 8px 'Special Elite', monospace;
+  letter-spacing: .15em;
+}
+
+.leads-backdrop-intro h1 {
+  margin: 5px 0 3px;
+  color: #ded2ba;
+  font: 500 25px/1.1 'Cormorant Garamond', Georgia, serif;
+}
+
+.leads-backdrop-intro p {
+  margin: 0;
+  color: #8f8778;
+  font: 11px/1.45 'DM Sans', sans-serif;
+}
+
+.leads-backdrop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 18px;
+  width: min(100%, 740px);
+  margin: 0 auto;
+}
+
+.leads-backdrop-state {
+  min-width: 0;
+}
+
+.leads-backdrop-state-label {
+  margin: 0 0 7px 2px;
+  color: #736a5b;
+}
+
+.leads-backdrop-panel {
+  width: min(100%, 280px);
+  margin: 0 auto;
+}
+
+.leads-backdrop-heading {
+  margin: 0 0 6px;
+  color: #c0ac7a;
+  font: 400 9px/1.3 'Special Elite', monospace;
+  letter-spacing: .14em;
+}
+
+.leads-paper {
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  filter: drop-shadow(0 9px 13px rgba(0, 0, 0, .32));
+}
+
+.leads-paper-cap {
+  z-index: 2;
+  flex: 0 0 auto;
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.leads-paper-cap-top {
+  aspect-ratio: 1536 / 220;
+  background-image: url('/__mockup/images/current-leads-top.webp');
+}
+
+.leads-paper-cap-bottom {
+  aspect-ratio: 1536 / 230;
+  background-image: url('/__mockup/images/current-leads-bottom.webp');
+}
+
+.leads-paper-middle {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 43px;
+  background-color: #30281f;
+  background-image:
+    linear-gradient(rgba(27, 23, 19, .15), rgba(27, 23, 19, .15)),
+    url('/__mockup/images/current-leads-paper-texture.webp');
+  background-repeat: repeat, repeat-y;
+  background-size: auto, 100% auto;
+}
+
+.leads-paper-edge {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  pointer-events: none;
+}
+
+.leads-paper-edge-left {
+  left: 0;
+  background-image: url('/__mockup/images/current-leads-left-edge.webp');
+}
+
+.leads-paper-edge-right {
+  right: 0;
+  background-image: url('/__mockup/images/current-leads-right-edge.webp');
+}
+
+.leads-paper-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 18px 5px;
+}
+
+.leads-paper-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.leads-paper-item {
+  min-width: 0;
+  padding: 3px 0 4px;
+  color: #d7cebc;
+}
+
+.leads-paper-title,
+.leads-paper-description,
+.leads-paper-empty {
+  display: grid;
+  grid-template-columns: 11px minmax(0, 1fr);
+  gap: 3px;
+}
+
+.leads-paper-title {
+  align-items: baseline;
+  color: #c7bba4;
+  font: 500 14px/1.18 'Cormorant Garamond', Georgia, serif;
+}
+
+.leads-paper-title > :first-child {
+  color: #9d9179;
+  font: 14px/1 'Cormorant Garamond', Georgia, serif;
+}
+
+.leads-paper-description {
+  margin-top: 2px;
+  padding-left: 12px;
+  color: #918879;
+  font: 500 9.3px/1.4 'DM Sans', sans-serif;
+}
+
+.leads-paper-description > :first-child,
+.leads-paper-empty > :first-child {
+  color: #8e8574;
+  font: 11px/1.3 'Cormorant Garamond', Georgia, serif;
+}
+
+.leads-paper-empty {
+  margin: 1px 0 0;
+  color: #8d8474;
+  font: 500 9.5px/1.4 'DM Sans', sans-serif;
+}
+
+.leads-paper-footer {
+  align-self: flex-end;
+  color: #c0a97a;
+  font: 8px/1.3 'Special Elite', monospace;
+  text-align: right;
+}
+
+@media (max-width: 620px) {
+  .leads-backdrop-study {
+    padding: 22px 18px;
+  }
+
+  .leads-backdrop-grid {
+    grid-template-columns: 1fr;
+    gap: 19px;
+  }
+}
