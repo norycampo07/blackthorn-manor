@@ -1,4 +1,4 @@
-.right-rail > .current-leads { display: block; margin-top: 12px; }
+.right-rail > .current-leads, .right-rail-folio > .current-leads { display: block; margin-top: 12px; }
 :root {
   --lead-title-line-height: 17.3px;
   --lead-description-line-height: 14.2px;

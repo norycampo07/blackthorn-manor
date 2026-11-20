@@ -1070,6 +1070,7 @@ Whatever secrets remain within are lost forever.`,
               applyResult(game, beginPendingEncounter(game));
             }}
             onLeave={() => { setDiscoveryDialog(null); persist(leavePendingEncounter(game)); }} /> : <>
+          <div className="right-rail-folio">
           <div
             ref={mapZoomAnchorRef}
             className={`map-card map-zoom-anchor ${mapZoomActive ? 'zoom-active' : ''}`}
@@ -1216,6 +1217,7 @@ Whatever secrets remain within are lost forever.`,
               aria-label={game.pocketsNewItemIds?.length ? 'View Full Inventory — new items' : 'View Full Inventory'}
               data-testid="button-view-full-inventory"
               onClick={() => openPanel('inventory')}>View Full Inventory →</button>
+          </div>
           </div>
           </>}
         </aside>
