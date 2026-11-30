@@ -4,7 +4,7 @@ import './ResourceSpotlightStudy.css';
 
 type Resource = 'STAMINA' | 'FEAR' | 'SKILL' | 'LUCK';
 type EventSample = { resource: Resource; cause: string; before: number; delta: number; max: number };
-type SpotlightPhase = 'enter' | 'delta' | 'emphasis' | 'gauge' | 'settle' | 'retract';
+type SpotlightPhase = 'enter' | 'delta' | 'emphasis' | 'gauge' | 'retract';
 type ActiveSpotlight = { id: number; event: EventSample; phase: SpotlightPhase; progressed: boolean; cascade: boolean };
 
 const EVENTS: Record<Resource, EventSample> = {
@@ -22,10 +22,10 @@ const CASCADE_EVENTS: EventSample[] = [
   { ...EVENTS.LUCK, cause: 'The Kindred Draws Close' },
 ];
 const CASCADE_STAGGER_MS = 130;
-const SINGLE_EVENT_TIMING = { enter: 320, delta: 280, emphasis: 540, gauge: 900, settle: 720, retract: 460 };
-const CASCADE_EVENT_TIMING = { enter: 180, delta: 90, emphasis: 150, gauge: 330, settle: 120, retract: 180 };
+const SINGLE_EVENT_TIMING = { enter: 320, delta: 280, emphasis: 540, gauge: 900, retract: 460 };
+const CASCADE_EVENT_TIMING = { enter: 180, delta: 90, emphasis: 150, gauge: 330, retract: 180 };
 const RESOURCE_ORDER: Resource[] = ['STAMINA', 'SKILL', 'LUCK', 'FEAR'];
-const ROW_TOP: Record<Resource, number> = { STAMINA: 178, SKILL: 243, LUCK: 307, FEAR: 422 };
+const ROW_TOP: Record<Resource, number> = { STAMINA: 178, SKILL: 243, LUCK: 307, FEAR: 390 };
 const finalValue = (event: EventSample) => Math.max(0, Math.min(event.max, event.before + event.delta));
 const deltaText = (delta: number) => `${delta > 0 ? '+' : '−'}${Math.abs(delta)}`;
 
@@ -76,7 +76,7 @@ function SpotlightGauge({ event, progressed, rapid }: { event: EventSample; prog
 
 export function ResourceSpotlightStudy() {
   const [activeSpotlights, setActiveSpotlights] = useState<ActiveSpotlight[]>([
-    { id: 0, event: DEFAULT_STAMINA_SEGMENT_PREVIEW, phase: 'emphasis', progressed: true, cascade: false },
+    { id: 0, event: DEFAULT_STAMINA_SEGMENT_PREVIEW, phase: 'gauge', progressed: true, cascade: false },
   ]);
   const [values, setValues] = useState<Record<Resource, number>>({ STAMINA: 21, FEAR: 4, SKILL: 8, LUCK: 10 });
   const timers = useRef<number[]>([]);
@@ -111,13 +111,10 @@ export function ResourceSpotlightStudy() {
         schedulePhase(generation, timing.emphasis, () => {
           updateSpotlight(id, { phase: 'gauge', progressed: true });
           schedulePhase(generation, timing.gauge, () => {
-            updateSpotlight(id, { phase: 'settle' });
-            schedulePhase(generation, timing.settle, () => {
-              updateSpotlight(id, { phase: 'retract' });
-              schedulePhase(generation, timing.retract, () => {
-                setValues(current => ({ ...current, [event.resource]: finalValue(event) }));
-                setActiveSpotlights(current => current.filter(spotlight => spotlight.id !== id));
-              });
+            updateSpotlight(id, { phase: 'retract' });
+            schedulePhase(generation, timing.retract, () => {
+              setValues(current => ({ ...current, [event.resource]: finalValue(event) }));
+              setActiveSpotlights(current => current.filter(spotlight => spotlight.id !== id));
             });
           });
         });
@@ -214,11 +211,10 @@ export function ResourceSpotlightStudy() {
 
         {activeSpotlights.map(spotlight => {
           const { event, phase, progressed, cascade } = spotlight;
-          const showDelta = phase === 'delta' || phase === 'emphasis' || phase === 'gauge';
-          const settled = phase === 'settle';
+          const showDelta = phase !== 'enter';
           return <article
             key={spotlight.id}
-            className={`rs-spotlight ${phase === 'settle' ? 'is-settled' : ''} ${phase === 'retract' ? 'is-retracting' : ''} ${cascade ? 'is-cascade' : ''} ${event.resource === 'FEAR' ? 'is-fear' : ''}`}
+            className={`rs-spotlight ${phase === 'retract' ? 'is-retracting' : ''} ${cascade ? 'is-cascade' : ''} ${event.resource === 'FEAR' ? 'is-fear' : ''} ${event.resource === 'SKILL' ? 'is-skill' : ''} ${event.resource === 'LUCK' ? 'is-luck' : ''}`}
             style={{ top: ROW_TOP[event.resource] }}
             aria-live={cascade ? 'off' : 'polite'}
             aria-label={`${event.resource} changed: ${event.before} ${deltaText(event.delta)}, cause ${event.cause}`}
@@ -230,15 +226,14 @@ export function ResourceSpotlightStudy() {
             <div className="rs-spotlight-main">
               <div className="rs-resource-name">{event.resource}</div>
               <div className="rs-readout">
-                <b>{settled ? finalValue(event) : event.before}</b>
+                <b>{event.before}</b>
                 {showDelta && <em className={phase === 'emphasis' ? 'is-focal' : ''}>({deltaText(event.delta)})</em>}
                 <span>/ {event.max}</span>
               </div>
             </div>
             <SpotlightGauge event={event} progressed={progressed} rapid={cascade} />
             <div className="rs-gauge-foot">
-              <span>{settled ? 'FINAL VALUE' : phase === 'gauge' ? 'GAUGE IN MOTION' : progressed ? 'AFTER THE EVENT' : 'BEFORE THE EVENT'}</span>
-              <b>{progressed ? finalValue(event) : event.before} / {event.max}</b>
+              <span>{phase === 'gauge' ? 'GAUGE IN MOTION' : 'BEFORE THE EVENT'}</span>
             </div>
           </article>;
         })}
