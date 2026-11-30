@@ -59,6 +59,19 @@ test('Shadow Hound special and critical cues use the fast predatory sequence', (
   assert.equal(duration('shadow-hound', 'special'), 716);
 });
 
+test('Bell Ringer and Shadow Hound attack effects use assets shipped with the game', () => {
+  for (const asset of [
+    'bell-ringer-attack-smash1.png',
+    'bell-ringer-attack-smash2.png',
+    'bell-ringer-attack-smash3.png',
+    'shadow-hound-claw1.png',
+    'shadow-hound-claw2.png',
+    'shadow-hound-attack-claw3.png',
+  ]) {
+    assert.ok(existsSync(new URL(`../../public/images/${asset}`, import.meta.url)), asset);
+  }
+});
+
 test('Hanging Lady special and critical cues surround the battlefield with lightning', () => {
   assert.deepEqual(phases('hanging-lady', 'special'), [
     'hanging-charge', 'hanging-release', 'hanging-release-delay',

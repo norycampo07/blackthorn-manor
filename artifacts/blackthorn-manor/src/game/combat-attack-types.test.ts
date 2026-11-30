@@ -121,6 +121,44 @@ test("successful enemy strikes receive an outcome label without changing damage"
   assert.ok(outcomes[2]!.combat?.log.some((line) => line.includes("critical attack")));
 });
 
+test("Bell Ringer and Shadow Hound attack presentation does not change damage", () => {
+  for (const { monsterId, drawsBeforePresentation } of [
+    { monsterId: "bell-ringer", drawsBeforePresentation: 7 },
+    { monsterId: "shadow-hound", drawsBeforePresentation: 8 },
+  ]) {
+    const initial = startCombat({ ...createGame(`${monsterId} Heir`), skill: 0, luck: 0 }, monsterId);
+    const outcomes = [0.25, 0.65, 0.9].map((typeRoll) => withRandomValues(
+      [...Array(drawsBeforePresentation).fill(0.99), typeRoll],
+      () => combatTurn(initial, "attack"),
+    ));
+
+    assert.deepEqual(outcomes.map((state) => state.combat?.lastEnemyAttackType), [
+      "standard", "special", "critical",
+    ], `${monsterId} presentation labels`);
+    assert.ok(outcomes.every((state) => state.stamina === outcomes[0]!.stamina), `${monsterId} player damage`);
+    assert.ok(outcomes.every((state) => state.combat?.enemyStamina === outcomes[0]!.combat?.enemyStamina),
+      `${monsterId} enemy damage`);
+  }
+});
+
+test("Bell Ringer and Shadow Hound choose a presentation for each enemy strike", () => {
+  for (const { monsterId, drawsBeforePresentation } of [
+    { monsterId: "bell-ringer", drawsBeforePresentation: 7 },
+    { monsterId: "shadow-hound", drawsBeforePresentation: 8 },
+  ]) {
+    const initial = startCombat({ ...createGame(`${monsterId} Heir`), skill: 0, luck: 0 }, monsterId);
+    const resolveStrike = (state: ReturnType<typeof startCombat>, typeRoll: number) => withRandomValues(
+      [...Array(drawsBeforePresentation).fill(0.99), typeRoll],
+      () => combatTurn(state, "attack"),
+    );
+    const firstStrike = resolveStrike(initial, 0.25);
+    const secondStrike = resolveStrike(firstStrike, 0.9);
+
+    assert.equal(firstStrike.combat?.lastEnemyAttackType, "standard", `${monsterId} first strike`);
+    assert.equal(secondStrike.combat?.lastEnemyAttackType, "critical", `${monsterId} second strike`);
+  }
+});
+
 test("enemy FEAR attacks retain their roll while using critical presentation", () => {
   const initial = startCombat({ ...createGame("Fear Heir"), skill: 0, luck: 0 }, "hanging-lady");
   const next = withRandomValues(
