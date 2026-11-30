@@ -22,3 +22,4 @@
 - [Lead chapter ownership](lead-system-chapter-ownership.md) — Memoranda chapter assignment can differ from Map Drawer room regions; use the user's clarified grouping for Lead classification.
 - [Kindred attack mock-up scope](kindred-attack-mockup-scope.md) — keep current Kindred effects visual-only until the user supplies replacements.
 - [Battle and encounter art boundary](battle-encounter-art-boundary.md) — full-scene monster illustrations replace battle art only; keep separate encounter artwork unless asked.
+- [Bell Ringer prototype parity](bell-ringer-prototype-parity.md) — keep the live Bell Ringer effect anchor and expansion aligned with the approved mockup.

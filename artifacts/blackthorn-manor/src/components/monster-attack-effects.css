@@ -130,14 +130,14 @@
 
 .bs-bell-effect {
   position: absolute;
-  bottom: 2.4%;
+  top: 69%;
   left: 50%;
   display: grid;
   place-items: center;
-  width: 48%;
+  width: 40%;
   aspect-ratio: 1;
-  transform: translate(-50%, 0);
-  transform-origin: center bottom;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
   mix-blend-mode: screen;
   filter: drop-shadow(0 0 12px rgba(243, 206, 132, .65));
 }
@@ -151,7 +151,7 @@
 
 .bs-bell-effect--impact { animation: bs-bell-impact-burst 250ms cubic-bezier(.12, .75, .22, 1) both; }
 .bs-bell-effect--shockwave {
-  width: 38.4%;
+  width: 32%;
   animation: bs-bell-shockwave-expand 250ms cubic-bezier(.1, .72, .2, 1) both;
 }
 .bs-bell-effect--aftershock { animation: bs-bell-aftershock-fade 120ms ease-out both; }
@@ -163,8 +163,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 90%, rgba(255, 245, 218, .9), rgba(255, 224, 169, .38) 20%, transparent 55%),
-    rgba(242, 222, 183, .24);
+    radial-gradient(circle at 50% 69%, rgba(255, 238, 197, .96), rgba(255, 224, 169, .45) 20%, transparent 55%),
+    rgba(242, 222, 183, .46);
   mix-blend-mode: screen;
   animation: bs-bell-flash 120ms ease-out both;
 }
@@ -597,20 +597,21 @@
 }
 
 @keyframes bs-bell-impact-burst {
-  0% { opacity: 0; transform: translate(-50%, 0) scale(.25); }
-  32% { opacity: 1; transform: translate(-50%, 0) scale(1.1); }
-  100% { opacity: .72; transform: translate(-50%, 0) scale(.9); }
+  0% { opacity: .1; transform: translate(-50%, -50%) scale(.35); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(2.6); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.89); }
 }
 
 @keyframes bs-bell-shockwave-expand {
-  0% { opacity: 0; transform: translate(-50%, 0) scale(.35); }
-  18% { opacity: .95; }
-  100% { opacity: 0; transform: translate(-50%, 0) scale(2.6); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.19); }
+  18% { opacity: .92; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.66); }
 }
 
 @keyframes bs-bell-aftershock-fade {
-  0% { opacity: .72; transform: translate(-50%, 0) scale(.9); }
-  100% { opacity: 0; transform: translate(-50%, 0) scale(1.5); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.42); }
+  25% { opacity: .82; transform: translate(-50%, -50%) scale(2.36); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); }
 }
 
 @keyframes bs-bell-flash {
