@@ -9,7 +9,7 @@ export function FearDisplay({ fear, className = '' }: { fear: number; className?
   const gradientId = useId();
   const level = Math.max(0, Math.min(10, Math.round(fear)));
   return (
-    <div className={`fd-root fd-level-${level} ${className}`} role="img" aria-label={`Fear ${level} of 10`} data-testid="fear-display">
+    <div className={`fd-root fd-level-${level} ${className}`} role="img" aria-label={`Fear ${level} of 10`} data-testid="fear-display" data-resource-anchor="fear">
       <div className="fd-head"><span>FEAR</span><b>{level} / 10</b></div>
       <div className="fd-grid" aria-hidden="true">
         {Array.from({ length: 10 }, (_, i) => {

@@ -41,6 +41,7 @@ import { knownLocks } from '@/game/map-state';
 import { getLocalMapExits, getProgressiveMapDrawer, isMapDrawerRoomDiscovered } from '@/game/map-navigation';
 import { DEFEAT_TRANSITION_MS, defeatSnapshot, isFinalEnemyDefeat } from '@/game/encounter-transitions';
 import { attackEffectKind, getMonsterAttackSequenceDuration } from '@/components/monster-attack-sequences';
+import { collectResourceSpotlights, type ResourceSpotlightBatch, type SpotlightResource } from '@/game/resource-spotlights';
 import {
   CONSUMABLE_ITEM_IDS, equipmentEffectText, isArmorItem, isConsumableItem, isWeaponItem,
   hasUsableItem,
@@ -72,6 +73,28 @@ const miniMapTooltip = (targetRoomId: string, currentRoomId: string, discovered:
   targetRoomId === currentRoomId ? 'You are here' : discovered ? undefined : 'Unexplored passage';
 const pretty = (id: string) => id.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
 
+function resourceSpotlightCause(previous: GameState, next: GameState, fallback: string, resource: SpotlightResource): string {
+  if (next.lastLuck && next.lastLuck !== previous.lastLuck) {
+    return next.lastLuck.success ? 'Luck Is on Your Side' : 'Misfortune';
+  }
+  if (resource === 'stamina' && previous.combat && next.stamina < previous.stamina) {
+    return `${getMonster(previous.combat.monsterId)?.name ?? 'The Enemy'} Strike`;
+  }
+  if (resource === 'fear' && next.fear > previous.fear
+    && (next.lastEvent?.type === 'fear' || next.lastEvent?.type === 'death')) {
+    const cause = (next.lastEvent.message ?? '')
+      .replace(/^THE TERROR BECOMES UNBEARABLE[.:]?\s*/i, '')
+      .replace(/\s+\+\d+\s+FEAR.*$/i, '')
+      .replace(/\s+−?\d+\s+STAMINA.*$/i, '')
+      .split(/[\n.!?]/, 1)[0]
+      ?.trim();
+    if (cause) return cause.length > 50 ? `${cause.slice(0, 47).trimEnd()}…` : cause;
+  }
+  const source = fallback || next.lastEvent?.message || 'The Manor Moves';
+  const concise = source.split(/[\n.!?]/, 1)[0]?.trim() || 'The Manor Moves';
+  return concise.length > 50 ? `${concise.slice(0, 47).trimEnd()}…` : concise;
+}
+
 export default function App() {
   return <><Game /><HoverTooltips /></>;
 }
@@ -102,6 +125,17 @@ function Game() {
     enemyPhase?: 'human' | 'demon'; fearAttack?: boolean; blackthornTransformedAttack?: BlackthornTransformedAttack;
     kindredAttackPresentation?: KindredAttackPresentation;
   } | null>(null);
+  const [resourceSpotlightQueue, setResourceSpotlightQueue] = useState<ResourceSpotlightBatch[]>([]);
+  const resourceSpotlightBatchId = useRef(0);
+  const queueResourceSpotlights = useCallback((previous: GameState, next: GameState, fallback = '') => {
+    if (next.phase === 'dead' || next.phase === 'ending') return;
+    const id = String(++resourceSpotlightBatchId.current);
+    const events = collectResourceSpotlights(previous, next, resource => resourceSpotlightCause(previous, next, fallback, resource), id);
+    if (events.length) setResourceSpotlightQueue(current => [...current, { id, events }]);
+  }, []);
+  const finishResourceSpotlights = useCallback((id: string) => {
+    setResourceSpotlightQueue(current => current.filter(batch => batch.id !== id));
+  }, []);
   const fearCommit = useRef<(() => void) | null>(null);
   const transitionLocked = useRef(false);
   const battleLeadSnapshot = useRef<ReturnType<typeof getCurrentLeads> | undefined>(undefined);
@@ -355,6 +389,7 @@ function Game() {
     if (!sourceGame || transitionLocked.current || investigation || discoveryDialog || sourceGame.phase !== 'playing') return;
     const completed = reconcileLeads(markInvestigationCompleteIfReady(sourceGame, sceneId), sourceGame);
     if (completed !== sourceGame) {
+      queueResourceSpotlights(sourceGame, completed, 'The Investigation');
       setGame(completed);
       saveGame(completed);
     }
@@ -370,6 +405,7 @@ function Game() {
     const result = investigate(game, investigation, hotspot.id);
     const next = result === game ? game : reconcileLeads(ensureEquipmentDefaults(result), game);
     if (next === game) return true;
+    queueResourceSpotlights(game, next, hotspot.tooltip);
     setGame(next);
     setDiscoveryDialog(next.pendingDiscovery ?? null);
     return saveGame(next);
@@ -377,8 +413,10 @@ function Game() {
   const closeInvestigation = () => {
     setInvestigation(null);
   };
-  const persist = (next: GameState) => {
+  const persist = (next: GameState, spotlightCause?: string, previousOverride?: GameState, showSpotlights = true) => {
+    const previous = previousOverride ?? game ?? undefined;
     const reconciled = reconcileLeads(ensureEquipmentDefaults(next), game ?? undefined);
+    if (showSpotlights && previous) queueResourceSpotlights(previous, reconciled, spotlightCause ?? '');
     setGame(reconciled);
     const ok = saveGame(reconciled);
     if (!ok) notify('This browser could not keep a save file.');
@@ -402,7 +440,10 @@ function Game() {
   };
   const equipInventoryItem = (slot: 'weapon' | 'armor', itemId: string | null) => {
     if (!game) return;
-    persist(setEquippedItem(game, slot, itemId));
+    const itemName = itemId
+      ? `${getItem(itemId)?.name ?? pretty(itemId)} equipped`
+      : `${slot === 'weapon' ? 'Weapon' : 'Armor'} unequipped`;
+    persist(setEquippedItem(game, slot, itemId), itemName);
   };
   const performInventoryAction = (itemId: string) => {
     if (isPotionItemId(itemId)) {
@@ -475,13 +516,13 @@ function Game() {
   // after the candle sequence, including fatal fear and combat outcomes.
   const applyResult = (
     previous: GameState, next: GameState, dialog?: DiscoveryModal,
-    after?: () => void, action: { choiceId?: string; combatAction?: CombatAction } = {},
+    after?: () => void, action: { choiceId?: string; combatAction?: CombatAction; spotlightCause?: string } = {},
   ) => {
     if (transitionLocked.current) return;
     setGuidance(current => advanceGuidance(current, previous, next, action));
     const result = stageDiscoveries(previous, next, dialog ?? next.pendingDiscovery);
     const commit = () => {
-      persist(result);
+      persist(result, action.spotlightCause ?? '', previous);
       setDiscoveryDialog(result.pendingDiscovery ?? null);
       after?.();
     };
@@ -533,7 +574,7 @@ function Game() {
       setPanel(null);
       setDiscoveryDialog(null);
       fearCommit.current = () => {
-        persist(result);
+        persist(result, 'The Hooded Figure', game);
         setDiscoveryDialog(result.pendingDiscovery ?? null);
       };
       setFearTransition({ fromFear: game.fear, toFear: result.fear, eventId: Date.now() });
@@ -554,6 +595,7 @@ function Game() {
   const itemUseVisual = itemImpact ? <div className="item-use-label" role="status">{getDisplayItem(game!, itemImpact)?.name ?? 'Item'} used</div> : null;
   const begin = (resume = false) => {
     setBattleRunning(false);
+    setResourceSpotlightQueue([]);
     battleLeadSnapshot.current = undefined;
     const saved = resume ? loadGame() : null;
     if (!saved && !name.trim()) {
@@ -578,10 +620,11 @@ function Game() {
     if (transitionLocked.current) return;
     if (!window.confirm('Leave this history and begin again? Your saved page will be replaced.')) return;
     setBattleRunning(false);
+    setResourceSpotlightQueue([]);
     battleLeadSnapshot.current = undefined;
     const next = restartGame(game?.username || name || 'Unknown Guest');
     if (guidance.combat === 'active') markGuidance({ combat: 'done' });
-    persist(next);
+    persist(next, undefined, game ?? undefined, false);
     setPanel(null);
     setDiscoveryDialog(null);
     setEndingStage(0);
@@ -598,6 +641,7 @@ function Game() {
     const saved = loadGame();
     if (!saved) { notify('No saved story is waiting.'); return; }
     battleLeadSnapshot.current = undefined;
+    setResourceSpotlightQueue([]);
     setGame(saved);
     setName(saved.username);
     setScreen('play');
@@ -633,7 +677,7 @@ Whatever secrets remain within are lost forever.`,
     } : undefined;
     applyResult(game, next, collapseDialog ?? rewardDialog, () => {
       if (lightsTunnelWithMatchbox && next.roomId === 'secret-tunnel') showItemUse('matchbox');
-    });
+    }, { spotlightCause: getRoom(roomId)?.title ?? 'The Passage' });
     setPanel(null);
   };
   const makeChoice = (choice: StoryChoice, launcher?: HTMLElement) => {
@@ -674,6 +718,7 @@ Whatever secrets remain within are lost forever.`,
       const entered = interact(game, choice.id);
       const committed = reconcileLeads(ensureEquipmentDefaults(entered), game);
       if (committed !== game) {
+        queueResourceSpotlights(game, committed, choice.label);
         setGame(committed);
         saveGame(committed);
       }
@@ -723,7 +768,7 @@ Whatever secrets remain within are lost forever.`,
     }
     applyResult(game, next, dialog, () => {
       if (choice.requires && next.discoveries.includes(choice.id)) showItemUse(choice.requires);
-    }, { choiceId: choice.id });
+    }, { choiceId: choice.id, spotlightCause: choice.label });
   };
   const useLuck = () => {
     if (!game || transitionLocked.current) return;
@@ -851,7 +896,12 @@ Whatever secrets remain within are lost forever.`,
         `${defeatNarrative(defeated, next.lastCombatDialogue)}${defeated === 'lord-blackthorn' ? '' : '\n\n+100 HOUSE SCORE'}`,
       );
       if (next.phase === 'ending') setEndingStage(0);
-    }, { combatAction: action });
+    }, {
+      combatAction: action,
+      spotlightCause: action === 'item' && itemId
+        ? `${getDisplayItem(game, itemId)?.name ?? pretty(itemId)} used`
+        : 'Combat Exchange',
+    });
     if (isFinalEnemyDefeat(game, next)) {
       setBattleRunning(false);
       setToast('');
@@ -886,13 +936,13 @@ Whatever secrets remain within are lost forever.`,
     const next = usePotion(game, id);
     applyResult(game, next, next.phase === 'dead' ? undefined : {
       kind: 'examine', title: 'THE VIAL REVEALS ITSELF', itemId: id, story: next.lastEvent?.message ?? '',
-    }, () => showItemUse(id));
+    }, () => showItemUse(id), { spotlightCause: `${getDisplayItem(game, id)?.name ?? pretty(id)} used` });
   };
   const advanceVision = () => {
     if (!game) return;
     const next = advanceMysteriousVision(game);
     if (next === game) return;
-    persist(next);
+    persist(next, 'The Vision Ends');
     setPanel(null);
     setDiscoveryDialog(next.pendingDiscovery ?? null);
   };
@@ -991,7 +1041,7 @@ Whatever secrets remain within are lost forever.`,
         {endingStage === 4 && <>
           <p className="eyebrow">THE NAMES THE HOUSE KEPT</p><h1>Hall of Survivors</h1>
           <div className="ending-leaderboard">{survivors.length ? survivors.map((entry, index) => <div className="survivor-row" key={`${entry.username}-${entry.time}-${index}`}><span className="survivor-rank">{String(index + 1).padStart(2, '0')}</span><span>{entry.username}</span><span className="survivor-ending">{entry.ending} · {Number(entry.score || 0).toLocaleString()}</span></div>) : <p className="panel-empty">No names yet. The first story is yours to leave behind.</p>}</div>
-          <button className="primary-button" onClick={() => { const next = restartGame(game.username); setGame(next); saveGame(next); setEndingStage(0); setScreen('play'); }}>Begin another history <ArrowRight size={17} /></button>
+          <button className="primary-button" onClick={() => { const next = restartGame(game.username); setResourceSpotlightQueue([]); setGame(next); saveGame(next); setEndingStage(0); setScreen('play'); }}>Begin another history <ArrowRight size={17} /></button>
           <button className="text-action centered" onClick={() => { setScreen('title'); setLeaderboard(getLeaderboard()); }}>Return to the threshold</button>
         </>}
         {endingStage !== 3 && <SurvivalRecord game={game} compact />}
@@ -1012,13 +1062,15 @@ Whatever secrets remain within are lost forever.`,
         <blockquote className="death-whisper"><span>THE HOUSE WHISPERS</span>“{title}”</blockquote>
         <SurvivalRecord game={game} />
         {discoveryDialog && <DiscoveryOverlay game={game} dialog={discoveryDialog} onClose={closeDiscovery} />}
-        <button className="primary-button" onClick={() => { const next = restartGame(game.username); setGame(next); saveGame(next); setPanel(null); }}>Begin another history <ArrowRight size={17} /></button>
+        <button className="primary-button" onClick={() => { const next = restartGame(game.username); setResourceSpotlightQueue([]); setGame(next); saveGame(next); setPanel(null); }}>Begin another history <ArrowRight size={17} /></button>
         <button className="text-action centered" onClick={() => { setScreen('title'); setLeaderboard(getLeaderboard()); }}>Return to the threshold</button>
       </main>
     );
   }
 
   if (game.phase === 'combat' && game.combat && monster) {
+    const combatSpotlightBatch = !discoveryDialog && !fearTransition && !luckTransition && !defeatStage && !victory
+      ? resourceSpotlightQueue[0] : undefined;
     return (
         <main aria-busy={Boolean(fearTransition || defeatStage)} data-defeat-stage={defeatStage ?? undefined} className={`combat-screen fear-level-${game.fear} ${defeatStage ? `enemy-defeat-${defeatStage}` : ''} ${itemImpact ? `impact-${itemImpact}` : ''}`}>
         <header className="game-top">
@@ -1026,7 +1078,7 @@ Whatever secrets remain within are lost forever.`,
           <span className="top-status"><span className="red-dot" /> THE HOUSE TURNS HOSTILE</span>
           <div className="top-actions"><button onClick={() => setSoundEnabled(value => !value)} aria-label={soundEnabled ? 'Mute audio cues' : 'Enable audio cues'}>{soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}<span>Sound</span></button><button onClick={save} aria-label="Save game"><Save size={16} /><span>Save</span></button><button onClick={load} aria-label="Load save"><BookOpen size={16} /><span>Load</span></button><button onClick={restart} aria-label="Restart"><ArrowLeft size={16} /><span>Restart</span></button></div>
         </header>
-        <BattleScene game={game} feedback={damageFeedback}>
+        <BattleScene game={game} feedback={damageFeedback} spotlightBatch={combatSpotlightBatch} onSpotlightComplete={finishResourceSpotlights}>
           <section inert={Boolean(defeatStage)}>
             <CombatControls game={game} running={battleRunning} guided={guidance.combat === 'active'} feedback={damageFeedback} onAttack={startBattle}
               onPause={() => setBattleRunning(false)} onItem={id => takeCombatAction('item', id)}
@@ -1049,6 +1101,8 @@ Whatever secrets remain within are lost forever.`,
   const encounterIntro = game.pendingEncounter?.stage === 'intro'
     && (!game.pendingDiscovery || game.pendingDiscovery.kind === 'encounter');
 
+  const explorationSpotlightBatch = game.phase === 'playing' && !encounterIntro && !discoveryDialog && !fearTransition && !luckTransition
+    ? resourceSpotlightQueue[0] : undefined;
   const items = game.inventory.map(id => getDisplayItem(game, id)).filter((item): item is NonNullable<typeof item> => Boolean(item));
   const inventoryGridItems = items.filter(item => item.id !== game.equippedWeapon && item.id !== game.equippedArmor);
   const inventorySnapshotItems = [...inventoryGridItems].reverse().slice(0, INVENTORY_SNAPSHOT_SLOT_COUNT);
@@ -1069,7 +1123,8 @@ Whatever secrets remain within are lost forever.`,
         <div className="top-actions"><button onClick={() => setSoundEnabled(value => !value)} aria-label={soundEnabled ? 'Mute audio cues' : 'Enable audio cues'}>{soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}<span>Sound</span></button><button onClick={save} aria-label="Save progress"><Save size={16} /><span>Save</span></button><button onClick={load} aria-label="Load saved game"><BookOpen size={16} /><span>Load</span></button><button onClick={restart} aria-label="Restart story"><ArrowLeft size={16} /><span>Restart</span></button></div>
       </header>
       <div className={`game-grid ${encounterIntro ? 'encounter-layout' : ''}`}>
-        <PlayerStatusRail game={game} inactive={encounterIntro} onMap={() => openPanel('map')} onAchievements={() => setPanel('achievements')} onTestLuck={useLuck} />
+        <PlayerStatusRail game={game} inactive={encounterIntro} onMap={() => openPanel('map')} onAchievements={() => setPanel('achievements')} onTestLuck={useLuck}
+          spotlightBatch={explorationSpotlightBatch} onSpotlightComplete={finishResourceSpotlights} />
 
         <section className="story-column">
           <div className="room-image"><RoomArt key={room.id} id={room.id} /><div className="room-image-overlay" /><div className="room-image-label"><span>BLACKTHORN ESTATE</span><span>—</span><span>{room.atmosphere.toUpperCase()}</span></div>{room.id !== 'mysterious-room' && <button inert={encounterIntro} className={`map-trigger ${!guidance.mapOpened ? 'guidance-glow' : ''}`} title={!guidance.mapOpened ? 'Interactive Map' : undefined} onClick={() => openPanel('map')}><Map size={15} /> Manor map</button>}{encounterIntro && game.pendingEncounter && <EncounterArtwork monsterId={game.pendingEncounter.monsterId} />}</div>

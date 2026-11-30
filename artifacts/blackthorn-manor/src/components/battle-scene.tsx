@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Shield } from 'lucide-react';
 import { getMonster, getRoom, type BlackthornTransformedAttack, type EnemyAttackKind, type GameState, type KindredAttackPresentation } from '@/game/engine';
+import type { ResourceSpotlightBatch } from '@/game/resource-spotlights';
 import { artForMonster } from '@/game/artwork';
 import { MonsterAttackEffects } from './monster-attack-effects';
 import { attackEffectKind, getMonsterAttackSequence, type MonsterAttackEffectPhase } from './monster-attack-sequences';
@@ -21,10 +22,12 @@ type Props = {
     blackthornTransformedAttack?: BlackthornTransformedAttack;
     kindredAttackPresentation?: KindredAttackPresentation;
   } | null;
+  spotlightBatch?: ResourceSpotlightBatch;
+  onSpotlightComplete?: (id: string) => void;
   children: ReactNode;
 };
 
-export function BattleScene({ game, feedback, children }: Props) {
+export function BattleScene({ game, feedback, spotlightBatch, onSpotlightComplete, children }: Props) {
   const log = useRef<HTMLDivElement>(null);
   const [attackImpact, setAttackImpact] = useState(false);
   const [sequencePhase, setSequencePhase] = useState<MonsterAttackEffectPhase>(null);
@@ -80,7 +83,7 @@ export function BattleScene({ game, feedback, children }: Props) {
 
   return (
     <div className="bs-root" data-testid="battle-scene">
-      <PlayerStatusRail game={game} damaged={Boolean(feedback?.player)} />
+      <PlayerStatusRail game={game} damaged={Boolean(feedback?.player)} spotlightBatch={spotlightBatch} onSpotlightComplete={onSpotlightComplete} />
       <section className="bs-monster-panel" aria-label="Monster">
         <section className={`bs-stage ${fullAttack ? 'is-full-attack' : ''} ${fullAttack && attackerId === 'hanging-lady' ? 'is-hanging-lady-attack' : ''} ${fullAttack && attackerId === 'butler' ? 'is-butler-attack' : ''} ${isLordBlackthornAttack ? 'is-lord-blackthorn-attack' : ''} ${hasBlackthornTransformedVariant ? 'is-lord-blackthorn-transformed-attack' : ''} ${sequencePhase ? `is-sequence-${sequencePhase}` : ''} ${attackImpact ? 'is-attack-impact' : ''} ${attackType === 'critical' ? 'is-critical-attack' : ''} ${phaseShakeClass}`}>
         <div className={`bs-art combat-portrait ${feedback?.enemy ? 'enemy-damage-shudder' : ''}`} key={feedback?.enemy ? `e${feedback.id}` : 'art'}>
