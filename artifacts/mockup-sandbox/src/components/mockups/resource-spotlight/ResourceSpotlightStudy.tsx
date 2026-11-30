@@ -13,6 +13,7 @@ const EVENTS: Record<Resource, EventSample> = {
   LUCK: { resource: 'LUCK', cause: 'Misfortune', before: 10, delta: -1, max: 10 },
 };
 const KINDRED_STAMINA_EVENT: EventSample = { ...EVENTS.STAMINA, cause: 'The Kindred Draws Close' };
+const DEFAULT_STAMINA_SEGMENT_PREVIEW: EventSample = { ...EVENTS.STAMINA, delta: -4 };
 const RESOURCE_ORDER: Resource[] = ['STAMINA', 'SKILL', 'LUCK', 'FEAR'];
 const ROW_TOP: Record<Resource, number> = { STAMINA: 178, SKILL: 243, LUCK: 307, FEAR: 422 };
 const finalValue = (event: EventSample) => Math.max(0, Math.min(event.max, event.before + event.delta));
@@ -23,7 +24,7 @@ function StaminaSegments({ value, large = false }: { value: number; large?: bool
   const segments = Array.from({ length: 10 }, (_, index) => {
     const remaining = Math.max(0, Math.min(segmentCapacity, value - index * segmentCapacity));
     const fill = remaining / segmentCapacity;
-    const state = fill >= 0.999 ? 'is-full' : fill <= 0.4 ? 'is-near-empty' : 'is-minor';
+    const state = fill <= 0 ? 'is-empty' : fill >= 0.999 ? 'is-full' : fill <= 0.4 ? 'is-near-empty' : 'is-minor';
     return { index, fill, state };
   });
 
@@ -32,11 +33,11 @@ function StaminaSegments({ value, large = false }: { value: number; large?: bool
     role="img"
     aria-label={`${value} of 25 stamina`}
   >
-    {segments.map(({ index, fill, state }) => fill > 0
-      ? <i key={index} className={`rs-segment ${state}`}>
+    {segments.map(({ index, fill, state }) =>
+      <i key={index} className={`rs-segment ${state}`}>
           <span style={{ transform: `scaleX(${fill})` }} />
-        </i>
-      : null)}
+      </i>
+    )}
   </div>;
 }
 
@@ -64,10 +65,10 @@ function SpotlightGauge({ event, progressed }: { event: EventSample; progressed:
 }
 
 export function ResourceSpotlightStudy() {
-  const [active, setActive] = useState<EventSample | null>(EVENTS.STAMINA);
+  const [active, setActive] = useState<EventSample | null>(DEFAULT_STAMINA_SEGMENT_PREVIEW);
   const [phase, setPhase] = useState<SpotlightPhase>('emphasis');
   const [progressed, setProgressed] = useState(true);
-  const [values, setValues] = useState<Record<Resource, number>>({ STAMINA: 25, FEAR: 4, SKILL: 8, LUCK: 10 });
+  const [values, setValues] = useState<Record<Resource, number>>({ STAMINA: 21, FEAR: 4, SKILL: 8, LUCK: 10 });
   const timers = useRef<number[]>([]);
   const sequenceId = useRef(0);
   const [sequenceNote, setSequenceNote] = useState(false);
@@ -230,7 +231,8 @@ export function ResourceSpotlightStudy() {
         <div className="rs-example-list">
           {RESOURCE_ORDER.map((resource, i) => {
             const event = EVENTS[resource];
-            return <button key={resource} type="button" className={`rs-example ${active?.resource === resource ? 'is-selected' : ''}`} onClick={() => replay(resource)}>
+            const selected = active?.resource === resource && (resource !== 'STAMINA' || active.delta === EVENTS.STAMINA.delta);
+            return <button key={resource} type="button" className={`rs-example ${selected ? 'is-selected' : ''}`} onClick={() => replay(resource)}>
               <span className="rs-example-index">0{i + 1}</span>
               <span className="rs-example-copy"><b>{resource}</b><small>{event.cause}</small></span>
               <span className={`rs-example-delta ${event.delta > 0 ? 'positive' : ''}`}>{deltaText(event.delta)}</span>
@@ -241,13 +243,13 @@ export function ResourceSpotlightStudy() {
         <section className="rs-stamina-tests" aria-label="Stamina segment loss examples">
           <div className="rs-stamina-tests-heading"><span>STAMINA LOSS</span><small>PARTIAL SEGMENTS</small></div>
           <div className="rs-stamina-test-buttons">
-            <button type="button" onClick={() => replayStamina(-1)} aria-label="Preview one stamina lost, orange partial segment">
+            <button type="button" className={active?.resource === 'STAMINA' && active.delta === -1 ? 'is-selected' : ''} onClick={() => replayStamina(-1)} aria-label="Preview one stamina lost, orange partial segment">
               <b>−1</b><small>ORANGE</small>
             </button>
-            <button type="button" onClick={() => replayStamina(-2)} aria-label="Preview two stamina lost, red near-empty segment">
+            <button type="button" className={active?.resource === 'STAMINA' && active.delta === -2 ? 'is-selected' : ''} onClick={() => replayStamina(-2)} aria-label="Preview two stamina lost, red near-empty segment">
               <b>−2</b><small>RED</small>
             </button>
-            <button type="button" onClick={() => replayStamina(-4)} aria-label="Preview four stamina lost, one segment removed">
+            <button type="button" className={active?.resource === 'STAMINA' && active.delta === -4 ? 'is-selected' : ''} onClick={() => replayStamina(-4)} aria-label="Preview four stamina lost, one segment removed">
               <b>−4</b><small>SEGMENT LOST</small>
             </button>
           </div>

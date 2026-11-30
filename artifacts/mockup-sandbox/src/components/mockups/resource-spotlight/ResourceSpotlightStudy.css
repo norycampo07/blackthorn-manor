@@ -42,6 +42,7 @@
 .rs-stat-label b { color:#ded2bb; font:600 11px 'DM Sans',sans-serif; white-space:nowrap; }
 .rs-pips { display:flex; gap:4px; margin-top:10px; }
 .rs-segment { position:relative; display:block; flex:1; height:4px; overflow:hidden; background:#403c34; border-radius:1px; }
+.rs-segment.is-empty,.rs-large-pips .rs-segment.is-empty { background:#4a4946; }
 .rs-segment > span { position:absolute; inset:0; transform-origin:left center; transition:transform .86s cubic-bezier(.2,.78,.2,1); }
 .rs-segment.is-full > span { background:#b99a5f; }
 .rs-segment.is-minor > span { background:#df8a43; }
@@ -109,6 +110,7 @@
 .is-fear .rs-readout em { color:#e09b6a; }
 .rs-large-pips { display:flex; gap:5px; }
 .rs-large-pips .rs-segment { height:6px; background:#40392f; }
+.rs-large-pips .rs-segment.is-empty { background:#4a4946; }
 .rs-large-bar { height:5px; background:#413a31; overflow:hidden; }
 .rs-large-bar i { display:block; width:100%; height:100%; background:#ad925e; transform-origin:left; transition:transform 1.08s cubic-bezier(.2,.78,.2,1); }
 .rs-large-bar.luck i { background:#c1a263; }
