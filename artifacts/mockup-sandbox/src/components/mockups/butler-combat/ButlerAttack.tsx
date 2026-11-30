@@ -2,35 +2,31 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Crosshair, RotateCcw, Shield, Swords, Timer, Zap } from 'lucide-react';
 import './ButlerAttack.css';
 
-type Phase = 'idle' | 'preparation' | 'main-strike' | 'follow-through' | 'second-follow-through' | 'impact' | 'recovery';
+type Phase = 'idle' | 'preparation' | 'main-strike' | 'follow-through' | 'impact' | 'recovery';
 type Step = { id: Phase; name: string; duration: string; note: string };
 
 const STEPS: Step[] = [
-  { id: 'idle', name: 'Idle', duration: '300 ms', note: 'Perfectly still. The tray never trembles; neither does he.' },
-  { id: 'preparation', name: 'Preparation', duration: '150 ms', note: 'A fractional lean forward. The distance is already measured.' },
-  { id: 'main-strike', name: 'Main Strike', duration: '100 ms', note: 'One compact cut crosses the chest before the eye can settle.' },
-  { id: 'follow-through', name: 'Follow Through', duration: '120 ms', note: 'A second line closes the angle. No wasted movement.' },
-  { id: 'second-follow-through', name: 'Follow-up II', duration: '100 ms', note: 'A third, quicker cut slips through before the Butler resets.' },
-  { id: 'impact', name: 'Impact', duration: '120 ms', note: 'The fourth slash lands; the room barely acknowledges it.' },
-  { id: 'recovery', name: 'Recovery', duration: '150 ms', note: 'The posture is restored. He is already composed again.' },
+  { id: 'idle', name: 'Idle', duration: '300 ms', note: 'The Butler remains composed and motionless.' },
+  { id: 'preparation', name: 'Preparation', duration: '150 ms', note: 'A restrained forward shift. The figure scales from 100% to 108%.' },
+  { id: 'main-strike', name: 'Main Strike', duration: '100 ms', note: 'Slash 1 cuts diagonally across the shoulders, torso, and dagger hand.' },
+  { id: 'follow-through', name: 'Follow-through', duration: '120 ms', note: 'Slash 2 crosses the first line in one precise return.' },
+  { id: 'impact', name: 'Impact', duration: '100 ms', note: 'A sharp damage flash lands with only a 1–2 px shake.' },
+  { id: 'recovery', name: 'Recovery', duration: '150 ms', note: 'The illustration returns to its original scale and idle state.' },
 ];
 
 const ART = {
-  scene: '/__mockup/images/butler-combat-art.webp',
-  slash1: '/__mockup/images/butler-slash1.png',
-  slash2: '/__mockup/images/butler-slash2.png',
-  slash3: '/__mockup/images/butler-precision-discipline-slash3.png',
-  slash4: '/__mockup/images/butler-precision-discipline-slash4.png',
+  scene: '/__mockup/images/butler-encounter.webp',
+  slash1: '/__mockup/images/butler-attack-slash1.png',
+  slash2: '/__mockup/images/butler-attack-slash2.png',
 };
 
 const BOUNDARIES: { phase: Phase; at: number }[] = [
   { phase: 'preparation', at: 300 },
   { phase: 'main-strike', at: 450 },
   { phase: 'follow-through', at: 550 },
-  { phase: 'second-follow-through', at: 670 },
-  { phase: 'impact', at: 770 },
-  { phase: 'recovery', at: 890 },
-  { phase: 'idle', at: 1040 },
+  { phase: 'impact', at: 670 },
+  { phase: 'recovery', at: 770 },
+  { phase: 'idle', at: 920 },
 ];
 
 export function ButlerAttack() {
@@ -89,10 +85,10 @@ export function ButlerAttack() {
             <div className="butler-meter"><i style={{ width: '72%' }} /></div>
           </div>
           <div className="butler-readout">
-            <span><Crosshair size={12} /> DISTANCE</span><b>{['main-strike', 'follow-through', 'second-follow-through', 'impact'].includes(phase) ? 'CLOSE' : '1.8 m'}</b>
-            <div className="butler-meter"><i style={{ width: ['main-strike', 'follow-through', 'second-follow-through', 'impact'].includes(phase) ? '18%' : '56%' }} /></div>
+            <span><Crosshair size={12} /> DISTANCE</span><b>{['main-strike', 'follow-through', 'impact'].includes(phase) ? 'CLOSE' : '1.8 m'}</b>
+            <div className="butler-meter"><i style={{ width: ['main-strike', 'follow-through', 'impact'].includes(phase) ? '18%' : '56%' }} /></div>
           </div>
-          <div className="butler-warning"><Swords size={13} /><span>NO WINDUP<br /><b>NO SECOND CHANCE</b></span></div>
+          <div className="butler-warning"><Swords size={13} /><span>A BRIEF LEAN<br /><b>NO SECOND CHANCE</b></span></div>
         </aside>
 
         <section
@@ -106,31 +102,24 @@ export function ButlerAttack() {
           </div>
           <div className="butler-figure-label">THE BUTLER <i /> <span>SERVES IN SILENCE</span></div>
           <div className="butler-scene">
-            <img className="butler-scene-art" src={ART.scene} alt="The Butler lunges through a candlelit portrait gallery, knife extended" />
+            <img className="butler-scene-art" src={ART.scene} alt="The Butler stands with a silver serving tray" />
             <div className="butler-slash-wrap" aria-hidden="true">
               {phase === 'main-strike' && <img key={`slash1-${runId}`} className="butler-slash butler-slash-one" src={ART.slash1} alt="" />}
-              {phase === 'follow-through' && <>
-                <img key={`slash2-${runId}`} className="butler-slash butler-slash-two" src={ART.slash2} alt="" />
-                <div className="butler-follow-impact" />
-              </>}
-              {phase === 'second-follow-through' && <img key={`slash3-${runId}`} className="butler-slash butler-slash-three" src={ART.slash3} alt="" />}
-              {phase === 'impact' && <>
-                <img key={`slash4-${runId}`} className="butler-slash butler-slash-four" src={ART.slash4} alt="" />
-                <div className="butler-impact-flash" />
-              </>}
+              {phase === 'follow-through' && <img key={`slash2-${runId}`} className="butler-slash butler-slash-two" src={ART.slash2} alt="" />}
+              {phase === 'impact' && <div className="butler-impact-flash" />}
             </div>
           </div>
           <div className="butler-scene-caption">
             <span />
-            <p>{phase === 'preparation' ? 'His weight shifts by a breath.' : phase === 'main-strike' ? 'A line of silver, already past.' : phase === 'follow-through' ? 'The return is faster than the first.' : phase === 'second-follow-through' ? 'A third cut follows without pause.' : phase === 'impact' ? 'Four clean lines. Then stillness.' : 'The corridor keeps its counsel.'}</p>
+            <p>{phase === 'preparation' ? 'His weight shifts by a breath.' : phase === 'main-strike' ? 'A diagonal line, already past.' : phase === 'follow-through' ? 'The second cut closes the angle.' : phase === 'impact' ? 'A precise hit. Then stillness.' : 'The corridor keeps its counsel.'}</p>
             <span />
           </div>
         </section>
 
         <aside className="butler-sequence">
           <div className="butler-rail-title">ATTACK PROFILE <i /></div>
-          <div className="butler-profile"><Zap size={14} /><span>FOUR-PART CUT</span><b>1.04 SEC</b></div>
-          <div className="butler-phase-heading"><span>{String(currentIndex + 1).padStart(2, '0')} / 07</span><span>{currentStep.duration}</span></div>
+          <div className="butler-profile"><Zap size={14} /><span>TWO-PART CUT</span><b>0.92 SEC</b></div>
+          <div className="butler-phase-heading"><span>{String(currentIndex + 1).padStart(2, '0')} / 06</span><span>{currentStep.duration}</span></div>
           <h2>{currentStep.name}</h2>
           <p className="butler-description">{currentStep.note}</p>
           <div className="butler-timeline" aria-label="Attack phase selection">
@@ -153,10 +142,10 @@ export function ButlerAttack() {
             <button type="button" className="butler-run" onClick={play}><Zap size={15} />{playing ? 'REPLAY SEQUENCE' : 'PLAY SEQUENCE'}</button>
             <button type="button" className="butler-reset" onClick={() => selectPhase('idle')}><RotateCcw size={13} /> RESET TO IDLE</button>
           </div>
-          <p className="butler-note"><Timer size={12} /> FIXED 1,040 MS · 1 PX CONTACT SHAKE · NO PAUSE</p>
+          <p className="butler-note"><Timer size={12} /> FIXED 920 MS · 1–2 PX CONTACT SHAKE · NO NEW POSE</p>
         </aside>
       </div>
-      <footer className="butler-footer"><span>BUTLER ART ILLUSTRATION · STATIC ART WITH CONTROLLED MOTION</span><span>SLASH 01 <i /> SLASH 02 <i /> SLASH 03 <i /> SLASH 04</span></footer>
+      <footer className="butler-footer"><span>EXISTING ENCOUNTER ART · MOTION WITHOUT A NEW POSE</span><span>SLASH 01 <i /> SLASH 02</span></footer>
     </main>
   );
 }

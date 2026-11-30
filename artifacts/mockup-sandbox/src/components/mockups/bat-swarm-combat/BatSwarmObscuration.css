@@ -193,10 +193,10 @@
 
 .phase-formation .bat-formation-layer { animation: bat-appear .2s ease-out both; }
 .phase-movement .bat-movement-layer { animation: bat-cross .3s cubic-bezier(.2,.74,.25,1) both; }
-.phase-encroachment .bat-movement-layer { opacity: .86; }
+.phase-encroachment .bat-movement-layer { opacity: .688; }
 .phase-encroachment .bat-corner-layer { animation: bat-corner-in .25s ease-out both; }
-.phase-occupation .bat-formation-layer { opacity: .72; }
-.phase-occupation .bat-corner-layer { opacity: .8; }
+.phase-occupation .bat-formation-layer { opacity: .576; }
+.phase-occupation .bat-corner-layer { opacity: .64; }
 .phase-occupation .bat-occupation-layer { animation: bat-occupy .3s ease-in both; }
 .phase-damage .bat-lady-layer { animation: bat-lady-reveal .18s ease-out both; }
 .phase-recovery .bat-movement-layer,
@@ -474,22 +474,22 @@
   100% { transform: scale(1.08); }
 }
 @keyframes bat-recovery-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
-@keyframes bat-appear { from { opacity: 0; transform: scale(.97); } to { opacity: .93; transform: scale(1); } }
+@keyframes bat-appear { from { opacity: 0; transform: scale(.97); } to { opacity: .744; transform: scale(1); } }
 @keyframes bat-cross {
   0% { opacity: 0; transform: translateX(-11%) scale(.87); }
-  100% { opacity: .98; transform: translateX(0) scale(1); }
+  100% { opacity: .784; transform: translateX(0) scale(1); }
 }
-@keyframes bat-corner-in { from { opacity: 0; transform: scale(.91); } to { opacity: .91; transform: scale(1); } }
-@keyframes bat-occupy { from { opacity: .05; transform: scale(.91); } to { opacity: .92; transform: scale(1); } }
+@keyframes bat-corner-in { from { opacity: 0; transform: scale(.91); } to { opacity: .728; transform: scale(1); } }
+@keyframes bat-occupy { from { opacity: .04; transform: scale(.91); } to { opacity: .736; transform: scale(1); } }
 @keyframes bat-lady-reveal {
-  0% { opacity: 0; transform: scale(.96); }
-  24% { opacity: .82; transform: scale(1); }
-  66% { opacity: .82; }
-  100% { opacity: 0; transform: scale(1.015); }
+  0% { opacity: 0; transform: translateY(4%) scale(.96); }
+  24% { opacity: .984; transform: translateY(4%) scale(1); }
+  66% { opacity: .984; transform: translateY(4%) scale(1); }
+  100% { opacity: 0; transform: translateY(4%) scale(1.015); }
 }
-@keyframes bat-dark-hit { 0% { opacity: .83; } 22% { opacity: .16; } 42% { opacity: .58; } 100% { opacity: 0; } }
-@keyframes bat-ring { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.42); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); } }
-@keyframes bat-mark { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scaleX(.2); } 22% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scaleX(1.5); } }
+@keyframes bat-dark-hit { 0% { opacity: .996; } 22% { opacity: .192; } 42% { opacity: .696; } 100% { opacity: 0; } }
+@keyframes bat-ring { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.42); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.52); } }
+@keyframes bat-mark { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scaleX(.24); } 22% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scaleX(1.8); } }
 @keyframes bat-disperse { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.11); } }
 @keyframes bat-shake-light {
   0%,100% { transform: translate(0,0); } 25% { transform: translate(1px,-1px); } 50% { transform: translate(-1px,1px); } 75% { transform: translate(1px,1px); }
