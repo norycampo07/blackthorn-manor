@@ -94,7 +94,12 @@
 .rs-spotlight::after { position:absolute; content:''; inset:5px; border:1px solid rgba(209,186,137,.1); pointer-events:none; }
 .rs-spotlight.is-fear { border-color:rgba(190,118,81,.78); background:linear-gradient(105deg,rgba(49,31,27,.98),rgba(35,25,23,.97) 72%,rgba(43,26,24,.97)); box-shadow:0 16px 48px #000c,0 0 35px rgba(156,77,54,.21),inset 0 0 40px rgba(193,91,57,.1); }
 .rs-spotlight.is-fear::before { background:#d77c57; box-shadow:0 0 11px #db7858; }
+.rs-spotlight.is-cascade { border-color:rgba(210,185,126,.68); }
+.rs-spotlight.is-cascade .rs-event-tag { color:#c3a979; }
+.rs-spotlight.is-settled { opacity:.78; transform:scaleX(.9) scaleY(.92); }
+.rs-spotlight.is-cascade.is-settled { opacity:.68; }
 .rs-spotlight.is-retracting { opacity:0; transform:scaleX(.45) scaleY(.8); }
+.rs-spotlight.is-cascade.is-retracting { transform:scaleX(.34) scaleY(.8); }
 .rs-spotlight-head { display:flex; justify-content:space-between; gap:12px; align-items:center; color:#c1aa7b; font:8px 'Special Elite',monospace; letter-spacing:.11em; }
 .rs-cause { display:flex; align-items:center; gap:7px; color:#e0c79a; }
 .rs-cause i { width:5px; height:5px; border-radius:50%; background:#c26955; }
