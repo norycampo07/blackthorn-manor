@@ -328,6 +328,7 @@ export function MonsterAttackEffects({ monsterId, attackType, enemyPhase, blackt
             </div>
           )}
           {phase === 'bell-impact' && <div className="bs-bell-impact-flash" />}
+          {phase === 'bell-shockwave' && <div className="bs-bell-impact-flash is-trail" />}
         </div>
       </div>
     );
