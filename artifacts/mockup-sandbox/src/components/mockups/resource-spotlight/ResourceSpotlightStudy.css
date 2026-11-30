@@ -28,7 +28,8 @@
 .rs-header-state b { color:#665d50; }
 .rs-workspace { display:grid; grid-template-columns:minmax(930px,1fr) 270px; gap:20px; max-width:1540px; margin:auto; }
 .rs-board { position:relative; display:grid; grid-template-columns:190px minmax(0,1fr) 215px; gap:22px; min-height:690px; padding:12px 0 0; isolation:isolate; }
-.rs-rail { position:relative; z-index:1; min-height:670px; padding:8px 12px 18px; background-image:linear-gradient(180deg,rgba(17,16,15,.46),rgba(19,17,15,.76)),url('/__mockup/images/resource-spotlight-left-rail.png'); background-position:center; background-size:100% 100%; border:1px solid rgba(193,173,128,.16); box-shadow:0 12px 34px #0004; }
+.rs-rail { position:relative; z-index:1; min-height:670px; padding:8px 12px 18px; opacity:1; transition:opacity .3s ease; background-image:linear-gradient(180deg,rgba(17,16,15,.46),rgba(19,17,15,.76)),url('/__mockup/images/resource-spotlight-left-rail.png'); background-position:center; background-size:100% 100%; border:1px solid rgba(193,173,128,.16); box-shadow:0 12px 34px #0004; }
+.rs-rail.is-spotlight-dimmed { opacity:.65; }
 .rs-rail-heading { display:flex; align-items:center; gap:10px; color:#a69572; font:8px 'Special Elite',monospace; letter-spacing:.15em; white-space:nowrap; }
 .rs-rail-heading i { height:1px; flex:1; background:linear-gradient(90deg,#b89d6955,transparent); }
 .rs-initial { display:grid; place-items:center; width:51px; height:58px; margin:23px 0 8px; color:#c8b27e; border:1px solid #92774b; background:linear-gradient(145deg,#383229,#211e1a); font:34px 'Cormorant Garamond',serif; box-shadow:inset 0 0 15px #0006; }
@@ -89,14 +90,14 @@
 .rs-log { margin-top:34px; padding-top:11px; border-top:1px solid var(--rs-line); }
 .rs-log small { color:#9b8966; font:7px 'Special Elite',monospace; letter-spacing:.14em; }
 .rs-log p { margin:10px 0; color:#c7bba5; font:italic 15px/1.28 'Cormorant Garamond',serif; }
-.rs-spotlight { position:absolute; z-index:8; left:0; width:min(25vw,380px); min-height:78px; padding:8px 14px 7px; color:#e9dfcc; border:1px solid rgba(210,185,126,.22); background:linear-gradient(105deg,rgba(34,30,24,.48),rgba(26,23,21,.3) 72%,rgba(31,24,23,.2)); box-shadow:0 7px 22px rgba(0,0,0,.24),0 0 22px rgba(183,143,87,.045); transform-origin:18px 50%; animation:rs-emerge .34s cubic-bezier(.18,.76,.25,1) both; transition:transform .48s cubic-bezier(.55,.04,.8,.35),opacity .35s ease; }
-.rs-spotlight::before { position:absolute; content:''; left:-13px; top:50%; width:13px; height:1px; background:rgba(208,179,124,.46); }
+.rs-spotlight { position:absolute; z-index:8; left:0; width:min(25vw,380px); min-height:78px; padding:8px 14px 7px; color:#e9dfcc; border:1px solid rgba(145,116,78,.28); background:linear-gradient(105deg,rgba(34,30,24,.56),rgba(26,23,21,.38) 72%,rgba(31,24,23,.3)); box-shadow:0 7px 22px rgba(0,0,0,.28),0 0 20px rgba(145,112,74,.04); transform-origin:18px 50%; animation:rs-emerge .34s cubic-bezier(.18,.76,.25,1) both; transition:transform .48s cubic-bezier(.55,.04,.8,.35),opacity .35s ease; }
+.rs-spotlight::before { position:absolute; content:''; left:-13px; top:50%; width:13px; height:1px; background:rgba(150,120,82,.48); }
 .rs-spotlight::after { display:none; }
-.rs-spotlight.is-fear { border-color:rgba(190,118,81,.3); background:linear-gradient(105deg,rgba(49,31,27,.5),rgba(35,25,23,.31) 72%,rgba(43,26,24,.22)); box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 18px rgba(156,77,54,.1); }
-.rs-spotlight.is-fear::before { background:rgba(215,124,87,.54); }
+.rs-spotlight.is-fear { border-color:rgba(151,103,75,.32); background:linear-gradient(105deg,rgba(49,31,27,.58),rgba(35,25,23,.4) 72%,rgba(43,26,24,.3)); box-shadow:0 8px 24px rgba(0,0,0,.3),0 0 18px rgba(156,77,54,.1); }
+.rs-spotlight.is-fear::before { background:rgba(166,117,84,.5); }
 .rs-spotlight.is-skill { width:min(22.5vw,342px); }
 .rs-spotlight.is-luck { width:min(21.25vw,323px); }
-.rs-spotlight.is-cascade { border-color:rgba(210,185,126,.68); }
+.rs-spotlight.is-cascade { border-color:rgba(145,116,78,.32); }
 .rs-spotlight.is-cascade .rs-event-tag { color:#c3a979; }
 .rs-spotlight.is-retracting { opacity:0; transform:scaleX(.45) scaleY(.8); }
 .rs-spotlight.is-cascade.is-retracting { transform:scaleX(.34) scaleY(.8); }

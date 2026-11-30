@@ -83,6 +83,7 @@ export function ResourceSpotlightStudy() {
   const sequenceId = useRef(0);
   const nextSpotlightId = useRef(0);
   const [sequenceNote, setSequenceNote] = useState(false);
+  const dimRailForSpotlight = activeSpotlights.some(spotlight => spotlight.phase !== 'retract');
 
   const clearTimers = () => {
     timers.current.forEach(window.clearTimeout);
@@ -162,7 +163,7 @@ export function ResourceSpotlightStudy() {
 
     <div className="rs-workspace">
       <section className="rs-board" aria-label="Battle scene resource spotlight prototype">
-        <aside className="rs-rail">
+        <aside className={`rs-rail ${dimRailForSpotlight ? 'is-spotlight-dimmed' : ''}`}>
           <div className="rs-rail-heading">THE HEIR <i /></div>
           <div className="rs-initial">R</div>
           <h2>Ric</h2><p className="rs-kicker-small">RETURNED BLOODLINE</p>
