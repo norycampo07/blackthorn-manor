@@ -4,7 +4,7 @@ import './ResourceSpotlightStudy.css';
 
 type Resource = 'STAMINA' | 'FEAR' | 'SKILL' | 'LUCK';
 type EventSample = { resource: Resource; cause: string; before: number; delta: number; max: number };
-type SpotlightPhase = 'enter' | 'hold' | 'retract';
+type SpotlightPhase = 'enter' | 'delta' | 'emphasis' | 'gauge' | 'settle' | 'retract';
 
 const EVENTS: Record<Resource, EventSample> = {
   STAMINA: { resource: 'STAMINA', cause: 'Shadow Hound Strike', before: 25, delta: -2, max: 25 },
@@ -18,6 +18,28 @@ const ROW_TOP: Record<Resource, number> = { STAMINA: 178, SKILL: 243, LUCK: 307,
 const finalValue = (event: EventSample) => Math.max(0, Math.min(event.max, event.before + event.delta));
 const deltaText = (delta: number) => `${delta > 0 ? '+' : '−'}${Math.abs(delta)}`;
 
+function StaminaSegments({ value, large = false }: { value: number; large?: boolean }) {
+  const segmentCapacity = 25 / 10;
+  const segments = Array.from({ length: 10 }, (_, index) => {
+    const remaining = Math.max(0, Math.min(segmentCapacity, value - index * segmentCapacity));
+    const fill = remaining / segmentCapacity;
+    const state = fill >= 0.999 ? 'is-full' : fill <= 0.4 ? 'is-near-empty' : 'is-minor';
+    return { index, fill, state };
+  });
+
+  return <div
+    className={large ? 'rs-large-pips' : 'rs-pips'}
+    role="img"
+    aria-label={`${value} of 25 stamina`}
+  >
+    {segments.map(({ index, fill, state }) => fill > 0
+      ? <i key={index} className={`rs-segment ${state}`}>
+          <span style={{ transform: `scaleX(${fill})` }} />
+        </i>
+      : null)}
+  </div>;
+}
+
 function FearMarks({ level }: { level: number }) {
   return <div className="rs-fear-marks" aria-hidden="true">
     {Array.from({ length: 10 }, (_, i) => i < level
@@ -28,16 +50,14 @@ function FearMarks({ level }: { level: number }) {
 
 function ResourceMark({ resource, value }: { resource: Resource; value: number }) {
   if (resource === 'FEAR') return <FearMarks level={value} />;
-  if (resource === 'STAMINA') return <div className="rs-pips" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} className={i < Math.ceil(value / 2.5) ? 'is-filled' : ''} />)}</div>;
+  if (resource === 'STAMINA') return <StaminaSegments value={value} />;
   return <div className={`rs-bar ${resource.toLowerCase()}`} aria-hidden="true"><i style={{ width: `${Math.min(100, value * 10)}%` }} /></div>;
 }
 
 function SpotlightGauge({ event, progressed }: { event: EventSample; progressed: boolean }) {
   const value = progressed ? finalValue(event) : event.before;
   if (event.resource === 'STAMINA') {
-    return <div className="rs-large-pips" aria-label={`${value} of ${event.max} stamina`}>
-      {Array.from({ length: 10 }, (_, i) => <i key={i} className={i < Math.ceil(value / 2.5) ? 'is-filled' : ''} />)}
-    </div>;
+    return <StaminaSegments value={value} large />;
   }
   if (event.resource === 'FEAR') return <FearMarks level={value} />;
   return <div className={`rs-large-bar ${event.resource.toLowerCase()}`}><i style={{ transform: `scaleX(${value / event.max})` }} /></div>;
@@ -45,12 +65,14 @@ function SpotlightGauge({ event, progressed }: { event: EventSample; progressed:
 
 export function ResourceSpotlightStudy() {
   const [active, setActive] = useState<EventSample | null>(EVENTS.STAMINA);
-  const [phase, setPhase] = useState<SpotlightPhase>('hold');
-  const [progressed, setProgressed] = useState(false);
+  const [phase, setPhase] = useState<SpotlightPhase>('emphasis');
+  const [progressed, setProgressed] = useState(true);
   const [values, setValues] = useState<Record<Resource, number>>({ STAMINA: 25, FEAR: 4, SKILL: 8, LUCK: 10 });
   const timers = useRef<number[]>([]);
   const sequenceId = useRef(0);
   const [sequenceNote, setSequenceNote] = useState(false);
+  const showDelta = phase === 'delta' || phase === 'emphasis' || phase === 'gauge';
+  const settled = phase === 'settle';
 
   const clearTimers = () => {
     timers.current.forEach(window.clearTimeout);
@@ -63,30 +85,41 @@ export function ResourceSpotlightStudy() {
     setProgressed(false);
     timers.current.push(window.setTimeout(() => {
       if (sequenceId.current !== generation) return;
-      setPhase('hold');
+      setPhase('delta');
       timers.current.push(window.setTimeout(() => {
         if (sequenceId.current !== generation) return;
-        setProgressed(true);
+        setPhase('emphasis');
         timers.current.push(window.setTimeout(() => {
           if (sequenceId.current !== generation) return;
-          setPhase('retract');
+          setPhase('gauge');
+          setProgressed(true);
           timers.current.push(window.setTimeout(() => {
             if (sequenceId.current !== generation) return;
-            setValues(current => ({ ...current, [event.resource]: finalValue(event) }));
-            setActive(null);
-            setPhase('enter');
-            if (next) next();
-          }, 520));
-        }, 1080));
-      }, 850));
+            setPhase('settle');
+            timers.current.push(window.setTimeout(() => {
+              if (sequenceId.current !== generation) return;
+              setPhase('retract');
+              timers.current.push(window.setTimeout(() => {
+                if (sequenceId.current !== generation) return;
+                setValues(current => ({ ...current, [event.resource]: finalValue(event) }));
+                setActive(null);
+                setPhase('enter');
+                if (next) next();
+              }, 460));
+            }, 720));
+          }, 900));
+        }, 540));
+      }, 280));
     }, 320));
   };
-  const replay = (resource: Resource) => {
+  const replayEvent = (event: EventSample) => {
     clearTimers();
-    sequenceId.current += 1;
+    const generation = ++sequenceId.current;
     setSequenceNote(false);
-    runEvent(EVENTS[resource], sequenceId.current);
+    runEvent(event, generation);
   };
+  const replay = (resource: Resource) => replayEvent(EVENTS[resource]);
+  const replayStamina = (delta: number) => replayEvent({ ...EVENTS.STAMINA, delta });
   const playKindredSequence = () => {
     clearTimers();
     const generation = ++sequenceId.current;
@@ -178,10 +211,17 @@ export function ResourceSpotlightStudy() {
           </div>
           <div className="rs-spotlight-main">
             <div className="rs-resource-name">{active.resource}</div>
-            <div className="rs-readout"><b>{active.before}</b><em>({deltaText(active.delta)})</em><span>/ {active.max}</span></div>
+            <div className="rs-readout">
+              <b>{settled ? finalValue(active) : active.before}</b>
+              {showDelta && <em className={phase === 'emphasis' ? 'is-focal' : ''}>({deltaText(active.delta)})</em>}
+              <span>/ {active.max}</span>
+            </div>
           </div>
           <SpotlightGauge event={active} progressed={progressed} />
-          <div className="rs-gauge-foot"><span>{progressed ? 'AFTER THE EVENT' : 'BEFORE THE EVENT'}</span><b>{progressed ? finalValue(active) : active.before} / {active.max}</b></div>
+          <div className="rs-gauge-foot">
+            <span>{settled ? 'FINAL VALUE' : phase === 'gauge' ? 'GAUGE IN MOTION' : progressed ? 'AFTER THE EVENT' : 'BEFORE THE EVENT'}</span>
+            <b>{progressed ? finalValue(active) : active.before} / {active.max}</b>
+          </div>
         </article>}
       </section>
 
@@ -198,6 +238,21 @@ export function ResourceSpotlightStudy() {
             </button>;
           })}
         </div>
+        <section className="rs-stamina-tests" aria-label="Stamina segment loss examples">
+          <div className="rs-stamina-tests-heading"><span>STAMINA LOSS</span><small>PARTIAL SEGMENTS</small></div>
+          <div className="rs-stamina-test-buttons">
+            <button type="button" onClick={() => replayStamina(-1)} aria-label="Preview one stamina lost, orange partial segment">
+              <b>−1</b><small>ORANGE</small>
+            </button>
+            <button type="button" onClick={() => replayStamina(-2)} aria-label="Preview two stamina lost, red near-empty segment">
+              <b>−2</b><small>RED</small>
+            </button>
+            <button type="button" onClick={() => replayStamina(-4)} aria-label="Preview four stamina lost, one segment removed">
+              <b>−4</b><small>SEGMENT LOST</small>
+            </button>
+          </div>
+          <p>Gold is full. Orange depletes; red is near empty. At zero, the segment disappears.</p>
+        </section>
         <button className={`rs-sequence-button ${sequenceNote ? 'is-playing' : ''}`} type="button" onClick={playKindredSequence}>
           <span className="rs-sequence-icon"><Swords size={16} /></span>
           <span><b>Play Kindred sequence</b><small>Stamina, retract, then Fear</small></span>
