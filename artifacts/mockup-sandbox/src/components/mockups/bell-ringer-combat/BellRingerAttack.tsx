@@ -130,7 +130,7 @@ export function BellRingerAttack() {
                 src={ART.figure}
                 alt="The Bell Ringer stands among hanging bells and chains in the ruined tower"
               />
-               <div className="bell-effect-layer" aria-hidden="true">
+              <div className="bell-effect-layer" aria-hidden="true">
                 {phase === 'impact' && (
                   <div key={`impact-${runId}`} className="bell-effect bell-effect-impact">
                     <img src={ART.impact} alt="" />
@@ -206,7 +206,7 @@ export function BellRingerAttack() {
 
       <footer className="bell-proto-footer">
         <span>EXISTING ENCOUNTER ILLUSTRATION</span>
-        <span>250 ms impact <i /> 10 px impact shake <i /> 3 ground-anchored effects</span>
+        <span>+18% effect scale <i /> ground-plane anchor <i /> 10 px impact shake</span>
       </footer>
     </main>
   );
