@@ -8,6 +8,18 @@ The Interactive Map is the primary visual representation of room connections, ac
 
 **How to apply:** Keep map controls within the same zoomed visual unit and retain node-based lock/key indicators when refining map layout. Reserve the full overflow area independently of preview state so the map controls stay fixed across rooms.
 
+The local-map overflow disclosure must be a real, clickable control, and each overflow room must remain navigable. Prefer Front Gate for overflow from Entrance Hall and Entrance Hall for overflow from Servant Corridor.
+
+**Why:** the user clarified that Front Gate should overflow from Entrance Hall, and that Entrance Hall should overflow from Servant Corridor.
+
+**How to apply:** Keep these two route-specific overflow preferences, retain the exit availability gates, and verify both opening the overflow and navigating through its room buttons.
+
+First entry into the Secret Tunnel requires a Lantern or a Matchbox with a remaining charge. Light the wall lanterns on entry; later visits need no light source.
+
+**Why:** the tunnel is too dark to navigate before its wall lanterns are lit, but remains illuminated after the first safe entry.
+
+**How to apply:** Keep the secret route's existing discovery gates, present “THE DARK BELOW” when a reachable first entry is attempted without light, and consume one Matchbox charge only when it is used to light the wall lanterns.
+
 The Map Drawer should feel like an exploration journal rather than a checklist. Do not prefix rooms with numbers. Reveal region names only after a room in that region is discovered, and reveal room names individually after a visit or explicit in-world discovery. Keep currently reachable unknown exits navigable with neutral labels, and exclude future-only rooms such as Tower Observatory until intentionally released.
 
 **Why:** The user wants exploration and discovery preserved, with the Map Drawer useful for navigation but not a spoiler catalogue.

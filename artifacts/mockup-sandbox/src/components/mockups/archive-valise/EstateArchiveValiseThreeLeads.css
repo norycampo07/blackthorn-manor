@@ -1,0 +1,82 @@
+.estate-archive-valise-three-leads .archive-valise-folio::before {
+  border-image-source: url('/__mockup/images/estate-archive-valise-three-leads-folio.png');
+}
+
+.estate-archive-valise-three-leads .archive-valise-case-art {
+  content: url('/__mockup/images/estate-archive-valise-three-leads-travel-valise.png');
+}
+
+/* The artwork is the layout: centers are measured against the 805 × 736 reference. */
+.estate-archive-valise-three-leads .archive-valise-equipment-item {
+  left: 0;
+  top: 0;
+  width: 16%;
+  height: 17%;
+  transform: translate(-50%, -50%);
+}
+
+.estate-archive-valise-three-leads .archive-valise-equipment-item.weapon {
+  left: 16.27%;
+  top: 43.89%;
+}
+
+.estate-archive-valise-three-leads .archive-valise-equipment-item.armor {
+  left: 15.65%;
+  top: 68.07%;
+}
+
+.estate-archive-valise-three-leads .archive-valise-possession-grid {
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.estate-archive-valise-three-leads .archive-valise-possession-item {
+  position: absolute;
+  width: 18.5%;
+  height: 18.5%;
+  transform: translate(-50%, -50%);
+}
+
+.estate-archive-valise-three-leads .archive-valise-possession-item:nth-child(1) {
+  left: 45.34%;
+  top: 47.01%;
+}
+
+.estate-archive-valise-three-leads .archive-valise-possession-item:nth-child(2) {
+  left: 63.98%;
+  top: 47.01%;
+}
+
+.estate-archive-valise-three-leads .archive-valise-possession-item:nth-child(3) {
+  left: 82.48%;
+  top: 47.01%;
+}
+
+.estate-archive-valise-three-leads .archive-valise-possession-item:nth-child(4) {
+  left: 45.34%;
+  top: 68.21%;
+}
+
+.estate-archive-valise-three-leads .archive-valise-possession-item:nth-child(5) {
+  left: 63.98%;
+  top: 68.21%;
+}
+
+.estate-archive-valise-three-leads .archive-valise-possession-item:nth-child(6) {
+  left: 82.48%;
+  top: 68.21%;
+}
+
+/* Scaling belongs to the equipment anchor, not to the item asset. */
+.estate-archive-valise-three-leads .archive-valise-equipment-item.weapon img {
+  transform: scale(1.18);
+  transform-origin: center;
+}
+
+.estate-archive-valise-three-leads .archive-valise-equipment-item.armor img {
+  transform: scale(1.08);
+  transform-origin: center;
+}

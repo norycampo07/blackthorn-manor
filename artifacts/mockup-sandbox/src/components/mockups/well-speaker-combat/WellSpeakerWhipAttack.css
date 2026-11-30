@@ -1,0 +1,859 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Special+Elite&display=swap');
+
+.well-speaker-prototype,
+.well-speaker-prototype * {
+  box-sizing: border-box;
+}
+
+.well-speaker-prototype {
+  --well-ink: #121a1d;
+  --well-panel: #1a2529;
+  --well-panel-raised: #202d31;
+  --well-vellum: #dce5e1;
+  --well-muted: #9aa8a3;
+  --well-dim: #788985;
+  --well-water: #a4e4f3;
+  --well-water-deep: #519bbc;
+  --well-line: rgba(153, 204, 212, .19);
+  width: 100%;
+  min-height: 100dvh;
+  padding: 20px clamp(16px, 3vw, 36px) 14px;
+  overflow: hidden;
+  color: var(--well-vellum);
+  font-family: 'DM Sans', sans-serif;
+  background:
+    radial-gradient(ellipse at 53% 42%, rgba(53, 91, 97, .22), transparent 48%),
+    radial-gradient(ellipse at 4% 100%, rgba(46, 90, 104, .12), transparent 38%),
+    var(--well-ink);
+  display: flex;
+  flex-direction: column;
+}
+
+.well-proto-header {
+  height: 62px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--well-line);
+}
+
+.well-proto-kicker,
+.well-stage-label,
+.well-rail-heading,
+.well-monster-title > span,
+.well-proto-footer,
+.well-comparison-heading,
+.well-active-tag,
+.well-sequence-kicker {
+  font: 8px 'Special Elite', monospace;
+  letter-spacing: .15em;
+}
+
+.well-proto-kicker {
+  color: #96c4ca;
+}
+
+.well-proto-header h1 {
+  margin: 5px 0 0;
+  color: #e0e8e1;
+  font: 500 25px/1 'Cormorant Garamond', Georgia, serif;
+}
+
+.well-proto-header h1 span {
+  color: #9eafb0;
+  font-size: 18px;
+  font-style: italic;
+}
+
+.well-phase-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border: 1px solid rgba(152, 207, 215, .22);
+  color: #a9dbe4;
+  background: rgba(24, 37, 40, .52);
+  font: 8px 'Special Elite', monospace;
+  letter-spacing: .13em;
+}
+
+.well-phase-chip i,
+.well-active-tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #708889;
+}
+
+.well-phase-chip.is-charge i,
+.well-phase-chip.is-build i,
+.well-phase-chip.is-peak i,
+.well-phase-chip.is-whip-one i,
+.well-phase-chip.is-whip-two i {
+  background: #a2e6f3;
+  box-shadow: 0 0 9px rgba(117, 213, 239, .75);
+}
+
+.well-battle-layout {
+  min-height: 0;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 154px minmax(0, 1fr) 224px;
+  align-items: stretch;
+  gap: clamp(14px, 1.5vw, 22px);
+  padding: 18px 0 12px;
+}
+
+.well-player-rail,
+.well-sequence-panel {
+  min-width: 0;
+  color: var(--well-vellum);
+}
+
+.well-rail-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 17px;
+  color: #a8c8c8;
+  white-space: nowrap;
+}
+
+.well-rail-heading i {
+  height: 1px;
+  flex: 1;
+  background: var(--well-line);
+}
+
+.well-heir-mark {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  border: 1px solid rgba(150, 204, 209, .35);
+  color: #c3e4e2;
+  background: radial-gradient(circle, #2d4447, #1a272a);
+  font: 27px 'Cormorant Garamond', Georgia, serif;
+}
+
+.well-player-rail h2 {
+  margin: 0;
+  color: #e2e9e1;
+  font: 500 21px 'Cormorant Garamond', Georgia, serif;
+}
+
+.well-rail-subtitle {
+  margin: 2px 0 24px;
+  color: #788b89;
+  font: 8px 'Special Elite', monospace;
+  letter-spacing: .12em;
+}
+
+.well-stat {
+  margin: 0 0 16px;
+}
+
+.well-stat > div:first-child,
+.well-fear-card > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #8fa09d;
+  font: 8px 'Special Elite', monospace;
+  letter-spacing: .1em;
+}
+
+.well-stat > div:first-child span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.well-stat b,
+.well-fear-card b {
+  color: #d6e1db;
+  font: 600 11px 'DM Sans', sans-serif;
+  letter-spacing: 0;
+}
+
+.well-stat-track {
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+  background: #344044;
+}
+
+.well-stat-track i {
+  height: 100%;
+  display: block;
+  background: linear-gradient(90deg, #487c8a, #a3dce3);
+}
+
+.well-fear-card {
+  margin-top: 24px;
+  padding: 11px 10px 10px;
+  border: 1px solid rgba(166, 195, 186, .16);
+  background: rgba(38, 50, 49, .52);
+}
+
+.well-fear-pips {
+  display: flex;
+  gap: 3px;
+  margin: 9px 0 8px;
+}
+
+.well-fear-pips i {
+  height: 4px;
+  flex: 1;
+  background: #3b4640;
+}
+
+.well-fear-pips i.filled {
+  background: #a39a6d;
+}
+
+.well-fear-card p {
+  margin: 0;
+  color: #9a9b80;
+  font: italic 13px 'Cormorant Garamond', Georgia, serif;
+  text-align: center;
+}
+
+.well-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+  border: 1px solid rgba(172, 209, 211, .22);
+  background: #11191b;
+  box-shadow: inset 0 0 72px rgba(0, 0, 0, .32);
+}
+
+.well-stage.phase-peak,
+.well-stage.phase-whip-one,
+.well-stage.phase-whip-two {
+  animation: well-stage-impact 210ms ease-out 1;
+}
+
+.well-stage-picture {
+  position: absolute;
+  inset: 38px 18px 68px;
+  display: grid;
+  place-items: center;
+}
+
+.well-art-canvas {
+  position: relative;
+  width: min(100cqw, 150cqh);
+  max-width: 100%;
+  aspect-ratio: 3 / 2;
+}
+
+.well-existing-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+  filter: saturate(.82) brightness(.78) contrast(1.04);
+}
+
+.well-stage-vignette {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(11, 18, 20, .46), transparent 23%, transparent 72%, rgba(9, 15, 17, .68)),
+    radial-gradient(ellipse at 50% 57%, transparent 22%, rgba(7, 12, 14, .12) 60%, rgba(6, 10, 12, .34));
+}
+
+.well-energy-layer {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  clip-path: ellipse(24% 36% at 52% 40%);
+  pointer-events: none;
+}
+
+.well-stage.phase-build .well-energy-layer,
+.well-stage.phase-peak .well-energy-layer,
+.well-stage.phase-whip-one .well-energy-layer {
+  clip-path: ellipse(28.8% 43.2% at 52% 40%);
+}
+
+.well-stage.phase-whip-two .well-energy-layer {
+  overflow: visible;
+  clip-path: none;
+}
+
+.well-effect-anchor {
+  position: absolute;
+  left: 52%;
+  top: 40%;
+  width: 48%;
+  aspect-ratio: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 8px rgba(31, 77, 98, .2));
+}
+
+.well-effect-anchor img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  opacity: .7;
+  filter: brightness(.58) saturate(.76);
+}
+
+.well-effect-anchor.is-visible {
+  opacity: 1;
+}
+
+.well-effect-charge.is-visible {
+  width: 9.6%;
+  animation: well-bubble-gather .9s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.well-effect-charge.is-visible img {
+  animation: well-bubble-thrum .62s ease-in-out infinite alternate;
+}
+
+.well-effect-build.is-visible {
+  width: 57.6%;
+  animation: well-current-explosion 150ms cubic-bezier(.12, .78, .18, 1) 1 both;
+}
+
+.well-effect-build.is-visible img {
+  animation: none;
+}
+
+.well-effect-peak.is-visible,
+.well-effect-whip-one.is-visible,
+.well-effect-whip-two.is-visible {
+  width: 57.6%;
+  animation: well-water-whip 150ms ease-in-out infinite;
+}
+
+.well-effect-whip-two.is-visible {
+  width: 69.12%;
+}
+
+.well-effect-peak.is-visible img,
+.well-effect-whip-one.is-visible img,
+.well-effect-whip-two.is-visible img {
+  animation: well-water-ripple 150ms ease-in-out infinite;
+}
+
+.well-stage-label {
+  position: absolute;
+  z-index: 4;
+  inset: 14px 15px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #b7c7bd;
+}
+
+.well-active-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8fa9a8;
+  font-size: 7px;
+  white-space: nowrap;
+}
+
+.well-active-tag i {
+  background: #85cad6;
+}
+
+.well-monster-title {
+  position: absolute;
+  z-index: 4;
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
+}
+
+.well-monster-title > span {
+  color: #c7d6cd;
+}
+
+.well-monster-hp {
+  height: 5px;
+  margin: 7px 0 5px;
+  overflow: hidden;
+  background: rgba(103, 127, 123, .35);
+}
+
+.well-monster-hp i {
+  height: 100%;
+  display: block;
+  background: linear-gradient(90deg, #497e8b, #a4d6db);
+}
+
+.well-monster-title b {
+  color: #e1e6dd;
+  font: 600 11px 'DM Sans', sans-serif;
+}
+
+.well-monster-title small {
+  color: #8b9a94;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.well-combat-caption {
+  position: absolute;
+  z-index: 4;
+  right: 16px;
+  bottom: 28px;
+  max-width: 47%;
+  color: #c5d9d3;
+  font: italic 15px 'Cormorant Garamond', Georgia, serif;
+  text-align: right;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .75);
+  animation: well-caption-enter .24s ease-out both;
+}
+
+.well-sequence-kicker {
+  color: #93bcc0;
+}
+
+.well-sequence-panel h2 {
+  margin: 8px 0 2px;
+  color: #e2e8df;
+  font: 500 27px/1 'Cormorant Garamond', Georgia, serif;
+}
+
+.well-step-description {
+  min-height: 36px;
+  margin: 8px 0 14px;
+  color: #a7b2aa;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.well-sequence-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 13px 0 6px;
+  color: #769696;
+  font: 7px 'Special Elite', monospace;
+  letter-spacing: .13em;
+}
+
+.well-sequence-divider::before,
+.well-sequence-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--well-line);
+}
+
+.well-step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.well-step-list li {
+  border-bottom: 1px solid rgba(160, 194, 190, .13);
+}
+
+.well-step-button {
+  width: 100%;
+  min-height: 33px;
+  display: grid;
+  grid-template-columns: 23px 1fr 8px;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px;
+  border: 0;
+  color: #9ca9a3;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.well-step-button:hover,
+.well-step-button:focus-visible {
+  color: #e1ece4;
+}
+
+.well-step-button:focus-visible,
+.well-play-button:focus-visible,
+.well-reset-button:focus-visible {
+  outline: 2px solid #8fd0df;
+  outline-offset: 3px;
+}
+
+.well-step-number {
+  color: #748b87;
+  font: 7px 'Special Elite', monospace;
+}
+
+.well-step-name {
+  color: inherit;
+  font: 11px 'Cormorant Garamond', Georgia, serif;
+}
+
+.well-step-status {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.well-step-list li.active .well-step-button {
+  color: #d9ece7;
+}
+
+.well-step-list li.active .well-step-number {
+  color: #9fcbd0;
+}
+
+.well-step-list li.active .well-step-status {
+  background: #9ee0ec;
+  box-shadow: 0 0 8px rgba(143, 220, 234, .74);
+}
+
+.well-step-list li.complete .well-step-number {
+  color: #829e9b;
+}
+
+.well-control-stack {
+  display: grid;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.well-play-button {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #a3d6df;
+  color: #e6f2ec;
+  background: linear-gradient(180deg, #4a7880, #33565e);
+  box-shadow: inset 0 1px rgba(235, 251, 245, .18), 0 6px 16px rgba(0, 0, 0, .16);
+  cursor: pointer;
+  font: 8px 'Special Elite', monospace;
+  letter-spacing: .12em;
+  transition: transform .18s ease, opacity .18s ease;
+}
+
+.well-play-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.well-play-button:disabled {
+  cursor: wait;
+  opacity: .68;
+}
+
+.well-reset-button {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  color: #91a29d;
+  background: transparent;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.well-reset-button:hover {
+  color: #d9e4de;
+}
+
+.well-visual-note {
+  margin-top: 15px;
+  padding: 10px 11px;
+  border-left: 2px solid rgba(132, 190, 201, .54);
+  color: #a3b2aa;
+  background: rgba(41, 62, 64, .34);
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.well-visual-note b {
+  color: #cadbd5;
+  font-weight: 500;
+}
+
+.well-proto-footer {
+  height: 24px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--well-line);
+  color: #778985;
+  font-size: 7px;
+}
+
+@keyframes well-bubble-gather {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+  44% { opacity: .94; transform: translate(-50%, -50%) scale(1.08); }
+  100% { opacity: .86; transform: translate(-50%, -50%) scale(.88); }
+}
+
+@keyframes well-bubble-thrum {
+  from { transform: scale(.97); opacity: .4592; }
+  to { transform: scale(1.04); opacity: .56; }
+}
+
+@keyframes well-current-explosion {
+  0% { opacity: .25; transform: translate(-50%, -50%) scale(.58); }
+  100% { opacity: .98; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes well-water-whip {
+  0% { transform: translate(-50%, -50%) rotate(-7deg) scale(.92); }
+  50% { transform: translate(-50%, -50%) rotate(7deg) scale(1); }
+  100% { transform: translate(-50%, -50%) rotate(-7deg) scale(.92); }
+}
+
+@keyframes well-water-ripple {
+  0% { transform: scale(.94); }
+  50% { transform: scale(1); }
+  100% { transform: scale(.94); }
+}
+
+@keyframes well-stage-impact {
+  0% { transform: translateX(0); }
+  30% { transform: translateX(-3px); }
+  62% { transform: translateX(2px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes well-caption-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 760px) {
+  .well-speaker-prototype {
+    min-height: 100dvh;
+    height: auto;
+    padding: 15px 14px 12px;
+    overflow: auto;
+  }
+
+  .well-proto-header {
+    height: 58px;
+    gap: 10px;
+  }
+
+  .well-proto-header h1 {
+    font-size: 22px;
+  }
+
+  .well-proto-header h1 span {
+    font-size: 15px;
+  }
+
+  .well-phase-chip {
+    padding: 7px;
+    font-size: 7px;
+  }
+
+  .well-battle-layout {
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "player"
+      "stage"
+      "sequence";
+    gap: 13px;
+    padding: 14px 0 12px;
+  }
+
+  .well-player-rail {
+    grid-area: player;
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) minmax(108px, .8fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 10px;
+    align-items: center;
+  }
+
+  .well-player-rail .well-rail-heading {
+    display: none;
+  }
+
+  .well-heir-mark {
+    width: 36px;
+    height: 36px;
+    grid-row: 1 / span 2;
+    margin: 0;
+    font-size: 22px;
+  }
+
+  .well-player-rail h2 {
+    align-self: end;
+    font-size: 18px;
+  }
+
+  .well-rail-subtitle {
+    grid-column: 2;
+    align-self: start;
+    margin: 0;
+    font-size: 7px;
+  }
+
+  .well-stat {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  .well-stat > div:first-child {
+    font-size: 7px;
+  }
+
+  .well-stat-track {
+    margin-top: 6px;
+  }
+
+  .well-fear-card {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 9px;
+    margin: 11px 0 0;
+    padding: 7px 9px;
+  }
+
+  .well-fear-card > div:first-child {
+    gap: 7px;
+  }
+
+  .well-fear-pips {
+    margin: 0;
+  }
+
+  .well-fear-card p {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .well-stage {
+    grid-area: stage;
+    height: clamp(300px, 92vw, 430px);
+    min-height: 300px;
+  }
+
+  .well-stage-picture {
+    inset: 34px 7px 58px;
+  }
+
+  .well-stage-label {
+    inset: 11px 10px auto;
+    font-size: 7px;
+  }
+
+  .well-active-tag {
+    font-size: 6px;
+  }
+
+  .well-monster-title {
+    left: 11px;
+    right: 11px;
+    bottom: 11px;
+  }
+
+  .well-combat-caption {
+    right: 11px;
+    bottom: 20px;
+    max-width: 50%;
+    font-size: 13px;
+  }
+
+  .well-sequence-panel {
+    grid-area: sequence;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+  }
+
+  .well-sequence-panel > .well-rail-heading,
+  .well-sequence-panel > .well-sequence-kicker,
+  .well-sequence-panel > h2,
+  .well-sequence-panel > .well-step-description {
+    grid-column: 1 / -1;
+  }
+
+  .well-sequence-panel > .well-rail-heading {
+    margin-bottom: 0;
+  }
+
+  .well-sequence-panel h2 {
+    font-size: 24px;
+  }
+
+  .well-step-description {
+    min-height: auto;
+    margin: 5px 0 8px;
+  }
+
+  .well-sequence-divider {
+    margin: 9px 0 4px;
+  }
+
+  .well-step-button {
+    min-height: 32px;
+  }
+
+  .well-control-stack {
+    grid-template-columns: minmax(0, 1fr) minmax(104px, .7fr);
+    align-content: start;
+    margin-top: 0;
+  }
+
+  .well-visual-note {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+  }
+
+  .well-proto-footer {
+    min-height: 24px;
+    height: auto;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    font-size: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .well-effect-anchor,
+  .well-effect-anchor img,
+  .well-stage.phase-whip-two,
+  .well-combat-caption {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .well-play-button {
+    transition: none;
+  }
+}

@@ -1,8 +1,9 @@
 import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  advanceMysteriousVision, advanceOriginalManorCompletion, chooseWindingPassage, combatTurn, createGame, enterRoom, getChoiceDiscoveryText, getChoiceDiscoveryTitle, getChoiceReward, getItem, getLeaderboard, getMonster, getRandomWhisper, getWindingPassageInscription,
+  advanceMysteriousVision, advanceOriginalManorCompletion, chooseWindingPassage, combatTurn, createGame, enterRoom, getChoiceDiscoveryText, getChoiceDiscoveryTitle, getChoiceReward, getItem, getLeaderboard, getMonster, getWindingPassageInscription,
   getRoom, interact, isExitAvailable, isRoomCollapsed, loadGame, getChoiceFearText, raiseFear, restartGame, saveGame, submitScore, testLuck, getDisplayItem, usePotion, setEquippedItem, ensureEquipmentDefaults,
-  beginPendingEncounter, leavePendingEncounter, continueCombatDialogue, getChoiceEncounterMonster, queueLuckEncounter, startWindingPuzzle, type CombatAction, type GameState, type WindingPassageDirection,
+  beginPendingEncounter, leavePendingEncounter, continueCombatDialogue, getChoiceEncounterMonster, queueLuckEncounter, startWindingPuzzle,
+  type BlackthornTransformedAttack, type CombatAction, type EnemyAttackKind, type GameState, type KindredAttackPresentation, type WindingPassageDirection,
 } from '@/game/engine';
 import { ITEM_LOCK_MESSAGES, ROOMS, type StoryChoice } from '@/game/content';
 import { artForEnding, artForHome, artForRoom } from '@/game/artwork';
@@ -39,6 +40,7 @@ import { TOOLTIPS, tooltip } from '@/game/tooltips';
 import { knownLocks } from '@/game/map-state';
 import { getLocalMapExits, getProgressiveMapDrawer, isMapDrawerRoomDiscovered } from '@/game/map-navigation';
 import { DEFEAT_TRANSITION_MS, defeatSnapshot, isFinalEnemyDefeat } from '@/game/encounter-transitions';
+import { attackEffectKind, getMonsterAttackSequenceDuration } from '@/components/monster-attack-sequences';
 import {
   CONSUMABLE_ITEM_IDS, equipmentEffectText, isArmorItem, isConsumableItem, isWeaponItem,
   hasUsableItem,
@@ -63,6 +65,8 @@ const OVERFLOW_ROOM_ROW_HEIGHT = 36;
 const MAX_MAP_OVERFLOW_ROWS = Math.ceil(Math.max(0, ...ROOMS.map(room => room.exits.length - 4)) / OVERFLOW_ROOM_COLUMNS);
 const MAP_FRAME_HEIGHT = `${MINI_MAP_HEIGHT + MAX_MAP_OVERFLOW_ROWS * OVERFLOW_ROOM_ROW_HEIGHT}px`;
 const INVENTORY_SNAPSHOT_SLOT_COUNT = 6;
+const INVENTORY_SNAPSHOT_CLICK_DELAY_MS = 450;
+const INVENTORY_EQUIPMENT_DOUBLE_CLICK_DELAY_MS = 650;
 const HIDDEN_ROOM_IDS = new Set(['hidden-passage', 'ritual-chamber', 'keepers-chamber']);
 const miniMapTooltip = (targetRoomId: string, currentRoomId: string, discovered: boolean) =>
   targetRoomId === currentRoomId ? 'You are here' : discovered ? undefined : 'Unexplored passage';
@@ -93,7 +97,11 @@ function Game() {
   const [defeatStage, setDefeatStage] = useState<'fading' | 'waiting' | null>(null);
   const defeatCommit = useRef<(() => void) | null>(null);
   const luckCommit = useRef<(() => void) | null>(null);
-  const [damageFeedback, setDamageFeedback] = useState<{ enemy: number; player: number; id: number } | null>(null);
+  const [damageFeedback, setDamageFeedback] = useState<{
+    enemy: number; player: number; id: number; enemyAttackType?: EnemyAttackKind; monsterId?: string;
+    enemyPhase?: 'human' | 'demon'; fearAttack?: boolean; blackthornTransformedAttack?: BlackthornTransformedAttack;
+    kindredAttackPresentation?: KindredAttackPresentation;
+  } | null>(null);
   const fearCommit = useRef<(() => void) | null>(null);
   const transitionLocked = useRef(false);
   const battleLeadSnapshot = useRef<ReturnType<typeof getCurrentLeads> | undefined>(undefined);
@@ -231,7 +239,14 @@ function Game() {
   }, []);
   useEffect(() => {
     if (!battleRunning || screen !== 'play' || game?.phase !== 'combat' || game.combat?.dialogueQueue?.length || fearTransition || luckTransition || defeatStage || discoveryDialog || panel || document.hidden) return;
-    const timer = window.setTimeout(() => autoExchange.current?.(), 1800);
+    const attackType = attackEffectKind(game.combat?.lastEnemyAttackType, Boolean(game.combat?.enemyFearAttackResolved));
+    const sequenceDuration = game.combat
+      ? getMonsterAttackSequenceDuration(
+        game.combat.monsterId, attackType, game.combat.enemyPhase, game.combat.lastBlackthornTransformedAttack,
+        game.combat.lastKindredAttackPresentation,
+      )
+      : 0;
+    const timer = window.setTimeout(() => autoExchange.current?.(), Math.max(1800, sequenceDuration));
     return () => window.clearTimeout(timer);
   }, [battleRunning, game, screen, fearTransition, luckTransition, defeatStage, discoveryDialog, panel]);
 
@@ -249,7 +264,18 @@ function Game() {
 
   useEffect(() => {
     if (!damageFeedback) return;
-    const timer = window.setTimeout(() => setDamageFeedback(null), 900);
+    const attackType = attackEffectKind(damageFeedback.enemyAttackType, Boolean(damageFeedback.fearAttack));
+    const fullAttack = attackType === 'special' || attackType === 'critical';
+    const sequenceDuration = damageFeedback.monsterId
+      ? getMonsterAttackSequenceDuration(
+        damageFeedback.monsterId, attackType, damageFeedback.enemyPhase, damageFeedback.blackthornTransformedAttack,
+        damageFeedback.kindredAttackPresentation,
+      )
+      : 0;
+    const feedbackDuration = damageFeedback.monsterId === 'butler' && sequenceDuration > 0
+      ? sequenceDuration
+      : Math.max(fullAttack ? 1800 : 900, sequenceDuration);
+    const timer = window.setTimeout(() => setDamageFeedback(null), feedbackDuration);
     return () => window.clearTimeout(timer);
   }, [damageFeedback]);
 
@@ -393,13 +419,13 @@ function Game() {
     }
     return false;
   };
-  const scheduleInventorySnapshotOpen = (itemId?: string) => {
+  const scheduleInventorySnapshotOpen = (itemId?: string, delay = INVENTORY_SNAPSHOT_CLICK_DELAY_MS) => {
     if (itemId) setInventorySelectionId(itemId);
     if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
     inventorySnapshotClickTimer.current = setTimeout(() => {
       inventorySnapshotClickTimer.current = null;
       openPanel('inventory');
-    }, 450);
+    }, delay);
   };
   const performInventorySnapshotAction = (itemId: string) => {
     if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
@@ -487,7 +513,8 @@ function Game() {
     }
     if (discoveryDialog.kind === 'luck' && game.pendingLuck) { useLuck(); return; }
     if (discoveryDialog.kind === 'item') markGuidance({ itemTaken: true });
-    if (discoveryDialog.kind === 'fragment') markGuidance({ fragmentAdded: true });
+    if (discoveryDialog.kind === 'fragment'
+      && cluePresentationKind(discoveryDialog.clueId ?? '') === 'fragment') markGuidance({ fragmentAdded: true });
     let next = acceptDiscovery(game);
     if (discoveryDialog.kind === 'fragment' && discoveryDialog.clueId === 'keepers-records'
       && next.pendingDiscovery?.kind === 'item' && next.pendingDiscovery.itemId === 'unknown-key') {
@@ -522,7 +549,8 @@ function Game() {
     if (investigation && next.lastEvent?.message) notify(next.lastEvent.message);
   };
   const discoveryGuided = discoveryDialog?.kind === 'item' ? !guidance.itemTaken
-    : discoveryDialog?.kind === 'fragment' ? !guidance.fragmentAdded : false;
+    : discoveryDialog?.kind === 'fragment' && cluePresentationKind(discoveryDialog.clueId ?? '') === 'fragment'
+      ? !guidance.fragmentAdded : false;
   const itemUseVisual = itemImpact ? <div className="item-use-label" role="status">{getDisplayItem(game!, itemImpact)?.name ?? 'Item'} used</div> : null;
   const begin = (resume = false) => {
     setBattleRunning(false);
@@ -582,12 +610,12 @@ function Game() {
     if (!game || transitionLocked.current) return;
     const leavingKeeperChamber = game.roomId === 'keepers-chamber' && roomId === 'stone-halls'
       && game.inventory.includes('unknown-key') && !(game.collapsedRooms ?? []).includes('keepers-chamber');
+    const lightsTunnelWithMatchbox = roomId === 'secret-tunnel'
+      && !game.visitedRooms.includes('secret-tunnel')
+      && !game.inventory.includes('lantern')
+      && game.inventory.includes('matchbox')
+      && (game.itemCharges.matchbox ?? 7) > 0;
     const next = enterRoom(game, roomId);
-    const passageItem = next.roomId !== game.roomId
-      ? game.roomId === 'cellar' && roomId === 'secret-tunnel' ? 'lantern'
-        : undefined
-      : undefined;
-    if (passageItem) next.usedItems = [...new Set([...next.usedItems, passageItem])];
     const rewardDialog = newReward(game, next, next.lastEvent?.message || '');
     const collapseDialog: DiscoveryModal | undefined = leavingKeeperChamber ? {
       kind: 'discovery',
@@ -604,7 +632,7 @@ Whatever secrets remain within are lost forever.`,
       following: rewardDialog ? [rewardDialog] : undefined,
     } : undefined;
     applyResult(game, next, collapseDialog ?? rewardDialog, () => {
-      if (passageItem) showItemUse(passageItem);
+      if (lightsTunnelWithMatchbox && next.roomId === 'secret-tunnel') showItemUse('matchbox');
     });
     setPanel(null);
   };
@@ -763,13 +791,16 @@ Whatever secrets remain within are lost forever.`,
     const clueRewards: DiscoveryModal[] = next.clues.filter(id => !previous.clues.includes(id)).map(clueId => {
          const note = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[clueId];
          const fragment = getAuthoredFamilyFragmentMemoranda(clueId);
+         const countingChildDiscovery = choiceId === 'corridor-door' && clueId === 'counting-child';
+         const kind = countingChildDiscovery ? 'discovery' : cluePresentationKind(clueId);
          const journalEntry = note?.entry ?? (fragment ? {
            title: fragment.title, text: fragment.text, category: 'Family Fragments' as const, clueId,
          } : undefined);
          return {
-           kind: cluePresentationKind(clueId),
+           kind,
            title: clueId === 'keepers-records' ? 'What Remains'
-             : cluePresentationKind(clueId) === 'fragment' ? 'FAMILY FRAGMENT DISCOVERED' : note?.entry.title ?? pretty(clueId),
+             : countingChildDiscovery ? fragment?.title ?? pretty(clueId)
+               : kind === 'fragment' ? 'FAMILY FRAGMENT DISCOVERED' : note?.entry.title ?? pretty(clueId),
            story, clueId,
            ...(journalEntry ? {
              journalKey: note?.journalKey ?? `clue:${clueId}`,
@@ -795,7 +826,23 @@ Whatever secrets remain within are lost forever.`,
       const enemy = game.combat ? Math.max(0, game.combat.enemyStamina -
         (next.combat?.enemyPhase !== game.combat.enemyPhase ? 0 : next.combat?.enemyStamina ?? 0)) : 0;
       const player = Math.max(0, game.stamina - next.stamina);
-      if (enemy || player) setDamageFeedback({ enemy, player, id: Date.now() });
+      const enemyAttackType = next.combat?.lastEnemyAttackType;
+      if (enemy || player || enemyAttackType) setDamageFeedback({
+        enemy, player, id: Date.now(),
+        ...(enemyAttackType && next.combat ? {
+          enemyAttackType,
+          monsterId: next.combat.monsterId,
+          enemyPhase: game.combat?.enemyPhase ?? next.combat.enemyPhase,
+          ...(next.combat.lastBlackthornTransformedAttack
+            ? { blackthornTransformedAttack: next.combat.lastBlackthornTransformedAttack }
+            : {}),
+          ...(next.combat.lastKindredAttackPresentation
+            ? { kindredAttackPresentation: next.combat.lastKindredAttackPresentation }
+            : {}),
+        } : {}),
+        ...(next.combat?.enemyFearAttackResolved ? { fearAttack: true } : {}),
+      });
+      else setDamageFeedback(null);
       if (action === 'item' && itemId) {
         showItemUse(itemId);
       }
@@ -840,17 +887,6 @@ Whatever secrets remain within are lost forever.`,
     applyResult(game, next, next.phase === 'dead' ? undefined : {
       kind: 'examine', title: 'THE VIAL REVEALS ITSELF', itemId: id, story: next.lastEvent?.message ?? '',
     }, () => showItemUse(id));
-  };
-  const listen = () => {
-    if (!game || transitionLocked.current) return;
-    const whisper = getRandomWhisper(game) || 'The walls have nothing to say.';
-    const next = {
-      ...game,
-      whisper,
-      whisperCount: game.whisperCount + 1,
-      lastEvent: { type: 'story' as const, message: `“${whisper}”` },
-    };
-    persist(next);
   };
   const advanceVision = () => {
     if (!game) return;
@@ -1058,7 +1094,7 @@ Whatever secrets remain within are lost forever.`,
               const completed = isInvestigationComplete(game, scene.id);
               return <button className={`story-choice investigation-choice ${completed ? 'choice-muted' : ''}`} key={`inv-${scene.id}`} data-investigation-id={scene.id} onClick={event => openInvestigation(scene.id, event.currentTarget)} data-testid={`button-investigate-${scene.id}`}><span className="choice-index">{String(currentChoices.length + index + 1).padStart(2, '0')}</span><span className="choice-body"><span className="choice-label">{scene.actionLabel}</span><small>{scene.description}{completed ? ' · Already explored – view discovery' : found ? ` · ${found} of ${Math.max(visible, found)} examined` : ''}</small></span>{completed ? <Eye size={16} /> : <ArrowRight size={17} />}</button>;
             })}</div>
-            <div className="story-actions">{room.id !== 'mysterious-room' && <button {...tooltip(TOOLTIPS.rooms)} onClick={() => openPanel('map')}><Compass size={15} /> Find another room</button>}<button {...tooltip(TOOLTIPS.listen)} onClick={listen}><Volume2 size={15} /> Listen to the walls</button><button {...tooltip(TOOLTIPS.testLuck)} onClick={useLuck}><Sparkles size={15} /> Test your luck</button><button onClick={() => setSoundEnabled(value => !value)}>{soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />} Sound {soundEnabled ? 'on' : 'off'}</button></div>
+            <div className="story-actions">{room.id !== 'mysterious-room' && <button {...tooltip(TOOLTIPS.rooms)} onClick={() => openPanel('map')}><Compass size={15} /> Find another room</button>}<button onClick={() => setSoundEnabled(value => !value)}>{soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />} Sound {soundEnabled ? 'on' : 'off'}</button></div>
           </article>
         </section>
 
@@ -1071,6 +1107,7 @@ Whatever secrets remain within are lost forever.`,
             }}
             onLeave={() => { setDiscoveryDialog(null); persist(leavePendingEncounter(game)); }} /> : <>
           <div className="right-rail-folio">
+          <div className="right-rail-folio-content">
           <div
             ref={mapZoomAnchorRef}
             className={`map-card map-zoom-anchor ${mapZoomActive ? 'zoom-active' : ''}`}
@@ -1106,33 +1143,37 @@ Whatever secrets remain within are lost forever.`,
               return <button key={target.id} data-room-id={target.id} disabled={!isExitAvailable(game, target.id)} aria-label={collapsed ? `${target.title}, collapsed` : concealed ? 'Hidden room' : undefined} className={`map-room map-node node-${index} ${discovered ? 'visited' : 'unexplored'} ${known && !discovered ? 'revealed' : ''} ${concealed ? 'hidden-room' : ''} ${collapsed ? 'collapsed' : ''}`} onClick={() => moveTo(target.id)} title={miniMapTooltip(target.id, room.id, known)}>{known ? target.title.toUpperCase() : 'UNKNOWN'}{concealed && <EyeOff className="map-hidden-icon" size={10} aria-label="Hidden room" />}{collapsed && <Ban className="map-collapsed-icon" size={11} aria-label="Collapsed room" />}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}</button>;
             })}
           </div>
-          {additionalMapRooms.length > 0 && <div className="map-exit-preview" role="group" tabIndex={0} aria-label={`${additionalMapRooms.length} additional exits`} aria-live="polite"
+          {additionalMapRooms.length > 0 && <div className="map-exit-preview" role="group" aria-label={`${additionalMapRooms.length} additional exits`} aria-live="polite"
             onMouseEnter={() => setMapOverflowPreviewOpen(true)}
             onMouseLeave={() => setMapOverflowPreviewOpen(false)}
-            onClick={event => {
-              if (window.matchMedia('(hover: none)').matches && (event.target as HTMLElement).closest('.map-more-label')) {
-                setMapOverflowPreviewOpen(true);
-              }
-            }}
             onFocus={() => setMapOverflowPreviewOpen(true)}
             onBlur={event => {
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMapOverflowPreviewOpen(false);
             }}>
-            <span className="map-more-label" aria-hidden="true"><span>+{additionalMapRooms.length} More</span></span>
+            <button type="button" className="map-more-label" aria-expanded={mapOverflowPreviewOpen}
+              aria-label={`Show ${additionalMapRooms.length} additional connected ${additionalMapRooms.length === 1 ? 'room' : 'rooms'}`}
+              onClick={() => setMapOverflowPreviewOpen(true)}>
+              <span aria-hidden="true">+{additionalMapRooms.length} More</span>
+            </button>
             {mapOverflowPreviewOpen && <div className="map-overflow-list" aria-label="Additional connected rooms" style={{ gridTemplateColumns: `repeat(${Math.min(OVERFLOW_ROOM_COLUMNS, additionalMapRooms.length)}, 56px)` }}>
               {additionalMapRooms.map(target => {
                 const visited = game.visitedRooms.includes(target.id);
                 const known = isMapDrawerRoomDiscovered(game, target.id);
                 const concealed = HIDDEN_ROOM_IDS.has(target.id) && !known;
                 const collapsed = isRoomCollapsed(game, target.id);
-                return <button key={target.id} disabled={!isExitAvailable(game, target.id)} aria-label={collapsed ? `${target.title}, collapsed` : concealed ? 'Hidden room' : undefined} className={`map-room map-node map-overflow-room ${visited ? 'visited' : 'unexplored'} ${known && !visited ? 'revealed' : ''} ${concealed ? 'hidden-room' : ''} ${collapsed ? 'collapsed' : ''}`} onClick={() => moveTo(target.id)} title={miniMapTooltip(target.id, room.id, known)}>
+                return <button key={target.id} type="button" data-testid={`map-overflow-room-${target.id}`}
+                  disabled={!isExitAvailable(game, target.id)}
+                  aria-label={collapsed ? `${target.title}, collapsed` : concealed ? 'Hidden room' : undefined}
+                  className={`map-room map-node map-overflow-room ${visited ? 'visited' : 'unexplored'} ${known && !visited ? 'revealed' : ''} ${concealed ? 'hidden-room' : ''} ${collapsed ? 'collapsed' : ''}`}
+                  onClick={() => { setMapOverflowPreviewOpen(false); moveTo(target.id); }}
+                  title={miniMapTooltip(target.id, room.id, known)}>
                   {known ? target.title.toUpperCase() : 'UNKNOWN'}{concealed && <EyeOff className="map-hidden-icon" size={10} aria-label="Hidden room" />}{collapsed && <Ban className="map-collapsed-icon" size={11} aria-label="Collapsed room" />}{locks.some(lock => lock.roomId === target.id) && <KeyRound className="map-lock" size={10} aria-label="Known locked interaction" />}
                 </button>;
               })}
             </div>}
           </div>}</div>
           {room.id !== 'mysterious-room' && <button type="button" className="rail-navigation-link map-open" onClick={() => openPanel('map')}>Open Full Map →</button>}</div></div>
-          <CurrentLeads key={game.startedAt} leads={getCurrentLeads(game)}
+          <CurrentLeads key={game.startedAt} presentation="folio" leads={getCurrentLeads(game)}
             initialLeads={battleLeadSnapshot.current}
             onInitialLeadsConsumed={consumeBattleLeadSnapshot}
             suspended={Boolean(panel || investigation || activeScene || discoveryDialog || game.pendingDiscovery || game.pendingEncounter?.stage === 'intro' || victory || fearTransition || luckTransition || game.phase !== 'playing')}
@@ -1141,72 +1182,62 @@ Whatever secrets remain within are lost forever.`,
             onOpen={lead => openPanel('clues', getLeadMemorandaIds(game, lead))}
             onReviewMemoranda={() => openPanel('clues')}
             reviewMemorandaUnread={game.memorandaUnread && Boolean(game.memorandaNewEntryIds?.length)} />
-          <div className="side-section inventory-summary">
-            <div className="side-heading"><span>INVENTORY ({items.length})</span></div>
-            <div className="inventory-snapshot-labels">
-              <span>PREPARED EQUIPMENT</span>
-              <span>STORED POSSESSIONS</span>
-            </div>
-            <div className="inventory-snapshot-block" aria-label="Prepared equipment and stored possessions">
-              <section className="inventory-snapshot-equipment" aria-label="Prepared equipment">
-                <img className="inventory-snapshot-banner" src="/images/inventory-snapshot-equipment-slot-backdrop.png" alt="" aria-hidden="true" />
-                <div className="inventory-snapshot-gear-layer">
-                  <button type="button" className="inventory-snapshot-gear-slot inventory-snapshot-weapon-slot"
-                    data-tooltip={game.equippedWeapon
-                      ? `${getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon)} · ${equipmentEffectText(game.equippedWeapon, game.itemCharges[game.equippedWeapon])}`
-                      : 'No weapon is currently equipped.'}
-                    data-testid="inventory-equipped-weapon"
-                    onClick={() => {
-                      if (game.equippedWeapon) scheduleInventorySnapshotOpen(game.equippedWeapon);
-                      else openPanel('inventory');
-                    }}
-                    onDoubleClick={() => {
-                      if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
-                      inventorySnapshotClickTimer.current = null;
-                      if (game.equippedWeapon) equipInventoryItem('weapon', null);
-                    }}
-                    aria-label={`Equipped weapon: ${game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}`}>
-                    <img className="inventory-snapshot-gear-frame" src="/images/inventory-snapshot-weapon-slot-border.png" alt="" aria-hidden="true" />
-                    {game.equippedWeapon && <ItemArt className="inventory-snapshot-gear-art" id={game.equippedWeapon} variant="icon" />}
-                  </button>
-                  <button type="button" className="inventory-snapshot-gear-slot inventory-snapshot-armor-slot"
-                    data-tooltip={game.equippedArmor
-                      ? `${getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor)} · ${equipmentEffectText(game.equippedArmor)}`
-                      : 'No armor is currently equipped.'}
-                    data-testid="inventory-equipped-armor"
-                    onClick={() => {
-                      if (game.equippedArmor) scheduleInventorySnapshotOpen(game.equippedArmor);
-                      else openPanel('inventory');
-                    }}
-                    onDoubleClick={() => {
-                      if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
-                      inventorySnapshotClickTimer.current = null;
-                      if (game.equippedArmor) equipInventoryItem('armor', null);
-                    }}
-                    aria-label={`Equipped armor: ${game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'None'}`}>
-                    <img className="inventory-snapshot-gear-frame" src="/images/inventory-snapshot-armor-slot-border.png" alt="" aria-hidden="true" />
-                    {game.equippedArmor && <ItemArt className="inventory-snapshot-gear-art" id={game.equippedArmor} variant="icon" />}
-                  </button>
-                </div>
-              </section>
-              <div className="inventory-snapshot-grid" aria-label="Inventory slots" data-testid="inventory-snapshot-grid">
+          </div>
+          </div>
+          <section className="inventory-summary travel-valise" aria-label={`Travel Valise inventory, ${items.length} items`}>
+            <div className="travel-valise-case">
+              <img className="travel-valise-case-art" src="/images/estate-archive-travel-valise.png" alt="" aria-hidden="true" />
+              <div className="travel-valise-equipment-layer" aria-label="Prepared equipment">
+                <button type="button" className="inventory-snapshot-gear-slot inventory-snapshot-weapon-slot travel-valise-equipment-slot weapon"
+                  data-tooltip={game.equippedWeapon
+                    ? `${getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon)} · ${equipmentEffectText(game.equippedWeapon, game.itemCharges[game.equippedWeapon])}`
+                    : 'No weapon is currently equipped.'}
+                  data-testid="inventory-equipped-weapon"
+                  onClick={() => {
+                    if (game.equippedWeapon) scheduleInventorySnapshotOpen(game.equippedWeapon, INVENTORY_EQUIPMENT_DOUBLE_CLICK_DELAY_MS);
+                    else openPanel('inventory');
+                  }}
+                  onDoubleClick={() => {
+                    if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
+                    inventorySnapshotClickTimer.current = null;
+                    if (game.equippedWeapon) equipInventoryItem('weapon', null);
+                  }}
+                  aria-label={`Equipped weapon: ${game.equippedWeapon ? getItem(game.equippedWeapon)?.name ?? pretty(game.equippedWeapon) : 'Unarmed'}`}>
+                  {game.equippedWeapon && <ItemArt className="inventory-snapshot-gear-art" id={game.equippedWeapon} variant="icon" />}
+                </button>
+                <button type="button" className="inventory-snapshot-gear-slot inventory-snapshot-armor-slot travel-valise-equipment-slot armor"
+                  data-tooltip={game.equippedArmor
+                    ? `${getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor)} · ${equipmentEffectText(game.equippedArmor)}`
+                    : 'No armor is currently equipped.'}
+                  data-testid="inventory-equipped-armor"
+                  onClick={() => {
+                    if (game.equippedArmor) scheduleInventorySnapshotOpen(game.equippedArmor, INVENTORY_EQUIPMENT_DOUBLE_CLICK_DELAY_MS);
+                    else openPanel('inventory');
+                  }}
+                  onDoubleClick={() => {
+                    if (inventorySnapshotClickTimer.current) clearTimeout(inventorySnapshotClickTimer.current);
+                    inventorySnapshotClickTimer.current = null;
+                    if (game.equippedArmor) equipInventoryItem('armor', null);
+                  }}
+                  aria-label={`Equipped armor: ${game.equippedArmor ? getItem(game.equippedArmor)?.name ?? pretty(game.equippedArmor) : 'None'}`}>
+                  {game.equippedArmor && <ItemArt className="inventory-snapshot-gear-art" id={game.equippedArmor} variant="icon" />}
+                </button>
+              </div>
+              <div className="inventory-snapshot-grid travel-valise-possession-grid" aria-label="Stored possessions" data-testid="inventory-snapshot-grid">
                 {Array.from({ length: INVENTORY_SNAPSHOT_SLOT_COUNT }, (_, index) => {
                 const item = inventorySnapshotItems[index];
-                if (!item) return <div key={`empty-${index}`} className="inventory-snapshot-tile inventory-snapshot-empty-slot"
-                  role="img" aria-label={`Empty inventory slot ${index + 1}`} data-testid={`inventory-snapshot-empty-${index + 1}`}>
-                  <img className="inventory-snapshot-tile-frame" src="/images/inventory-snapshot-slot-backdrop-border.png" alt="" aria-hidden="true" />
-                </div>;
+                if (!item) return <span key={`empty-${index}`} className={`travel-valise-possession-item inventory-snapshot-empty-slot slot-${index}`}
+                  role="img" aria-label={`Empty inventory slot ${index + 1}`} data-testid={`inventory-snapshot-empty-${index + 1}`} />;
                 const charges = isConsumableItem(item.id)
                   ? game.itemCharges[item.id] ?? (item.id === 'matchbox' ? 7 : 1) : undefined;
                 const isNew = game.pocketsNewItemIds?.includes(item.id) ?? false;
-                return <button type="button" key={item.id} className={`inventory-snapshot-tile ${selectedInventoryItem?.id === item.id ? 'is-selected' : ''}`}
+                return <button type="button" key={item.id} className={`travel-valise-possession-item inventory-snapshot-tile slot-${index} ${selectedInventoryItem?.id === item.id ? 'is-selected' : ''}`}
                   title={item.name}
                   onClick={() => scheduleInventorySnapshotOpen(item.id)}
                   onDoubleClick={() => performInventorySnapshotAction(item.id)}
                   aria-label={`${item.name}${charges !== undefined ? `, ${charges} charges` : ''}${isNew ? ', new item' : ''}`}
                   aria-pressed={selectedInventoryItem?.id === item.id}
                   data-testid={`inventory-snapshot-item-${item.id}`}>
-                  <img className="inventory-snapshot-tile-frame" src="/images/inventory-snapshot-slot-backdrop-border.png" alt="" aria-hidden="true" />
                   <span className="inventory-snapshot-item-frame"><ItemArt className="inventory-snapshot-item-art" id={item.id} variant="icon" /></span>
                   {charges !== undefined && charges > 1 && <small className="inventory-snapshot-quantity">×{charges}</small>}
                 </button>;
@@ -1217,8 +1248,7 @@ Whatever secrets remain within are lost forever.`,
               aria-label={game.pocketsNewItemIds?.length ? 'View Full Inventory — new items' : 'View Full Inventory'}
               data-testid="button-view-full-inventory"
               onClick={() => openPanel('inventory')}>View Full Inventory →</button>
-          </div>
-          </div>
+          </section>
           </>}
         </aside>
       </div>

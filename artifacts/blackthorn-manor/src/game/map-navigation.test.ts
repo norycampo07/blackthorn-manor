@@ -151,12 +151,12 @@ test("new visited rooms without a permanent region assignment appear only after 
   assert.deepEqual(drawer.regions.find(region => region.id === "discovered-places")?.rooms.map(room => room.id), ["future-attic"]);
 });
 
-test("Entrance Hall prioritizes Grand Staircase and moves Front Gate to overflow", () => {
+test("Entrance Hall overflows Front Gate", () => {
   const state = stateAt("entrance-hall");
   const { visible, additional } = getLocalMapExits(state, ROOMS.find(room => room.id === state.roomId)!);
   assert.equal(visible.length, 4);
-  assert.ok(visible.some(room => room.id === "grand-staircase"));
   assert.ok(!visible.some(room => room.id === "front-gate"));
+  assert.ok(visible.some(room => room.id === "grand-staircase"));
   assert.deepEqual(additional.map(room => room.id), ["front-gate"]);
 });
 
@@ -167,6 +167,8 @@ test("Servant Corridor prioritizes Butler's Office over the Entrance Hall return
   assert.ok(ranked.slice(0, 4).some(room => room.id === "butlers-office"));
   assert.ok(!ranked.slice(0, 4).some(room => room.id === "entrance-hall"));
   assert.deepEqual(ranked.slice(4).map(room => room.id), ["entrance-hall"]);
+  const { additional } = getLocalMapExits(state, ROOMS.find(room => room.id === state.roomId)!);
+  assert.deepEqual(additional.map(room => room.id), ["entrance-hall"]);
 });
 
 test("an unfinished investigation outranks an ordinary unexplored destination", () => {

@@ -9,12 +9,16 @@
 - [Promotional video intent](promotional-video-intent.md) — reuse game assets, keep effects restrained, and sell the mystery without revealing story secrets.
 - [Investigation intent](investigation-intent.md) — replace instant discoveries, preserve their relic rewards, and never name hidden mechanisms before discovery.
 - [Test runner access](test-runner-access.md) — an installed runner can be present in the pnpm store without being available through pnpm exec.
+- [Mockup sandbox build environment](mockup-sandbox-build-environment.md) — static builds need explicit PORT and BASE_PATH values outside the managed workflow.
 - [Expansion boundary](expansion-boundary.md) — preserve progression gates and Door ambiguity; Original Manor completion is a soft chapter end at Barricaded Hall.
 - [Future item roadmap](future-item-roadmap.md) — Winding Passages battle rewards now approved; full Kindred FEAR protection; other equipment concepts remain reference-only.
 - [Inventory item roles](item-equipment-rules.md) — preserve the distinct combat, armor, relic, and consumable roles approved for the Item Drawer and Attaché Case.
+- [Archive folio rail](archive-folio-travel-valise-rail.md) — the 280px right rail keeps map and leads on adaptive folio art, with possessions on a separate travel valise.
 - [Expansion discovery intent](expansion-progression-intent.md) — preserve Lantern mysteries and keep torn-page knowledge distinct from the reconstructed Blackthorn Journal item.
 - [Map navigation intent](map-navigation-intent.md) — preserve unified blueprint zoom and node lock icons; keep the drawer unnumbered and avoid duplicate lock lists.
 - [Lore foundation and preservation](lore-foundation-rules.md) — use the adopted narrative foundation for new content, but preserve existing text unless explicitly selected for revision.
 - [Memoranda reading state](memoranda-reading-state.md) — keep newly acquired entries expanded for the whole drawer visit; collapse them when the drawer closes.
 - [Potion economy](potion-economy-review.md) — use the approved global 40/30/20/10 potion weights; all potion rewards stack and random drops allow owned types.
 - [Lead chapter ownership](lead-system-chapter-ownership.md) — Memoranda chapter assignment can differ from Map Drawer room regions; use the user's clarified grouping for Lead classification.
+- [Kindred attack mock-up scope](kindred-attack-mockup-scope.md) — keep current Kindred effects visual-only until the user supplies replacements.
+- [Battle and encounter art boundary](battle-encounter-art-boundary.md) — full-scene monster illustrations replace battle art only; keep separate encounter artwork unless asked.

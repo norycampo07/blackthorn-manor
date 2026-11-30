@@ -29,6 +29,12 @@ export type Room = {
   choices: StoryChoice[];
 };
 
+export const SECRET_TUNNEL_DISCOVERY_STORY =
+  "The wall reveals a secret tunnel that disappears into absolute darkness. Even the faint light from the room fails to reach beyond the first few steps.";
+
+export const COUNTING_CHILD_DISCOVERY_STORY =
+  "Beyond the small door lies only brick. The counting has stopped.\n\nAs you slowly shut the door, the counting resumes, now from one.";
+
 export type Monster = {
   id: string;
   name: string;
@@ -44,7 +50,7 @@ export const ITEMS = [
   { id: "brass-key", name: "Brass Key", description: "Warm to the touch, though it has lain in the dark." },
   { id: "silver-crucifix", name: "Silver Crucifix", description: "The figure upon it has no face." },
   { id: "lantern", name: "Lantern", description: "A greenish flame burns without oil." },
-  { id: "kitchen-knife", name: "Kitchen Knife", description: "A plain kitchen knife, kept sharp by habit." },
+  { id: "kitchen-knife", name: "Table Knife", description: "A plain table knife, kept sharp by habit." },
   { id: "matchbox", name: "Matchbox", description: "Seven dry matches remain." },
   { id: "ancient-diary", name: "Ancient Diary", description: "The leather cover bears your initials." },
   { id: "blackthorn-journal", name: "Blackthorn Journal", description: "A recovered journal reconstructed from three torn pages of Adrian Blackthorn's writing." },
@@ -60,6 +66,7 @@ export const ITEMS = [
   { id: "unknown-key", name: "Keeper's Key", description: "An old metal key from the Keeper’s remains.\n\nIts lock is not yet known" },
   { id: "keepers-tome", name: "Keeper's Tome", description: "A weathered volume bound in dark leather. Its contents remain unread." },
   { id: "chainmail", name: "Chainmail", description: "Old interlocking rings of metal, still strong enough to turn a blow." },
+  { id: "heavy-coat", name: "Heavy Coat", description: "A thick, weathered coat with a worn lining and a weighty wool shell." },
   { id: "skull-ring", name: "Skull Ring", description: "A small skull worked into a dark band. Its empty gaze never changes." },
   { id: "true-eye", name: "True Eye", description: "A dark, ancient eye whose purpose remains unclear." },
 ] as const;
@@ -126,12 +133,12 @@ export const ROOMS: Room[] = [
   },
   {
     id: "servant-corridor", title: "Servant Corridor", subtitle: "A route for those not meant to be seen",
-    description: "The passage is narrow enough to brush both walls with your shoulders. Small doors line it at uneven heights. Behind one, someone is counting backward from thirteen.\n\nA dark shape moves at the far end, keeping pace with you whenever you try to follow it.",
+    description: "The corridor runs the length of the Manor's service wing. Signs point toward the kitchen, butler's office, cellar and a nursery, while carts and supplies remain where they were last left.\nEverything suggests a place once bustling with routine and purpose. Yet the corridor now stands silent, disturbed only by the occasional creak of settling timber.\n\nBehind one of the doors, a child is counting backward from thirteen.\n\nA dark shape moves at the far end, keeping pace with you whenever you try to follow it.",
     atmosphere: "Close / Moving", exits: ["entrance-hall", "kitchen", "nursery", "cellar"],
     choices: [
-      { id: "corridor-panel", label: "Feel along the panelling", description: "One strip of wood is polished smooth by many hands." },
-      { id: "corridor-door", label: "Open the smallest door", description: "The voice behind it stops counting." },
-      { id: "corridor-shadow", label: "Call into the darkness", description: "Something answers with your own voice.", once: true },
+      { id: "corridor-panel", label: "Feel along the paneling", description: "The woodwork shows signs of constant use. One section has been worn unusually smooth by generations of passing hands." },
+      { id: "corridor-door", label: "Open the smallest door", description: "Unlike the other service doors, this one is built at an unusual height and size, easily overlooked beside the paneling." },
+      { id: "corridor-shadow", label: "Call into the corridor", description: "The long passage swallows your voice. For a moment, it seems another set of silent footsteps answers from somewhere in the dark.", once: true },
     ],
   },
   {
@@ -216,16 +223,16 @@ for (const [roomId, overrides] of Object.entries(ORIGINAL_MANOR_ROOM_OVERRIDES))
 }
 
 export const MONSTERS: Monster[] = [
-  { id: "watcher", name: "The Watcher", skill: 7, stamina: 10, description: "A distant figure stands motionless beyond the archway. Its features remain impossible to distinguish.", fearAttack: 1, special: "" },
-  { id: "wellspeaker", name: "The Wellspeaker", skill: 8, stamina: 12, description: "Something stirs within the depths of the ancient well. The shape rising from below should not fit through the opening.", fearAttack: 1, special: "" },
-  { id: "kindred", name: "The Kindred", skill: 8, stamina: 12, description: "Several figures stand among the tombs. None appear entirely still.", fearAttack: 2, special: "" },
-  { id: "bell-ringer", name: "The Bell Ringer", skill: 8, stamina: 10, description: "A solitary figure stands beside the dais. A rusted bell hangs motionless from one hand.", fearAttack: 1, special: "" },
-  { id: "keeper", name: "The Keeper", skill: 9, stamina: 16, description: "A lone figure waits at the end of the passage. The surrounding darkness seems unwilling to approach any closer.", fearAttack: 1, special: "" },
-  { id: "butler", name: "The Butler", skill: 7, stamina: 8, description: "His white gloves are spotless. His face is not.", fearAttack: 1, special: "Confusion: a lost round may make you strike at a memory instead." },
-  { id: "shadow-hound", name: "Shadow Hound", skill: 8, stamina: 10, description: "A dog-shaped absence with too many joints.", fearAttack: 1, special: "Fast strikes: it may attack twice after a successful pounce." },
-  { id: "bat-swarm", name: "Bat Swarm", skill: 6, stamina: 9, description: "A storm of wings, each one whispering a different name.", fearAttack: 1, special: "Multiple attacks: a cloud of wings can land a second blow." },
-  { id: "hanging-lady", name: "The Hanging Lady", skill: 8, stamina: 11, description: "She hangs without a rope, turning slowly toward the sound of your pulse.", fearAttack: 2, special: "Fear damage: her gaze steals courage before it touches flesh." },
-  { id: "lord-blackthorn", name: "Lord Blackthorn", skill: 9, stamina: 15, description: "A pale man in an immaculate coat. His shadow wears a crown of horns.", fearAttack: 2, special: "Two phases: the human lord becomes a demon when wounded." },
+  { id: "watcher", name: "The Watcher", skill: 7, stamina: 15, description: "A distant figure stands motionless beyond the archway. Its features remain impossible to distinguish.", fearAttack: 1, special: "" },
+  { id: "wellspeaker", name: "The Wellspeaker", skill: 8, stamina: 18, description: "Something stirs within the depths of the ancient well. The shape rising from below should not fit through the opening.", fearAttack: 1, special: "" },
+  { id: "kindred", name: "The Kindred", skill: 8, stamina: 16, description: "Several figures stand among the tombs. None appear entirely still.", fearAttack: 2, special: "" },
+  { id: "bell-ringer", name: "The Bell Ringer", skill: 8, stamina: 15, description: "A solitary figure stands beside the dais. A rusted bell hangs motionless from one hand.", fearAttack: 1, special: "" },
+  { id: "keeper", name: "The Keeper", skill: 9, stamina: 20, description: "A lone figure waits at the end of the passage. The surrounding darkness seems unwilling to approach any closer.", fearAttack: 1, special: "" },
+  { id: "butler", name: "The Butler", skill: 7, stamina: 12, description: "His white gloves are spotless. His face is not.", fearAttack: 1, special: "Confusion: a lost round may make you strike at a memory instead." },
+  { id: "shadow-hound", name: "Shadow Hound", skill: 8, stamina: 12, description: "A dog-shaped absence with too many joints.", fearAttack: 1, special: "Fast strikes: it may attack twice after a successful pounce." },
+  { id: "bat-swarm", name: "Bat Swarm", skill: 6, stamina: 10, description: "A storm of wings, each one whispering a different name.", fearAttack: 1, special: "Multiple attacks: a cloud of wings can land a second blow." },
+  { id: "hanging-lady", name: "The Hanging Lady", skill: 8, stamina: 12, description: "She hangs without a rope, turning slowly toward the sound of your pulse.", fearAttack: 2, special: "Fear damage: her gaze steals courage before it touches flesh." },
+  { id: "lord-blackthorn", name: "Lord Blackthorn", skill: 9, stamina: 18, description: "A pale man in an immaculate coat. His shadow wears a crown of horns.", fearAttack: 2, special: "Two phases: the human lord becomes a demon when wounded." },
 ];
 
 export const WHISPERS = [

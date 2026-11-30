@@ -1,0 +1,278 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&family=Special+Elite&display=swap');
+
+.archive-valise-preview {
+  --ink: #d4c8b2;
+  --muted: #9a8c70;
+  --rule: rgba(190, 163, 111, .26);
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'DM Sans', sans-serif;
+  --type: 'Special Elite', monospace;
+  width: 280px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 8px 0 18px;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 5%, rgba(98, 82, 57, .16), transparent 48%),
+    #24221d;
+  font-family: var(--sans);
+  box-sizing: border-box;
+}
+
+.archive-valise-preview *,
+.archive-valise-preview *::before,
+.archive-valise-preview *::after { box-sizing: border-box; }
+
+.archive-valise-folio {
+  position: relative;
+  width: 280px;
+  overflow: visible;
+  isolation: isolate;
+  filter: drop-shadow(0 9px 12px rgba(0, 0, 0, .35));
+}
+.archive-valise-folio::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border: 38px solid transparent;
+  border-image-source: url('/__mockup/images/estate-archive-folio.png');
+  border-image-slice: 8.4% 15% 8.4% 15% fill;
+  border-image-width: 38px 15%;
+  border-image-repeat: stretch;
+  border-image-outset: 0;
+  content: '';
+  pointer-events: none;
+}
+
+.archive-valise-folio-content {
+  position: relative;
+  z-index: 1;
+  width: 70%;
+  margin: 0 auto;
+  padding: 41px 0 42px;
+}
+
+.archive-valise-map-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 9px;
+  color: #b6a477;
+  font: 8px/1.2 var(--type);
+  letter-spacing: .12em;
+}
+
+.archive-valise-map-heading::after {
+  height: 1px;
+  flex: 1;
+  background: var(--rule);
+  content: '';
+}
+
+.archive-valise-map {
+  position: relative;
+  height: 116px;
+  overflow: hidden;
+  border: 1px solid rgba(171, 147, 96, .42);
+  background-color: #201f1a;
+  background-image:
+    linear-gradient(rgba(25, 23, 19, .48), rgba(25, 23, 19, .48)),
+    url('/__mockup/images/archive-map-backdrop.webp');
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 4px rgba(9, 8, 6, .28);
+}
+
+.archive-valise-map::before {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(179, 157, 113, .15);
+  content: '';
+}
+
+.archive-valise-connectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.archive-valise-connectors line {
+  stroke: #a18b5c;
+  stroke-width: 1;
+  opacity: .72;
+}
+
+.archive-valise-connectors .unknown-route {
+  stroke-dasharray: 2 3;
+  opacity: .48;
+}
+
+.archive-valise-room {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: 48px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid #887650;
+  background: #29261f;
+  color: #b7a47a;
+  text-align: center;
+  font: 6.2px/1.1 var(--type);
+  letter-spacing: .04em;
+}
+
+.archive-valise-room-main { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.archive-valise-room-gate { left: 5%; top: 12%; }
+.archive-valise-room-east { right: 4%; top: 12%; }
+.archive-valise-room-west { left: 5%; bottom: 9%; }
+.archive-valise-room-south { right: 4%; bottom: 9%; }
+
+.archive-valise-room.is-active {
+  border-color: #c4a367;
+  background: #4a3e2b;
+  color: #ead39e;
+}
+
+.archive-valise-room.is-visited {
+  border-color: #9b865e;
+  color: #c7b587;
+}
+
+.archive-valise-map-link {
+  margin: 7px 0 0;
+  color: #b29b6b;
+  text-align: right;
+  font: 8px/1.2 var(--type);
+}
+
+.archive-valise-leads {
+  margin-top: 12px;
+}
+
+.archive-valise-section-title {
+  margin: 0 0 5px;
+  color: #b6a477;
+  font: 8px/1.2 var(--type);
+  letter-spacing: .13em;
+}
+
+.archive-valise-lead-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.archive-valise-lead {
+  padding: 2px 0 4px 5px;
+  border-left: 1px solid rgba(166, 143, 101, .4);
+}
+
+.archive-valise-lead-title {
+  display: block;
+  color: #d0c2a8;
+  font: 500 12.3px/1.08 var(--serif);
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.archive-valise-lead-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 2px;
+  color: #a99f8d;
+  font: 8px/1.25 var(--sans);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.archive-valise-empty-note {
+  margin: 0;
+  padding: 3px 0 1px 7px;
+  border-left: 1px solid rgba(166, 143, 101, .35);
+  color: #b7ab95;
+  font: 10px/1.35 var(--serif);
+  letter-spacing: .02em;
+}
+
+.archive-valise-luggage {
+  margin-top: 17px;
+}
+
+.archive-valise-case {
+  position: relative;
+  width: 280px;
+  line-height: 0;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .32));
+}
+
+.archive-valise-case-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.archive-valise-inventory-link {
+  margin: 8px 0 0;
+  color: #b29b6b;
+  text-align: right;
+  font: 8px/1.2 var(--type);
+}
+
+.archive-valise-equipment-item,
+.archive-valise-possession-item {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 1;
+}
+
+.archive-valise-equipment-item {
+  left: 7.5%;
+  width: 17%;
+  height: 15%;
+}
+
+.archive-valise-equipment-item.weapon { top: 36.8%; }
+.archive-valise-equipment-item.armor { top: 57.2%; }
+
+.archive-valise-equipment-item img {
+  width: 72%;
+  height: 76%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .9));
+}
+
+.archive-valise-possession-grid {
+  position: absolute;
+  top: 37%;
+  left: 34.5%;
+  display: grid;
+  width: 62%;
+  height: 43%;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+
+.archive-valise-possession-item {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.archive-valise-possession-item img {
+  width: 65%;
+  height: 66%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .88));
+}
+
+@media (max-width: 300px) {
+  .archive-valise-preview { width: 100%; }
+  .archive-valise-folio,
+  .archive-valise-case { width: 100%; }
+  .archive-valise-folio-content { width: 70%; }
+}

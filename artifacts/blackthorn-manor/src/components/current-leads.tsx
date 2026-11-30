@@ -12,12 +12,13 @@ type Props = {
   onReviewMemoranda: () => void;
   reviewMemorandaUnread?: boolean;
   suspended?: boolean;
+  presentation?: 'paper' | 'folio';
 };
 
 type OutgoingLead = { lead: EvaluatedLead; top: number; height: number };
 
 /** Graduated from the approved journal mockup; no game state or reward mutation. */
-export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, revealedIds, onReveal, onOpen, onReviewMemoranda, reviewMemorandaUnread = false, suspended = false }: Props) {
+export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, revealedIds, onReveal, onOpen, onReviewMemoranda, reviewMemorandaUnread = false, suspended = false, presentation = 'paper' }: Props) {
   const [displayed, setDisplayed] = useState(() => initialLeads ?? leads);
   const [leaving, setLeaving] = useState<string[]>([]);
   const [fading, setFading] = useState<string[]>([]);
@@ -160,7 +161,7 @@ export function CurrentLeads({ leads, initialLeads, onInitialLeadsConsumed, reve
   const allocations = allocateLeadLines(lineCounts, active, displayed.length);
 
   const fadeGlow = () => setGlowingIds([]);
-  return <section className="current-leads" data-suspended={suspended || undefined}
+  return <section className={`current-leads${presentation === 'folio' ? ' current-leads-in-folio' : ''}`} data-suspended={suspended || undefined}
     data-empty={!displayed.length && !outgoing.length || undefined}
     aria-label="Current Leads" data-testid="current-leads"
     onPointerEnter={event => { if (event.pointerType === 'mouse') fadeGlow(); }}

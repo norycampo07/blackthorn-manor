@@ -355,6 +355,7 @@ export function migrateInvestigationJournal(state: GameState): GameState {
     }))).find(entry => entry.key === key)?.journal
     : undefined;
   for (const [key, entry] of Object.entries(state.journalEntries ?? {})) {
+    if (entry.title === "Secret Tunnel" || entry.clueId === "secret-tunnel") continue;
     if (entry.category !== "Investigation Notes" && (entry.clueId === "family-ledger" || entry.title === "Family Ledger")) continue;
     const entryClueId = entry.clueId ?? entry.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     if (entry.category !== "Investigation Notes" && AUTHORED_INVESTIGATION_NOTES_BY_CLUE[entryClueId]) {

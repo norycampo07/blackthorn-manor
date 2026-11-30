@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { acceptDiscovery, stageDiscoveries } from "./discoveries";
+import { COUNTING_CHILD_DISCOVERY_STORY, SECRET_TUNNEL_DISCOVERY_STORY } from "./content";
 import { createGame, loadGame, saveGame, type PendingDiscovery } from "./engine";
 
 const values = new Map<string, string>();
@@ -75,7 +76,7 @@ test("discovery-only clue acceptance preserves progression across reload without
 });
 
 test("Blackthorn Wing fragments without authored records still become unread, including saved older cards", () => {
-  for (const clueId of ["returning-footprints", "mirror-memory", "ritual-memory", "counting-child", "warm-cradle", "music-box-tune"]) {
+  for (const clueId of ["mirror-memory", "ritual-memory", "warm-cradle", "music-box-tune"]) {
     const state = {
       ...createGame("Test Heir"),
       pendingDiscovery: {
@@ -93,6 +94,39 @@ test("Blackthorn Wing fragments without authored records still become unread, in
     assert.deepEqual(accepted.journalEntries, {});
     assert.equal(saveGame(accepted), true);
     assert.deepEqual(loadGame()!.memorandaNewEntryIds, [`clue:${clueId}`]);
+  }
+});
+
+test("legacy Hollow Library Wall and Returning Footprints fragment cards migrate to Investigation Notes", () => {
+  const expected = {
+    "returning-footprints": {
+      title: "Returning Footprints",
+      text: "Departing tracks end at the gate. The approaching ones are yours.",
+    },
+    "hollow-library-wall": {
+      title: "Hollow Library Wall",
+      text: "A narrow seam runs down the wall behind the atlas. A secret tunnel leads into the darkness beneath the Manor.",
+    },
+  };
+  for (const [clueId, copy] of Object.entries(expected)) {
+    const state = {
+      ...createGame("Returning Heir"),
+      pendingDiscovery: {
+        kind: "fragment" as const, title: "FAMILY FRAGMENT DISCOVERED",
+        clueId, story: "Old fragment card copy.",
+      },
+    };
+    saveGame(state);
+    const restored = loadGame()!;
+    assert.equal(restored.pendingDiscovery?.kind, "discovery");
+    assert.equal(restored.pendingDiscovery?.title, copy.title);
+    assert.equal(restored.pendingDiscovery?.journalKey, `clue:${clueId}`);
+    const accepted = acceptDiscovery(restored);
+    assert.deepEqual(accepted.clues, [clueId]);
+    assert.equal(accepted.journalEntries?.[`clue:${clueId}`]?.title, copy.title);
+    assert.equal(accepted.journalEntries?.[`clue:${clueId}`]?.text, copy.text);
+    assert.equal(accepted.journalEntries?.[`clue:${clueId}`]?.category, "Investigation Notes");
+    assert.deepEqual(accepted.memorandaNewEntryIds, [`clue:${clueId}`]);
   }
 });
 
@@ -129,6 +163,94 @@ test("legacy saved Family Fragment popups for converted clues migrate to Discove
   assert.equal(restored.pendingDiscovery?.kind, "discovery");
   assert.equal(restored.pendingDiscovery?.title, "Tunnel Map");
   assert.deepEqual(acceptDiscovery(restored).clues, ["tunnel-map"]);
+});
+
+test("Secret Tunnel is a Discovery only and never creates a Memoranda entry", () => {
+  const state = {
+    ...createGame("Returning Heir"),
+    pendingDiscovery: {
+      kind: "fragment" as const,
+      title: "FAMILY FRAGMENT DISCOVERED",
+      clueId: "secret-tunnel",
+      story: "A loose volume conceals a glass stopper. The shelves shiver as you reach.",
+      journalKey: "old-secret-tunnel-entry",
+      journalEntry: {
+        title: "Secret Tunnel",
+        text: "A fragment preserved from this visit to Blackthorn Manor.",
+        category: "Family Fragments" as const,
+        clueId: "secret-tunnel",
+      },
+    },
+    journalEntries: {
+      "old-secret-tunnel-entry": {
+        title: "Secret Tunnel",
+        text: "A fragment preserved from this visit to Blackthorn Manor.",
+        category: "Family Fragments" as const,
+        clueId: "secret-tunnel",
+      },
+    },
+    memorandaUnread: false,
+    memorandaNewEntryIds: [],
+  };
+  saveGame(state);
+  const restored = loadGame()!;
+  assert.equal(restored.pendingDiscovery?.kind, "discovery");
+  assert.equal(restored.pendingDiscovery?.title, "Secret Tunnel");
+  assert.equal(restored.pendingDiscovery?.story, SECRET_TUNNEL_DISCOVERY_STORY);
+  assert.equal(restored.pendingDiscovery?.journalEntry, undefined);
+  assert.equal(restored.journalEntries?.["old-secret-tunnel-entry"], undefined);
+
+  const accepted = acceptDiscovery(restored);
+  assert.deepEqual(accepted.clues, ["secret-tunnel"]);
+  assert.deepEqual(accepted.journalEntries, {});
+  assert.deepEqual(accepted.memorandaNewEntryIds, []);
+  assert.equal(accepted.memorandaUnread, false);
+
+  const acceptedWithoutReload = acceptDiscovery(state);
+  assert.deepEqual(acceptedWithoutReload.clues, ["secret-tunnel"]);
+  assert.deepEqual(acceptedWithoutReload.journalEntries, {});
+  assert.deepEqual(acceptedWithoutReload.memorandaNewEntryIds, []);
+  assert.equal(acceptedWithoutReload.memorandaUnread, false);
+});
+
+test("legacy THE DARK BELOW cards migrate to the updated Secret Tunnel Discovery", () => {
+  const state = {
+    ...createGame("Returning Heir"),
+    pendingDiscovery: {
+      kind: "discovery" as const,
+      title: "THE DARK BELOW",
+      story: "Old tunnel warning.",
+    },
+  };
+  saveGame(state);
+  const restored = loadGame()!;
+  assert.equal(restored.pendingDiscovery?.kind, "discovery");
+  assert.equal(restored.pendingDiscovery?.title, "Secret Tunnel");
+  assert.equal(restored.pendingDiscovery?.story, SECRET_TUNNEL_DISCOVERY_STORY);
+  assert.deepEqual(acceptDiscovery(restored).journalEntries, {});
+});
+
+test("Counting Child legacy cards become Discovery cards and still save the requested Memoranda text", () => {
+  const state = {
+    ...createGame("Returning Heir"),
+    pendingDiscovery: {
+      kind: "fragment" as const,
+      title: "FAMILY FRAGMENT DISCOVERED",
+      clueId: "counting-child",
+      story: "Old corridor card copy.",
+    },
+  };
+  saveGame(state);
+  const restored = loadGame()!;
+  assert.equal(restored.pendingDiscovery?.kind, "discovery");
+  assert.equal(restored.pendingDiscovery?.title, "Counting Child");
+  assert.equal(restored.pendingDiscovery?.story, COUNTING_CHILD_DISCOVERY_STORY);
+  const accepted = acceptDiscovery(restored);
+  assert.deepEqual(accepted.clues, ["counting-child"]);
+  assert.equal(accepted.journalEntries?.["clue:counting-child"]?.category, "Family Fragments");
+  assert.equal(accepted.journalEntries?.["clue:counting-child"]?.text,
+    "A child can be heard counting behind a small service door. The counting stops when the door is opened. Beyond it lies only brick. Moments later, the counting begins again from one.");
+  assert.equal(accepted.memorandaUnread, true);
 });
 
 test("already-awarded legacy pending discoveries never duplicate score", () => {

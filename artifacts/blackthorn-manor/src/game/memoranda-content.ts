@@ -16,6 +16,10 @@ export type AuthoredInvestigationNote = {
 
 /** Memoranda copy keyed by existing clue IDs; this does not affect discovery presentation. */
 export const AUTHORED_FAMILY_FRAGMENT_MEMORANDA: Record<string, AuthoredMemorandaEntry> = {
+  "counting-child": {
+    title: "Counting Child",
+    text: "A child can be heard counting behind a small service door. The counting stops when the door is opened. Beyond it lies only brick. Moments later, the counting begins again from one.",
+  },
   "chapel-burial": {
     title: "Chapel Burial",
     text: "A burial register preserved beneath the Chapel records several Blackthorn interments.\n\nSome entries appear incomplete, and at least one burial lists no recovered remains.",
@@ -51,6 +55,24 @@ export const AUTHORED_FAMILY_FRAGMENT_MEMORANDA: Record<string, AuthoredMemorand
 };
 
 export const AUTHORED_INVESTIGATION_NOTES_BY_CLUE: Record<string, AuthoredInvestigationNote> = {
+  "returning-footprints": {
+    journalKey: "clue:returning-footprints",
+    entry: {
+      title: "Returning Footprints",
+      text: "Departing tracks end at the gate. The approaching ones are yours.",
+      category: "Investigation Notes",
+      clueId: "returning-footprints",
+    },
+  },
+  "hollow-library-wall": {
+    journalKey: "clue:hollow-library-wall",
+    entry: {
+      title: "Hollow Library Wall",
+      text: "A narrow seam runs down the wall behind the atlas. A secret tunnel leads into the darkness beneath the Manor.",
+      category: "Investigation Notes",
+      clueId: "hollow-library-wall",
+    },
+  },
   "crimson-eye-opened": {
     journalKey: "clue:crimson-eye-opened",
     entry: {

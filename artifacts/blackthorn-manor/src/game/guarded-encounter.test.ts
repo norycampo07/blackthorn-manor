@@ -40,7 +40,7 @@ test('narrow crack introduces its guard without granting or completing the fragm
   assert.equal(combat.phase, 'combat');
   assert.equal(combat.combat?.monsterId, 'bat-swarm');
   assert.equal(combat.combat?.enemySkill, 6);
-  assert.equal(combat.combat?.enemyStamina, 9);
+  assert.equal(combat.combat?.enemyStamina, 10);
   assert.equal(combat.pendingEncounter?.stage, 'combat');
 });
 test('the original Rope requirement remains in force before the introduction', () => {
@@ -150,7 +150,7 @@ test('defeat snapshots keep the same portrait at zero HP without mutating or cre
   assert.equal(snapshot.phase, 'combat');
   assert.equal(snapshot.combat?.monsterId, 'bat-swarm');
   assert.equal(snapshot.combat?.enemyStamina, 0);
-  assert.equal(previous.combat?.enemyStamina, 9);
+  assert.equal(previous.combat?.enemyStamina, 10);
   assert.equal(snapshot.score, previous.score);
   assert.ok(!snapshot.clues.includes('narrow-way'));
 });

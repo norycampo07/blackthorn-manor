@@ -8,7 +8,7 @@ import {
 } from "./engine";
 import { acceptDiscovery, stageDiscoveries } from "./discoveries";
 import { combatDialogue, defeatNarrative } from "./combat-lore";
-import { artForEncounter, artForMonster } from "./artwork";
+import { artForEncounter, artForItem, artForMonster } from "./artwork";
 import { isFinalEnemyDefeat } from "./encounter-transitions";
 
 const store = new Map<string, string>();
@@ -37,13 +37,21 @@ function finish(state: GameState, rng = .99) {
 }
 
 test("each new monster has separate existing battle and encounter artwork", () => {
-  for (const id of ["watcher", "wellspeaker", "kindred", "bell-ringer", "keeper"]) {
+  for (const id of ["watcher", "wellspeaker", "kindred", "bell-ringer", "keeper", "bat-swarm"]) {
     const battle = artForMonster(id)!;
     const encounter = artForEncounter(id)!;
     assert.notEqual(battle, encounter);
     for (const path of [battle, encounter]) {
-      assert.ok(existsSync(`artifacts/blackthorn-manor/public${path}`), path);
+      assert.ok(existsSync(new URL(`../../public${path}`, import.meta.url)), path);
     }
+  }
+});
+
+test("Bat Swarm battle art uses the supplied illustration and keeps its encounter art separate", () => {
+  assert.equal(artForMonster("bat-swarm"), "/images/bat-swarm.webp");
+  assert.equal(artForEncounter("bat-swarm"), "/images/encounter-bat-swarm.webp");
+  for (const path of [artForMonster("bat-swarm"), artForEncounter("bat-swarm")]) {
+    assert.ok(existsSync(new URL(`../../public${path}`, import.meta.url)), path);
   }
 });
 
@@ -56,7 +64,21 @@ test("updated Lord Blackthorn and Bell Ringer artwork uses the supplied assets",
   ] as const;
   for (const [actual, path] of expected) {
     assert.equal(actual, path);
-    assert.ok(existsSync(`artifacts/blackthorn-manor/public${path}`), path);
+    assert.ok(existsSync(new URL(`../../public${path}`, import.meta.url)), path);
+  }
+});
+
+test("replacement Family Seal Ring and monster artwork uses the supplied assets", () => {
+  const expected = [
+    [artForItem("family-seal-ring"), "/images/family-seal-ring.webp"],
+    [artForMonster("butler"), "/images/butler.webp"],
+    [artForMonster("hanging-lady"), "/images/hanging-lady.webp"],
+    [artForEncounter("hanging-lady"), "/images/encounter-the-hanging-lady.webp"],
+    [artForMonster("shadow-hound"), "/images/shadow-hound-gallery.webp"],
+  ] as const;
+  for (const [actual, path] of expected) {
+    assert.equal(actual, path);
+    assert.ok(existsSync(new URL(`../../public${path}`, import.meta.url)), path);
   }
 });
 
@@ -179,16 +201,67 @@ test("Chainmail must be equipped to block one damage from the Watcher and Bell R
   }
 });
 
+test("equipped Heavy Coat has a 40% chance to reduce each incoming hit by one", () => {
+  const state = startCombat({
+    ...fresh("stone-halls"), skill: 0, stamina: 20, inventory: ["heavy-coat"],
+  }, "watcher");
+  const baseDamage = fixed([.99, .99, .99, .99, .99, .99, .99], () =>
+    combatTurn({ ...state, equippedArmor: null }, "attack"));
+  const reduced = fixed([.99, .99, .99, .99, .99, .39, .99, .99], () =>
+    combatTurn({ ...state, equippedArmor: "heavy-coat" }, "attack"));
+  const notReduced = fixed([.99, .99, .99, .99, .99, .4, .99, .99], () =>
+    combatTurn({ ...state, equippedArmor: "heavy-coat" }, "attack"));
+  assert.equal(reduced.stamina - baseDamage.stamina, 1);
+  assert.equal(baseDamage.stamina, notReduced.stamina);
+});
+
 test("equipped weapons apply their existing damage and target weakness during Attack", () => {
   for (const [monsterId, weaponId, expected] of [
-    ["shadow-hound", "lantern", 3],
-    ["watcher", "lantern", 2],
+    ["shadow-hound", "lantern", 2],
+    ["watcher", "lantern", -1],
   ] as const) {
     const state = startCombat({ ...fresh("stone-halls"), skill: 100, inventory: [weaponId] }, monsterId);
     const unarmed = fixed(.99, () => combatTurn(state, "attack"));
     const equipped = fixed(.99, () => combatTurn({ ...state, equippedWeapon: weaponId }, "attack"));
     assert.equal(unarmed.combat!.enemyStamina - equipped.combat!.enemyStamina, expected);
   }
+});
+
+test("equipped weapons add two to the attack roll; using one as an item adds four", () => {
+  const state = startCombat({
+    ...fresh("servant-corridor"), skill: 8, stamina: 25, inventory: ["kitchen-knife"],
+  }, "butler");
+  const rolls = [0, 0, 0, .67, .99, .99, .99];
+  const equipped = fixed(rolls, () => combatTurn({ ...state, equippedWeapon: "kitchen-knife" }, "attack"));
+  const used = fixed(rolls, () => combatTurn(state, "item", "kitchen-knife"));
+  assert.equal(equipped.stamina, state.stamina - 2);
+  assert.equal(used.stamina, state.stamina);
+});
+
+test("weapon attacks deal the requested damage, including the Table Knife chance", () => {
+  const damage = (weaponId: string, monsterId: string) => {
+    const state = startCombat({ ...fresh("stone-halls"), skill: 100, inventory: [weaponId] }, monsterId);
+    const next = fixed(.99, () => combatTurn(state, "item", weaponId));
+    return state.combat!.enemyStamina - next.combat!.enemyStamina;
+  };
+  assert.equal(damage("silver-crucifix", "watcher"), 2);
+  assert.equal(damage("silver-crucifix", "hanging-lady"), 4);
+  assert.equal(damage("lantern", "watcher"), 1);
+  assert.equal(damage("lantern", "shadow-hound"), 4);
+  assert.equal(damage("lantern", "bat-swarm"), 4);
+  assert.equal(damage("rusty-revolver", "watcher"), 5);
+  assert.equal(damage("rusty-revolver", "butler"), 7);
+  assert.equal(damage("blackthorn-dagger", "watcher"), 3);
+  assert.equal(damage("blackthorn-dagger", "lord-blackthorn"), 4);
+
+  const knifeAttack = (procRoll: number) => {
+    const state = startCombat({ ...fresh("stone-halls"), skill: 100, inventory: ["kitchen-knife"] }, "watcher");
+    const rolls = [.99, .99, .99, .99, .99, procRoll];
+    const next = fixed(rolls, () => combatTurn(state, "item", "kitchen-knife"));
+    return state.combat!.enemyStamina - next.combat!.enemyStamina;
+  };
+  assert.equal(knifeAttack(.49), 3);
+  assert.equal(knifeAttack(.5), 1);
 });
 
 test("Skull Ring blocks all Kindred attack Fear, without consuming the ring or blocking unrelated Fear", () => {
@@ -245,7 +318,7 @@ test("Lord Blackthorn has a phase transition, three demon thresholds, and saved 
   assert.equal(state.combat?.enemyPhase, "demon");
   assert.ok(state.combat?.dialogueQueue?.[0]?.includes('"Please..."'));
   state = acknowledge(state);
-  for (let i = 0; i < 4; i++) state = acknowledge(fixed(.99, () => combatTurn(state, "attack")));
+  for (let i = 0; i < 9; i++) state = acknowledge(fixed(.99, () => combatTurn(state, "attack")));
   assert.deepEqual(state.combat?.dialogueMilestones, ["demon:three-quarter", "demon:half", "demon:quarter"]);
   const rare = finish(state, .01);
   assert.equal(rare.phase, "playing");

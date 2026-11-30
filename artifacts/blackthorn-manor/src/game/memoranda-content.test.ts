@@ -10,6 +10,7 @@ import { cluePresentationKind, isFamilyFragmentClue, isRetiredMemorandaEntry } f
 
 test("authored Family Fragments keep stable clue IDs", () => {
   const expected = {
+    "counting-child": "Counting Child",
     "chapel-burial": "Chapel Burial",
     "hidden-architecture": "Hidden Architecture",
     "hidden-heir-page": "Hidden Heir Page",
@@ -28,6 +29,15 @@ test("authored Family Fragments keep stable clue IDs", () => {
     assert.equal(isRetiredMemorandaEntry({ title, clueId }), false, clueId);
     assert.equal(isFamilyFragmentClue(clueId), true, clueId);
   }
+});
+
+test("Counting Child Memoranda preserves the revised account as a Family Fragment", () => {
+  const entry = getAuthoredFamilyFragmentMemoranda("counting-child");
+  assert.equal(entry?.title, "Counting Child");
+  assert.equal(entry?.text,
+    "A child can be heard counting behind a small service door. The counting stops when the door is opened. Beyond it lies only brick. Moments later, the counting begins again from one.");
+  assert.equal(cluePresentationKind("counting-child"), "fragment");
+  assert.equal(isFamilyFragmentClue("counting-child"), true);
 });
 
 test("Family Fragment drawer IDs use saved journal keys so unread entries expand", () => {
@@ -67,6 +77,29 @@ test("Crimson Eye Opened is an authored Investigation Note, not a Family Fragmen
   assert.equal(getAuthoredFamilyFragmentMemoranda("crimson-eye-opened"), undefined);
   assert.equal(cluePresentationKind("crimson-eye-opened"), "discovery");
   assert.equal(isFamilyFragmentClue("crimson-eye-opened"), false);
+});
+
+test("Returning Footprints and Hollow Library Wall are authored Investigation Notes", () => {
+  const expected = {
+    "returning-footprints": {
+      title: "Returning Footprints",
+      text: "Departing tracks end at the gate. The approaching ones are yours.",
+    },
+    "hollow-library-wall": {
+      title: "Hollow Library Wall",
+      text: "A narrow seam runs down the wall behind the atlas. A secret tunnel leads into the darkness beneath the Manor.",
+    },
+  };
+  for (const [clueId, copy] of Object.entries(expected)) {
+    const note = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[clueId];
+    assert.equal(note?.journalKey, `clue:${clueId}`);
+    assert.equal(note?.entry.title, copy.title);
+    assert.equal(note?.entry.text, copy.text);
+    assert.equal(note?.entry.category, "Investigation Notes");
+    assert.equal(note?.entry.clueId, clueId);
+    assert.equal(cluePresentationKind(clueId), "discovery");
+    assert.equal(isFamilyFragmentClue(clueId), false);
+  }
 });
 
 test("unselected Family Fragments keep their existing Memoranda text", () => {

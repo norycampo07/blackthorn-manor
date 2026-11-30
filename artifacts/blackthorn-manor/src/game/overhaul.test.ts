@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
+import { MONSTERS } from "./content";
 import { canUseCombatItem, combatTurn, continueCombatDialogue, createGame, getDisplayItem, loadGame, saveGame, startCombat, submitScore, testLuck, usePotion, type GameState } from "./engine";
 import { LUCK_ENCOUNTERS, availableLuckEvents } from "./luck-events";
 import { combatDialogue, weaknessBonus } from "./combat-lore";
@@ -21,8 +22,22 @@ function acknowledged(state: GameState): GameState {
   while (state.combat?.dialogueQueue?.length) state = continueCombatDialogue(state);
   return state;
 }
+test("monster stamina matches the current combat tuning", () => {
+  assert.deepEqual(Object.fromEntries(MONSTERS.map(({ id, stamina }) => [id, stamina])), {
+    watcher: 15,
+    wellspeaker: 18,
+    kindred: 16,
+    "bell-ringer": 15,
+    keeper: 20,
+    butler: 12,
+    "shadow-hound": 12,
+    "bat-swarm": 10,
+    "hanging-lady": 12,
+    "lord-blackthorn": 18,
+  });
+});
 test("fixed potions identify on first use, apply exact effects, and cannot repeat", () => {
-  for (const [id, field, delta] of [["clear-potion", "fear", -1], ["blue-potion", "skill", 1], ["green-potion", "stamina", 1]] as const) {
+  for (const [id, field, delta] of [["clear-potion", "fear", -1], ["blue-potion", "skill", 1], ["green-potion", "stamina", 4]] as const) {
     const state = potionState(id);
     assert.ok(getDisplayItem(state, id)!.name.endsWith("Potion"));
     const next = usePotion(state, id);
@@ -35,7 +50,7 @@ test("fixed potions identify on first use, apply exact effects, and cannot repea
   }
 });
 test("all eight Chaos effects are possible and reported accurately", () => {
-  const effects = [["stamina", 2], ["skill", 2], ["luck", 1], ["fear", -1], ["stamina", -1], ["skill", -1], ["luck", -1], ["fear", 1]] as const;
+  const effects = [["stamina", 4], ["skill", 2], ["luck", 1], ["fear", -1], ["stamina", -1], ["skill", -1], ["luck", -1], ["fear", 1]] as const;
   effects.forEach(([field, delta], index) => {
     const state = potionState("purple-potion");
     const next = random((index + 0.1) / 8, () => usePotion(state, "purple-potion"));
@@ -92,10 +107,12 @@ test("enemy dialogue thresholds fire once and human/demon thresholds stay distin
   next = random(0.99, () => combatTurn(acknowledged(next), "attack"));
   assert.ok(next.lastCombatDialogue?.includes("I have failed this house."));
 });
-test("item weaknesses add exactly one damage and matchbox use consumes a match", () => {
-  assert.equal(weaknessBonus("shadow-hound", "lantern"), 1);
-  for (const id of ["lantern", "matchbox"]) assert.equal(weaknessBonus("bat-swarm", id), 1);
-  assert.equal(weaknessBonus("hanging-lady", "silver-crucifix"), 1);
+test("weapon matchup damage bonuses and matchbox charges are preserved", () => {
+  assert.equal(weaknessBonus("shadow-hound", "lantern"), 3);
+  assert.equal(weaknessBonus("bat-swarm", "lantern"), 3);
+  assert.equal(weaknessBonus("bat-swarm", "matchbox"), 1);
+  assert.equal(weaknessBonus("hanging-lady", "silver-crucifix"), 2);
+  assert.equal(weaknessBonus("butler", "rusty-revolver"), 2);
   assert.equal(weaknessBonus("hanging-lady", "lantern"), 0);
   assert.equal(weaknessBonus("lord-blackthorn", "silver-crucifix"), 0);
   assert.equal(weaknessBonus("lord-blackthorn", "blackthorn-dagger"), 1);
@@ -139,18 +156,21 @@ test("passive dodge avoids damage without spending Luck or extra clicks", () => 
 });
 test("boss phases and item weaknesses remain while defeat returns to exploration", () => {
   const state = startCombat({ ...createGame("Test Heir"), inventory: ["blackthorn-dagger", "clear-potion", "ancient-diary", "family-seal-ring", "red-gem"], itemCharges: { "clear-potion": 1 }, fear: 2 }, "lord-blackthorn");
-  assert.equal(state.combat!.enemyStamina, 15);
-  assert.equal(state.combat!.enemyMaxStamina, 15);
+  assert.equal(state.combat!.enemyStamina, 18);
+  assert.equal(state.combat!.enemyMaxStamina, 18);
   const holy = combatTurn(state, "item", "clear-potion");
-  assert.equal(holy.combat!.enemyStamina, 14); assert.equal(holy.fear, 1);
+  assert.equal(holy.combat!.enemyStamina, 17); assert.equal(holy.fear, 1);
   let demon = holy;
-  for (let i = 0; i < 4 && demon.combat?.enemyPhase === "human"; i++) {
+  for (let i = 0; i < 5 && demon.combat?.enemyPhase === "human"; i++) {
     demon = random(0.99, () => combatTurn(acknowledged(demon), "item", "blackthorn-dagger"));
   }
-  assert.equal(demon.combat!.enemyPhase, "demon"); assert.equal(demon.combat!.enemyMaxStamina, 10);
+  assert.equal(demon.combat!.enemyPhase, "demon"); assert.equal(demon.combat!.enemyMaxStamina, 20);
   assert.ok(demon.combat!.dialogue?.includes("Please..."));
-  const penultimate = random(0.99, () => combatTurn(acknowledged(demon), "item", "blackthorn-dagger"));
-  const beforeDefeat = acknowledged(penultimate);
+  let beforeDefeat = demon;
+  while (beforeDefeat.combat!.enemyStamina > 5) {
+    beforeDefeat = random(0.99, () => combatTurn(acknowledged(beforeDefeat), "item", "blackthorn-dagger"));
+  }
+  beforeDefeat = acknowledged(beforeDefeat);
   const defeated = random(0.99, () => combatTurn(beforeDefeat, "item", "blackthorn-dagger"));
   assert.equal(defeated.phase, "playing");
   assert.equal(defeated.ending, undefined);

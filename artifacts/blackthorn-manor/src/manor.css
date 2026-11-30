@@ -85,10 +85,30 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
   background-repeat: no-repeat;
 }
 .right-rail-folio {
-  box-sizing: border-box;
+  position: relative;
   width: 100%;
-  padding: 22px 18px 24px;
-  background: url('/images/right-rail-panel-background.png') center top / 100% 100% no-repeat;
+  isolation: isolate;
+  filter: drop-shadow(0 9px 12px rgba(0, 0, 0, .35));
+}
+.right-rail-folio::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border: 38px solid transparent;
+  border-image-source: url('/images/estate-archive-folio.png');
+  border-image-slice: 8.4% 15% 8.4% 15% fill;
+  border-image-width: 38px 15%;
+  border-image-repeat: stretch;
+  border-image-outset: 0;
+  content: '';
+  pointer-events: none;
+}
+.right-rail-folio-content {
+  position: relative;
+  z-index: 1;
+  width: 70%;
+  margin: 0 auto;
+  padding: 41px 0 42px;
 }
 .heir-initial { margin-top: 29px; width: 59px; height: 68px; border: 1px solid #7b694c; background: linear-gradient(145deg,#3b362b,#26231f); display: grid; place-items: center; color: #c7ae75; font: 39px var(--serif); box-shadow: inset 0 0 15px #0005; }
 .character-rail h2 { font: 500 24px var(--serif); margin: 13px 0 0; }.heir-kicker { margin: 3px 0 27px; color: #817869; font: 8px var(--type); letter-spacing: .13em; }
@@ -118,6 +138,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
 .choice-body { display:block; }.choice-body small { display:block; margin-top:4px; color:#8f8574; font:11px/1.4 var(--sans); }.story-choice.choice-muted .choice-label { color:#9b917e; }.story-choice.choice-muted svg { color:#987958; }
 .map-room.map-node { padding:4px; cursor:pointer; z-index:2; font-size:6px; }.map-node.node-0 { left:8%; top:16%; }.map-node.node-1 { right:7%; top:16%; }.map-node.node-2 { left:8%; bottom:12%; }.map-node.node-3 { right:7%; bottom:12%; }
 .map-room.map-room-main { padding:4px; box-sizing:border-box; z-index:2; max-width:74px; font-size:6px; line-height:1.1; text-align:center; }
+.map-room.map-room-main { left:50%; top:50%; transform:translate(-50%,-50%); }
 .dynamic-path.path-0 { width:65px; left:22%; top:40%; transform:rotate(27deg); }.dynamic-path.path-1 { width:65px; left:62%; top:40%; transform:rotate(-27deg); }.dynamic-path.path-2 { width:66px; left:22%; top:66%; transform:rotate(-24deg); }.dynamic-path.path-3 { width:65px; left:62%; top:66%; transform:rotate(24deg); }
 .map-overflow { margin-top:8px; }.map-overflow-toggle { width:100%; display:flex; justify-content:space-between; align-items:center; padding:8px 9px; border:1px solid #8b775144; background:#29251f; color:#c1a56e; font:8px var(--type); letter-spacing:.1em; text-align:left; cursor:pointer; }.map-overflow-toggle:hover { border-color:#b49a63; background:#302a20; }.map-overflow-toggle[aria-expanded="true"] svg { transform:rotate(90deg); }.map-overflow-toggle svg { transition:transform .18s ease; }.map-overflow-list { display:grid; border:1px solid #8b775133; border-top:0; background:#211f1b; }.map-overflow-list button { display:grid; grid-template-columns:24px 1fr 14px; align-items:center; gap:7px; padding:8px 9px; border:0; border-bottom:1px solid var(--line); background:transparent; color:#c1b28e; text-align:left; font:11px var(--serif); cursor:pointer; }.map-overflow-list button:last-child { border-bottom:0; }.map-overflow-list button:hover:not(:disabled) { background:#302a20; color:#ead39e; }.map-overflow-list button > span { color:#8e7951; font:8px var(--type); }.map-overflow-list button > svg { color:#9e895b; }.map-overflow-list button:disabled { opacity:.55; cursor:not-allowed; }.map-overflow-list button:disabled > svg { opacity:.4; }
 .full-map-group + .full-map-group { margin-top:22px; }.full-map-group-title { display:flex; align-items:center; gap:10px; margin:0; padding:11px 0 8px; border-bottom:1px solid #9c80503b; color:#a28e65; font:8px var(--type); font-weight:400; letter-spacing:.17em; text-transform:uppercase; }.full-map-room { border-bottom-color:#8c79523b; }.full-map-group .full-map-room:last-child { border-bottom-color:transparent; }
@@ -283,31 +304,147 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright
   from { color:#d8c28e; text-shadow:0 0 3px #bf914e66; }
   to { color:#fff0c2; text-shadow:0 0 7px #bf914eaa,0 0 14px #bf914e77; }
 }
-.inventory-snapshot-labels { display:grid; grid-template-columns:32% 68%; margin:10px 0 5px; color:#a99160; font:6px/1.3 var(--type); letter-spacing:.08em; }
-.inventory-snapshot-labels span { min-width:0; text-align:center; }
-.inventory-snapshot-block { position:relative; display:grid; grid-template-columns:32% 68%; align-items:center; width:100%; box-sizing:border-box; padding:5px; isolation:isolate; border:1px solid #806d4a88; background:linear-gradient(145deg,#211d18,#15130f 78%); box-shadow:inset 0 0 0 3px #08070688,inset 0 0 0 4px #a77f4326; }
-.inventory-snapshot-block::before { position:absolute; inset:7px; z-index:-1; border:1px solid #c19a591f; content:''; pointer-events:none; }
-.inventory-snapshot-equipment { position:relative; align-self:stretch; min-width:0; min-height:0; aspect-ratio:1 / 2.02; }
-.inventory-snapshot-banner { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
-.inventory-snapshot-gear-layer { position:absolute; inset:9% 0 20%; }
-.inventory-snapshot-gear-slot { position:absolute; left:17%; width:66%; overflow:hidden; padding:0; border:0; background:transparent; cursor:pointer; }
-.inventory-snapshot-weapon-slot { top:3.5%; aspect-ratio:5 / 6; }
-.inventory-snapshot-armor-slot { top:58.7%; aspect-ratio:1 / 1; }
-.inventory-snapshot-gear-slot:focus-visible { outline:1px solid #e3c681; outline-offset:-4px; }
-.inventory-snapshot-gear-frame { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
-.inventory-snapshot-gear-art { position:absolute; inset:3%; width:94%; height:94%; object-fit:contain; filter:drop-shadow(0 2px 4px #000d); }
-.inventory-snapshot-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:0; align-self:center; min-width:0; aspect-ratio:3 / 2; }
-.inventory-snapshot-tile { position:relative; display:grid; place-items:center; min-width:0; min-height:0; overflow:hidden; padding:0; border:0; background:transparent; color:#d7c9ac; cursor:pointer; aspect-ratio:1 / 1; }
-.inventory-snapshot-tile:disabled { cursor:default; }
-.inventory-snapshot-tile-frame { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
-.inventory-snapshot-empty-slot .inventory-snapshot-tile-frame { filter:brightness(.5); }
-.inventory-snapshot-item-frame { position:absolute; inset:9%; display:grid; place-items:center; }
-.inventory-snapshot-item-art { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 3px 4px #000d); }
-.inventory-snapshot-quantity { position:absolute; z-index:1; top:12%; right:12%; color:#ead29b; font:7px/1 var(--type); text-shadow:0 1px 4px #000; pointer-events:none; }
-.inventory-snapshot-tile.is-selected::after,.inventory-snapshot-tile:focus-visible::after { position:absolute; inset:8%; border:1px solid #e2c17ed1; box-shadow:inset 0 0 12px #ddb76a24; content:''; pointer-events:none; }
-.inventory-snapshot-tile:focus-visible { outline:none; }
-.inventory-snapshot-tile:hover .inventory-snapshot-tile-frame,.inventory-snapshot-tile:focus-visible .inventory-snapshot-tile-frame { filter:brightness(1.08); }
-.inventory-snapshot-empty-slot:hover .inventory-snapshot-tile-frame,.inventory-snapshot-empty-slot:focus-visible .inventory-snapshot-tile-frame { filter:brightness(.5); }
+.right-rail-folio-content > .current-leads { margin-top: 12px; }
+.current-leads-in-folio .current-lead-backdrop {
+  overflow: visible;
+  isolation: auto;
+  filter: none;
+}
+.current-leads-in-folio .current-lead-paper-cap-top,
+.current-leads-in-folio .current-lead-paper-edge { display: none; }
+.current-leads-in-folio .current-lead-paper-middle {
+  min-height: 0;
+  background: transparent;
+}
+.current-leads-in-folio .current-lead-paper-content { padding: 0; }
+.current-leads-in-folio .current-lead-paper-cap-bottom {
+  position: relative;
+  display: flex;
+  height: auto;
+  aspect-ratio: auto;
+  justify-content: flex-end;
+  padding: 4px 0 0;
+  background: none;
+}
+.current-leads-in-folio .current-lead-review {
+  position: relative;
+  inset: auto;
+  margin: 0 0 0 auto;
+}
+.inventory-summary.travel-valise {
+  margin-top: 17px;
+  padding: 0;
+  border: 0;
+}
+.travel-valise-case {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .32));
+}
+.travel-valise-case-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.travel-valise-equipment-layer { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.travel-valise-equipment-slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  width: 16%;
+  height: 17%;
+  place-items: center;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d7c9ac;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.travel-valise-equipment-slot.weapon { left: 16.27%; top: 43.89%; }
+.travel-valise-equipment-slot.armor { left: 15.65%; top: 68.07%; }
+.travel-valise-equipment-slot:focus-visible { outline: 1px solid #e3c681; outline-offset: -2px; }
+.travel-valise-equipment-slot .inventory-snapshot-gear-art {
+  position: static;
+  width: 72%;
+  height: 76%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .9));
+}
+.travel-valise-equipment-slot.weapon .inventory-snapshot-gear-art { transform: scale(1.18); transform-origin: center; }
+.travel-valise-equipment-slot.armor .inventory-snapshot-gear-art { transform: scale(1.08); transform-origin: center; }
+.inventory-snapshot-grid.travel-valise-possession-grid {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  pointer-events: none;
+}
+.travel-valise-possession-item {
+  position: absolute;
+  display: grid;
+  width: 18.5%;
+  height: 18.5%;
+  place-items: center;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d7c9ac;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+.travel-valise-possession-item.slot-0 { left: 45.34%; top: 47.01%; }
+.travel-valise-possession-item.slot-1 { left: 63.98%; top: 47.01%; }
+.travel-valise-possession-item.slot-2 { left: 82.48%; top: 47.01%; }
+.travel-valise-possession-item.slot-3 { left: 45.34%; top: 68.21%; }
+.travel-valise-possession-item.slot-4 { left: 63.98%; top: 68.21%; }
+.travel-valise-possession-item.slot-5 { left: 82.48%; top: 68.21%; }
+.travel-valise-possession-item.inventory-snapshot-tile { cursor: pointer; pointer-events: auto; }
+.travel-valise-possession-item.inventory-snapshot-empty-slot { pointer-events: none; }
+.travel-valise-possession-item .inventory-snapshot-item-frame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.travel-valise-possession-item .inventory-snapshot-item-art {
+  width: 65%;
+  height: 66%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .88));
+}
+.travel-valise-possession-item .inventory-snapshot-quantity {
+  position: absolute;
+  z-index: 1;
+  top: 12%;
+  right: 12%;
+  color: #ead29b;
+  font: 7px/1 var(--type);
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}
+.travel-valise-possession-item.inventory-snapshot-tile.is-selected::after,
+.travel-valise-possession-item.inventory-snapshot-tile:focus-visible::after {
+  position: absolute;
+  inset: 5%;
+  border: 1px solid #e2c17ed1;
+  border-radius: 2px;
+  box-shadow: inset 0 0 12px #ddb76a24;
+  content: '';
+  pointer-events: none;
+}
+.travel-valise-possession-item.inventory-snapshot-tile:focus-visible { outline: none; }
+.travel-valise-possession-item.inventory-snapshot-tile:hover .inventory-snapshot-item-art,
+.travel-valise-possession-item.inventory-snapshot-tile:focus-visible .inventory-snapshot-item-art { filter: brightness(1.08) drop-shadow(0 2px 3px rgba(0, 0, 0, .88)); }
 .inventory-equipment-slot.is-empty { border-color:#51493b55; background:#191815; color:#777063; }
 .inventory-equipment-slot.is-empty:hover,.inventory-equipment-slot.is-empty:focus-visible { border-color:#51493b55; background:#191815; box-shadow:none; }
 .inventory-equipment-slot.is-empty .inventory-empty-art { opacity:.22; }

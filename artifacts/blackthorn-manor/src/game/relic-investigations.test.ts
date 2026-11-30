@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { beginPendingEncounter, createGame, getRoom, interact, loadGame, saveGame, type GameState } from "./engine";
+import { beginPendingEncounter, createGame, ensureEquipmentDefaults, getRoom, interact, loadGame, saveGame, type GameState } from "./engine";
 import { acceptDiscovery, stageDiscoveries } from "./discoveries";
 import { INVESTIGATIONS, investigate, hotspotAvailable, type InvestigationScene } from "./investigations";
 
@@ -86,6 +86,25 @@ test("wardrobe retains the Brass Key lock; only accepting the Ring completes it"
   assert.ok(taken.usedItems.includes("brass-key"));
   assert.equal(taken.inventory.includes("brass-key"), false);
   assert.equal(investigate(taken, entry.id, "pocket"), taken);
+});
+
+test("wardrobe adds the Heavy Coat while preserving the Family Seal Ring reward", () => {
+  const entry = scene("master-bedroom-wardrobe");
+  const unlocked = interact(at("master-bedroom", ["brass-key"]), "bedroom-wardrobe");
+  const foundCoat = investigate(unlocked, entry.id, "monogram");
+  assert.equal(foundCoat.pendingDiscovery?.itemId, "heavy-coat");
+  assert.equal(foundCoat.inventory.includes("heavy-coat"), false);
+  assert.ok(foundCoat.journalEntries?.[`${entry.id}:monogram`]);
+  const coat = ensureEquipmentDefaults(acceptDiscovery(foundCoat));
+  assert.ok(coat.inventory.includes("heavy-coat"));
+  assert.equal(coat.equippedArmor, "heavy-coat");
+
+  const foundRing = investigate(coat, entry.id, "pocket");
+  assert.equal(foundRing.pendingDiscovery?.itemId, "family-seal-ring");
+  const both = acceptDiscovery(foundRing);
+  assert.ok(both.inventory.includes("heavy-coat"));
+  assert.ok(both.inventory.includes("family-seal-ring"));
+  assert.ok(both.discoveries.includes("bedroom-wardrobe"));
 });
 
 test("shrine preserves Lantern lock and enforces root before iron; optional fragment does not complete", () => {

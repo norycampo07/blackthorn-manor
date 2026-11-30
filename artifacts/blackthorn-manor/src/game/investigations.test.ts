@@ -431,6 +431,42 @@ test("existing Crimson Eye owners migrate to Investigation Notes without changin
   assert.equal(isFamilyFragmentClue("crimson-eye-opened"), false);
 });
 
+test("saved Hollow Library Wall and Returning Footprints fragments migrate into authored notes", () => {
+  const state = library();
+  state.clues = ["hollow-library-wall", "returning-footprints"];
+  state.journalEntries = {
+    "old-hollow-wall": {
+      title: "Hollow Library Wall", text: "A fragment preserved from this visit to Blackthorn Manor.",
+      category: "Family Fragments", clueId: "hollow-library-wall",
+    },
+    "old-returning-tracks": {
+      title: "Returning Footprints", text: "A fragment preserved from this visit to Blackthorn Manor.",
+      category: "Family Fragments", clueId: "returning-footprints",
+    },
+  };
+  state.memorandaUnread = true;
+  state.memorandaNewEntryIds = ["old-hollow-wall", "old-returning-tracks"];
+  assert.equal(saveGame(state), true);
+
+  const restored = loadGame()!;
+  assert.equal(restored.journalEntries?.["old-hollow-wall"], undefined);
+  assert.equal(restored.journalEntries?.["old-returning-tracks"], undefined);
+  assert.deepEqual(restored.clues, state.clues);
+  assert.deepEqual(restored.memorandaNewEntryIds, ["clue:hollow-library-wall", "clue:returning-footprints"]);
+  assert.equal(restored.memorandaUnread, true);
+  for (const [clueId, title, text] of [
+    ["hollow-library-wall", "Hollow Library Wall", "A narrow seam runs down the wall behind the atlas. A secret tunnel leads into the darkness beneath the Manor."],
+    ["returning-footprints", "Returning Footprints", "Departing tracks end at the gate. The approaching ones are yours."],
+  ]) {
+    const note = restored.journalEntries?.[`clue:${clueId}`];
+    assert.equal(note?.title, title);
+    assert.equal(note?.text, text);
+    assert.equal(note?.category, "Investigation Notes");
+    assert.equal(note?.clueId, clueId);
+    assert.equal(isFamilyFragmentClue(clueId), false);
+  }
+});
+
 test("a saved pending Crimson Eye fragment becomes a note-recording discovery on load", () => {
   const state = library();
   state.score = 325;

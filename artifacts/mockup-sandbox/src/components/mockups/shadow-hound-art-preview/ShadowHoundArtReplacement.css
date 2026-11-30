@@ -1,0 +1,478 @@
+.hound-art-review {
+  --review-bg: #171615;
+  --review-panel: #211f1d;
+  --review-line: rgba(210, 191, 165, .18);
+  --review-paper: #e8dfd2;
+  --review-muted: #948b80;
+  --review-rust: #bd8067;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-height: 100dvh;
+  height: 100%;
+  overflow: hidden;
+  padding: 17px 20px 12px;
+  color: var(--review-paper);
+  background:
+    radial-gradient(ellipse at 54% 48%, rgba(106, 67, 50, .12), transparent 50%),
+    linear-gradient(145deg, #1c1a19, var(--review-bg) 65%);
+  font-family: 'DM Sans', sans-serif;
+  box-sizing: border-box;
+}
+
+.hound-art-review *,
+.hound-art-review *::before,
+.hound-art-review *::after {
+  box-sizing: border-box;
+}
+
+.hound-art-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  min-height: 53px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--review-line);
+}
+
+.hound-art-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--review-muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .17em;
+}
+
+.hound-art-kicker i,
+.hound-art-footer i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--review-rust);
+  box-shadow: 0 0 0 3px rgba(189, 128, 103, .1);
+}
+
+.hound-art-kicker b {
+  color: #625950;
+}
+
+.hound-art-header h1 {
+  margin: 5px 0 0;
+  color: #eee6da;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(22px, 2.3vw, 31px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.hound-art-header h1 span {
+  color: #b7aaa0;
+  font-size: .76em;
+  font-style: italic;
+}
+
+.hound-art-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(189, 128, 103, .27);
+  color: #d1a08c;
+  background: rgba(112, 63, 50, .1);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+
+.hound-art-status span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c68a72;
+}
+
+.hound-art-layout {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr) 222px;
+  align-items: stretch;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+.hound-art-player,
+.hound-art-notes {
+  min-width: 0;
+  border: 1px solid var(--review-line);
+  background: linear-gradient(145deg, rgba(39, 35, 33, .96), rgba(26, 24, 23, .96));
+}
+
+.hound-art-player {
+  display: flex;
+  flex-direction: column;
+  padding: 13px 11px;
+}
+
+.hound-art-rail-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #c4aa99;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .15em;
+  white-space: nowrap;
+}
+
+.hound-art-rail-label i {
+  display: block;
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(189, 128, 103, .55), transparent);
+}
+
+.hound-art-monogram {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 25px auto 9px;
+  border: 1px solid rgba(200, 161, 135, .4);
+  color: #d1ae96;
+  background: linear-gradient(135deg, transparent 44%, rgba(200, 161, 135, .11) 45%, transparent 48%), #24211f;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  font-style: italic;
+}
+
+.hound-art-player-name {
+  margin: 0;
+  color: #e5dacf;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 17px;
+  text-align: center;
+}
+
+.hound-art-player-note {
+  margin: 3px 0 27px;
+  color: #918780;
+  font-size: 8px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.hound-art-player-stat {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.hound-art-player-stat span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #a49a90;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.hound-art-player-stat > i {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  background: #403832;
+}
+
+.hound-art-player-stat > i b {
+  display: block;
+  width: 68%;
+  height: 100%;
+  background: linear-gradient(90deg, #89614f, #c19372);
+}
+
+.hound-art-player-stat > i.hound-art-pursuit b {
+  width: 81%;
+  background: linear-gradient(90deg, #725049, #bd7567);
+}
+
+.hound-art-player-stat small {
+  color: #746b64;
+  font-size: 6px;
+  letter-spacing: .12em;
+}
+
+.hound-art-caution {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 9px 7px;
+  border: 1px solid rgba(174, 95, 81, .28);
+  color: #c18274;
+  background: rgba(105, 50, 42, .11);
+}
+
+.hound-art-caution span {
+  font-size: 7px;
+  line-height: 1.5;
+  letter-spacing: .08em;
+}
+
+.hound-art-caution b {
+  color: #d7a69a;
+  font-size: 8px;
+}
+
+.hound-art-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(198, 163, 139, .24);
+  background: #11100f;
+}
+
+.hound-art-scene-top {
+  position: absolute;
+  z-index: 2;
+  top: 11px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #d5c6b8;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-shadow: 0 1px 6px #000;
+}
+
+.hound-art-scene-top span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hound-art-scene-top i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--review-rust);
+}
+
+.hound-art-image-well {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at center, rgba(88, 55, 44, .14), transparent 70%),
+    #11100f;
+}
+
+.hound-art-image-well img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.hound-art-image-tag {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 5px 7px;
+  border: 1px solid rgba(218, 182, 151, .23);
+  color: #d6b79f;
+  background: rgba(18, 15, 13, .72);
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+
+.hound-art-scene-caption {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  pointer-events: none;
+}
+
+.hound-art-scene-caption p {
+  margin: 0;
+  color: #e6ddd1;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  text-shadow: 0 2px 8px #000;
+}
+
+.hound-art-scene-caption i {
+  width: 20px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200, 159, 135, .7));
+}
+
+.hound-art-scene-caption i:last-child {
+  transform: rotate(180deg);
+}
+
+.hound-art-notes {
+  display: flex;
+  flex-direction: column;
+  padding: 13px 12px 11px;
+}
+
+.hound-art-number {
+  margin-top: 20px;
+  color: #bf8d76;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+
+.hound-art-number span {
+  color: #716761;
+}
+
+.hound-art-notes h2 {
+  margin: 4px 0 7px;
+  color: #ece1d5;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.hound-art-description {
+  margin: 0 0 17px;
+  color: #a99c91;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.hound-art-note {
+  display: flex;
+  gap: 8px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(210, 191, 165, .12);
+}
+
+.hound-art-note-mark {
+  display: grid;
+  flex: 0 0 19px;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border: 1px solid rgba(189, 128, 103, .32);
+  color: #c48e78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 11px;
+  font-style: italic;
+}
+
+.hound-art-note div {
+  display: grid;
+  gap: 3px;
+}
+
+.hound-art-note b {
+  color: #d6c8bb;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.hound-art-note small {
+  color: #898078;
+  font-size: 7px;
+  line-height: 1.4;
+}
+
+.hound-art-footer-note {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid rgba(210, 191, 165, .13);
+}
+
+.hound-art-footer-note span {
+  color: #bd8b75;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.hound-art-footer-note p {
+  margin: 5px 0 0;
+  color: #8d837a;
+  font-size: 7px;
+  line-height: 1.5;
+}
+
+.hound-art-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 20px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(210, 191, 165, .13);
+  color: #8a7f76;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.hound-art-footer span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hound-art-footer span:last-child {
+  color: #bc8a72;
+}
+
+@media (max-width: 920px) {
+  .hound-art-review { padding: 14px; }
+  .hound-art-layout { grid-template-columns: 126px minmax(0, 1fr) 202px; gap: 8px; }
+}
+
+@media (max-width: 767px) {
+  .hound-art-review { min-height: 100dvh; height: auto; overflow: visible; padding: 13px 11px; }
+  .hound-art-header { align-items: flex-start; }
+  .hound-art-status { padding: 6px; font-size: 6px; }
+  .hound-art-layout { grid-template-columns: minmax(0, 1fr); }
+  .hound-art-player { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 5px 10px; padding: 8px 10px; }
+  .hound-art-player .hound-art-rail-label,
+  .hound-art-player-note,
+  .hound-art-caution { display: none; }
+  .hound-art-monogram { grid-row: span 2; width: 36px; height: 36px; margin: 0; }
+  .hound-art-player-name { text-align: left; }
+  .hound-art-player-stat { grid-column: 2; margin: 0; }
+  .hound-art-scene { min-height: 300px; }
+  .hound-art-image-well { width: 100%; }
+  .hound-art-notes { padding: 11px; }
+  .hound-art-number { margin-top: 12px; }
+  .hound-art-description { margin-bottom: 10px; }
+  .hound-art-footer { align-items: flex-start; flex-direction: column; gap: 6px; }
+}

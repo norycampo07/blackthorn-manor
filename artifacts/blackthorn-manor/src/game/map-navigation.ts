@@ -149,6 +149,13 @@ const RETURN_ROUTES: Record<string, string[]> = {
   "servant-corridor": ["entrance-hall"],
 };
 
+// Keep passageway rooms out of the four primary map slots when a room has
+// enough exits to require an overflow tile.
+const PREFERRED_OVERFLOW_ROUTES: Record<string, string[]> = {
+  "entrance-hall": ["front-gate"],
+  "servant-corridor": ["entrance-hall"],
+};
+
 const HUB_ROOMS = new Set(["archives"]);
 
 function hasUnfinishedInvestigation(state: GameState, room: Room): boolean {
@@ -192,6 +199,10 @@ function isReturnRoute(from: string, to: string): boolean {
   return RETURN_ROUTES[from]?.includes(to) ?? false;
 }
 
+function isPreferredOverflowRoute(from: string, to: string): boolean {
+  return PREFERRED_OVERFLOW_ROUTES[from]?.includes(to) ?? false;
+}
+
 function roomOrderIndex(): Map<string, number> {
   return new Map(getMapRoomGroups().flatMap(group => group.rooms).map((room, index) => [room.id, index]));
 }
@@ -206,16 +217,18 @@ export function prioritizeMapExits(state: GameState, currentRoom: Room): Room[] 
     .sort((a, b) => {
       const aVisited = state.visitedRooms.includes(a.id);
       const bVisited = state.visitedRooms.includes(b.id);
+      const aPreferredOverflow = isPreferredOverflowRoute(currentRoom.id, a.id);
+      const bPreferredOverflow = isPreferredOverflowRoute(currentRoom.id, b.id);
       const aReturn = isReturnRoute(currentRoom.id, a.id) && aVisited;
       const bReturn = isReturnRoute(currentRoom.id, b.id) && bVisited;
       const aUnfinished = hasUnfinishedInvestigation(state, a) || hasUnfinishedImportantChoice(state, a);
       const bUnfinished = hasUnfinishedInvestigation(state, b) || hasUnfinishedImportantChoice(state, b);
-      const aPriority = aReturn ? 4
+      const aPriority = aPreferredOverflow ? 5 : aReturn ? 4
         : !aVisited && isProgressionRoute(currentRoom.id, a.id) ? 0
           : !aVisited && isHubOrConnector(a) ? 1
             : aUnfinished ? 2
               : aVisited ? 4 : 3;
-      const bPriority = bReturn ? 4
+      const bPriority = bPreferredOverflow ? 5 : bReturn ? 4
         : !bVisited && isProgressionRoute(currentRoom.id, b.id) ? 0
           : !bVisited && isHubOrConnector(b) ? 1
             : bUnfinished ? 2

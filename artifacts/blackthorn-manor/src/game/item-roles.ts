@@ -6,7 +6,7 @@ export const WEAPON_ITEM_IDS = [
   "lantern",
 ] as const;
 
-export const ARMOR_ITEM_IDS = ["chainmail"] as const;
+export const ARMOR_ITEM_IDS = ["chainmail", "heavy-coat"] as const;
 
 export const CONSUMABLE_ITEM_IDS = [
   "clear-potion",
@@ -86,17 +86,19 @@ export function consumeItemUse<T extends ConsumableInventoryState>(state: T, id:
 export function equipmentEffectText(id: string, currentCharges?: number): string {
   switch (id) {
     case "blackthorn-dagger":
-      return "+3 damage when used; +1 against Lord Blackthorn.";
+      return "Deals 3 damage; 4 against Lord Blackthorn.";
     case "rusty-revolver":
-      return `+4 damage when used; ${currentCharges ?? 1} round${currentCharges === 1 ? "" : "s"} remain.`;
+      return `Deals 5 damage; 7 against the Butler. ${currentCharges ?? 1} round${currentCharges === 1 ? "" : "s"} remain.`;
     case "silver-crucifix":
-      return "+2 damage when used; +1 against the Hanging Lady.";
+      return "Deals 2 damage; 4 against the Hanging Lady.";
     case "lantern":
-      return "+2 damage when used; +1 against the Shadow Hound and Bat Swarm.";
+      return "Deals 1 damage; 4 against the Shadow Hound or Bat Swarm.";
     case "kitchen-knife":
-      return "A basic weapon for active combat use.";
+      return "50% chance to deal 3 damage per hit; otherwise deals 1.";
     case "chainmail":
       return "Reduces damage received by 1 against the Watcher and Bell Ringer.";
+    case "heavy-coat":
+      return "While equipped, has a 40% chance to reduce each incoming damage hit by 1.";
     case "keepers-tome":
       return "+2 damage against the Keeper while carried.";
     case "family-seal-ring":

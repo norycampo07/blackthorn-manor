@@ -1,8 +1,10 @@
 import {
   DEATH_WHISPERS,
+  COUNTING_CHILD_DISCOVERY_STORY,
   ITEMS,
   MONSTERS,
   ROOMS,
+  SECRET_TUNNEL_DISCOVERY_STORY,
   WHISPERS,
   itemById,
   monsterById,
@@ -28,6 +30,9 @@ import {
 export type GamePhase = "playing" | "combat" | "dead" | "ending";
 export type Ending = "bad" | "good" | "true";
 export type CombatAction = "attack" | "luck" | "item" | "flee";
+export type EnemyAttackKind = "standard" | "special" | "critical";
+export type BlackthornTransformedAttack = "void-meteor" | "falling-star" | "solar-rupture";
+export type KindredAttackPresentation = "standard" | "interred" | "remembered" | "critical-fear";
 export type MysteriousVisionStage = "burning-sensation" | "blackout" | "burned-hallway" | "quarantine-room" | "barricaded-room";
 export type OriginalManorCompletionStage = "chapter" | "score" | "leaderboard";
 
@@ -61,6 +66,11 @@ export type Combat = {
   round: number;
   lastPlayerRoll?: number;
   lastEnemyRoll?: number;
+  lastEnemyAttackType?: EnemyAttackKind;
+  lastBlackthornTransformedAttack?: BlackthornTransformedAttack;
+  lastKindredAttackPresentation?: KindredAttackPresentation;
+  enemyAttackResolved?: boolean;
+  enemyFearAttackResolved?: boolean;
   dialogue?: string;
   dialogueQueue?: string[];
   dialogueMilestones?: string[];
@@ -159,16 +169,40 @@ function migratePendingDiscoveryPresentation(
     const [first, ...rest] = following ?? [];
     return first ? { ...first, following: rest.length ? rest : undefined } : undefined;
   }
+  if (reward.clueId === "secret-tunnel" || reward.title === "Secret Tunnel" || reward.title === "THE DARK BELOW") {
+    return {
+      ...reward,
+      kind: "discovery",
+      title: "Secret Tunnel",
+      story: SECRET_TUNNEL_DISCOVERY_STORY,
+      journalKey: undefined,
+      journalEntry: undefined,
+      following: following?.length ? following : undefined,
+    };
+  }
+  if (reward.kind === "fragment" && reward.clueId === "counting-child") {
+    const fragment = getAuthoredFamilyFragmentMemoranda("counting-child");
+    return {
+      ...reward,
+      kind: "discovery",
+      title: fragment?.title ?? "Counting Child",
+      story: COUNTING_CHILD_DISCOVERY_STORY,
+      journalKey: "clue:counting-child",
+      journalEntry: fragment
+        ? { ...fragment, category: "Family Fragments", clueId: "counting-child" }
+        : undefined,
+      following: following?.length ? following : undefined,
+    };
+  }
   const authoredNote = AUTHORED_INVESTIGATION_NOTES_BY_CLUE[reward.clueId ?? ""];
   if (reward.clueId === "keepers-records" && reward.kind === "fragment") {
     return { ...reward, title: "What Remains", following: following?.length ? following : undefined };
   }
   if (reward.clueId && INVESTIGATION_NOTE_CLUES.has(reward.clueId) && authoredNote) {
-    const title = reward.clueId.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
     return {
       ...reward,
       kind: "discovery",
-      title,
+      title: authoredNote.entry.title,
       story: reward.clueId === "an-older-architecture"
         ? "The architecture of the Ancient Entrance differs noticeably from that of the Blackthorn Wing."
         : reward.story,
@@ -177,9 +211,19 @@ function migratePendingDiscoveryPresentation(
       following: following?.length ? following : undefined,
     };
   }
-  if (reward.kind === "fragment" && DISCOVERY_ONLY_CLUES.has(reward.clueId ?? "")) {
-    const title = (reward.clueId ?? "").split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
-    return { ...reward, kind: "discovery", title, following: following?.length ? following : undefined };
+  if (reward.kind === "fragment"
+    && (DISCOVERY_ONLY_CLUES.has(reward.clueId ?? "") || reward.title === "Secret Tunnel")) {
+    const title = reward.clueId
+      ? reward.clueId.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ")
+      : "Secret Tunnel";
+    return {
+      ...reward,
+      kind: "discovery",
+      title,
+      journalKey: undefined,
+      journalEntry: undefined,
+      following: following?.length ? following : undefined,
+    };
   }
   return { ...reward, following: following?.length ? following : undefined };
 }
@@ -206,6 +250,38 @@ function readMeta(): { achievements: string[]; endingsUnlocked: Ending[]; identi
 
 const rollDie = () => Math.floor(Math.random() * 6) + 1;
 const rollTwo = () => rollDie() + rollDie();
+export function enemyAttackKindForRoll(roll: number): EnemyAttackKind {
+  if (roll < 0.15) return "critical";
+  if (roll < 0.45) return "special";
+  return "standard";
+}
+const HIGH_CRITICAL_PRESENTATION_MONSTERS = new Set([
+  "watcher",
+  "wellspeaker",
+  "bell-ringer",
+  "keeper",
+  "butler",
+  "shadow-hound",
+  "bat-swarm",
+  "hanging-lady",
+]);
+export function enemyAttackKindForMonsterRoll(monsterId: string, roll: number): EnemyAttackKind {
+  if (!HIGH_CRITICAL_PRESENTATION_MONSTERS.has(monsterId)) return enemyAttackKindForRoll(roll);
+  if (roll < 0.5) return "standard";
+  if (roll < 0.8) return "special";
+  return "critical";
+}
+export function blackthornTransformedAttackForRoll(roll: number): BlackthornTransformedAttack {
+  if (roll < 0.35) return "void-meteor";
+  if (roll < 0.7) return "falling-star";
+  return "solar-rupture";
+}
+export function kindredAttackPresentationForRoll(roll: number): KindredAttackPresentation {
+  if (roll < 0.3) return "standard";
+  if (roll < 0.6) return "interred";
+  if (roll < 0.9) return "remembered";
+  return "critical-fear";
+}
 const withEvent = (state: GameState, type: GameEvent["type"], message: string, amount?: number): GameState => ({
   ...state,
   lastEvent: { type, message, ...(amount === undefined ? {} : { amount }) },
@@ -335,6 +411,11 @@ export function isRoomCollapsed(state: GameState, roomId: string): boolean {
       && (MYSTERIOUS_ROOM_COLLAPSE_ROOM_IDS as readonly string[]).includes(roomId));
 }
 
+function hasSecretTunnelLight(state: GameState): boolean {
+  return state.inventory.includes("lantern")
+    || hasUsableItem(state.inventory, state.itemCharges, "matchbox");
+}
+
 export function isExitAvailable(state: GameState, roomId: string): boolean {
   const current = roomById(state.roomId);
   if (!current?.exits.includes(roomId)) return false;
@@ -354,7 +435,6 @@ export function isExitAvailable(state: GameState, roomId: string): boolean {
       || !state.defeatedMonsters.includes(MYSTERIOUS_ROOM_GATE.keeperMonsterId)
       || !state.inventory.includes(MYSTERIOUS_ROOM_GATE.trueEyeItemId))) return false;
   if (roomId === "hidden-passage" && state.roomId === "trophy-room" && !state.discoveries.includes("hidden-passage-unlocked")) return false;
-  if (state.roomId === "cellar" && roomId === "secret-tunnel" && !state.inventory.includes("lantern")) return false;
   if (roomId === "secret-tunnel" && state.roomId === "library" && !state.clues.includes("hollow-library-wall")) return false;
   if (roomId === "secret-tunnel" && state.roomId === "tower-observatory" && !state.clues.includes("star-door")) return false;
   return true;
@@ -371,11 +451,28 @@ function consumeRequiredItem(state: GameState, itemId: string | undefined): Game
 
 export function enterRoom(state: GameState, roomId: string): GameState {
   if (state.pendingEncounter || state.pendingDiscovery) return state;
-  if (state.phase !== "playing" || !isExitAvailable(state, roomId)) {
+  if (state.phase !== "playing") {
     return withEvent(state, "story", "The passage will not yield. The house keeps this way for another time.");
   }
   const firstVisit = !state.visitedRooms.includes(roomId);
+  const canReachTunnel = roomId === "secret-tunnel" && firstVisit && isExitAvailable(state, roomId);
+  if (canReachTunnel && !hasSecretTunnelLight(state)) {
+    return {
+      ...state,
+      pendingDiscovery: {
+        kind: "discovery",
+        title: "Secret Tunnel",
+        story: SECRET_TUNNEL_DISCOVERY_STORY,
+      },
+    };
+  }
+  if (!isExitAvailable(state, roomId)) {
+    return withEvent(state, "story", "The passage will not yield. The house keeps this way for another time.");
+  }
   const entersMysteriousRoom = roomId === "mysterious-room";
+  const lightsTunnelWithMatchbox = canReachTunnel
+    && !state.inventory.includes("lantern")
+    && hasUsableItem(state.inventory, state.itemCharges, "matchbox");
   const completesOriginalManor = roomId === "barricaded-hall"
     && state.roomId === "hidden-passage"
     && Boolean(state.mysteriousRoomEntered)
@@ -406,10 +503,13 @@ export function enterRoom(state: GameState, roomId: string): GameState {
       type: "story",
       message: collapsesKeeperChamber
         ? "The chamber collapses behind you."
+        : firstVisit && roomId === "secret-tunnel"
+          ? "You light the hanging lanterns along the walls. Their glow will guide you through on future visits."
         : firstVisit ? "The house takes note of your arrival. +25 ROOM DISCOVERY" : "The room seems smaller the second time. −10 for returning.",
       amount: firstVisit ? 25 : -10,
     },
   };
+  if (lightsTunnelWithMatchbox) next = consumeItemUse(next, "matchbox");
   if (collapsesKeeperChamber) next = consumeItemUse(next, "unknown-key");
   next = updateAchievements(next);
   if (roomId === "winding-passages" && next.windingPassagesSolved && !next.defeatedMonsters.includes("keeper")) {
@@ -464,14 +564,14 @@ const choiceEffects: Record<string, ChoiceEffect> = {
   "hall-drawer": { item: "matchbox", text: "You find a matchbox wrapped in a child's drawing." },
   "library-diary": { item: "green-potion", text: "A sealed Green Potion rests inside the compartment." },
   "library-wall": { clue: "hollow-library-wall", unlock: "secret-tunnel", text: "Behind the atlas, a narrow seam runs down the wall. The masonry gives way." },
-  "dining-under": { item: "silver-crucifix", text: "A silver crucifix lies beneath the head of the table, wrapped in a napkin." },
+  "dining-under": { item: "kitchen-knife", text: "A table knife lies beneath the head of the table, wrapped in a napkin." },
   "dining-plate": { fear: 1, text: "The fruit collapses into a swarm of black flies. One spells your name." },
   "dining-seat": { monster: "butler", text: "A gloved hand settles on your shoulder. The Butler asks whether you are staying for supper." },
   "kitchen-cupboard": { luckEvent: "kitchen-cupboard", text: "The cupboard contains old supplies and spoiled preserves.\n\nNothing useful remains." },
   "kitchen-range": { item: "matchbox", text: "Beneath the ash, the matches are dry and warm." },
   "kitchen-pot": { fear: 1, text: "The reflection smiles a moment after you stop." },
   "corridor-panel": { item: "brass-key", text: "A brass key is hidden inside the polished panelling." },
-  "corridor-door": { clue: "counting-child", text: "The little door opens onto a brick wall. The counting resumes, now from one." },
+  "corridor-door": { clue: "counting-child", text: COUNTING_CHILD_DISCOVERY_STORY },
   "corridor-shadow": { monster: "shadow-hound", text: "Your voice answers from the dark, then runs toward you on four long legs." },
   "chapel-altar": { item: "silver-crucifix", text: "A silver crucifix rests in the altar hollow. The metal is warm." },
   "chapel-kneel": { monster: "hanging-lady", text: "A rope creaks above the altar. No rope is there." },
@@ -1031,6 +1131,11 @@ function enemyHit(state: GameState, damage: number, monsterId: string, combat: C
     damage = Math.max(0, damage - 1);
     combat = { ...combat, log: [...combat.log, "The Chainmail turns part of the blow."] };
   }
+  if (state.equippedArmor === "heavy-coat" && state.inventory.includes("heavy-coat")
+    && Math.random() < 0.4) {
+    damage = Math.max(0, damage - 1);
+    combat = { ...combat, log: [...combat.log, "The Heavy Coat softens the blow."] };
+  }
   if (familySealProtection) {
     damage = Math.max(0, damage - 1);
     combat = { ...combat, log: [...combat.log, "The Family Seal Ring lessens Lord Blackthorn's blow."] };
@@ -1038,7 +1143,11 @@ function enemyHit(state: GameState, damage: number, monsterId: string, combat: C
   let next: GameState = {
     ...state,
     stamina: Math.max(0, state.stamina - damage),
-    combat: { ...combat, log: [...combat.log, `${monster?.name ?? "The enemy"} strikes for ${damage} damage.`] },
+    combat: {
+      ...combat,
+      enemyAttackResolved: true,
+      log: [...combat.log, `${monster?.name ?? "The enemy"} strikes for ${damage} damage.`],
+    },
     lastEvent: { type: "damage", message: `${monster?.name ?? "The enemy"} strikes for ${damage} damage.`, amount: damage, target: "player" },
   };
   if (monsterId === "hanging-lady" && Math.random() < 0.5) next = addFear(next, monster?.fearAttack ?? 2, "Her gaze finds the fear you buried.");
@@ -1054,10 +1163,25 @@ function enemyHit(state: GameState, damage: number, monsterId: string, combat: C
       };
     }
   }
+  if (next.combat?.enemyAttackResolved && next.lastEvent?.type === "fear") {
+    next = { ...next, combat: { ...next.combat, enemyFearAttackResolved: true } };
+  }
   if (next.stamina <= 0 && next.phase !== "dead") {
     return { ...next, phase: "dead", combat: undefined, deathWhisper: DEATH_WHISPERS[Math.floor(Math.random() * DEATH_WHISPERS.length)], lastEvent: { type: "death", message: "Your strength fails. The house closes around you." } };
   }
   return next;
+}
+
+function weaponDamageBonus(itemId: string, monsterId: string): number {
+  const baseBonus: Record<string, number> = {
+    "blackthorn-dagger": 1,
+    "rusty-revolver": 3,
+    "silver-crucifix": 0,
+    lantern: -1,
+    "kitchen-knife": 0,
+    matchbox: 0,
+  };
+  return (baseBonus[itemId] ?? 0) + weaknessBonus(monsterId, itemId);
 }
 
 function resolveExchange(state: GameState, action: CombatAction, itemId?: string): GameState {
@@ -1086,6 +1210,7 @@ function resolveExchange(state: GameState, action: CombatAction, itemId?: string
   let nextCombat: Combat = { ...combat, round: combat.round + 1 };
   let next = state;
   let damageBonus = 0;
+  let variableKnifeDamage = false;
   let playerHits = false;
   let enemyHits = false;
   let playerRoll = state.skill + rollTwo();
@@ -1120,9 +1245,9 @@ function resolveExchange(state: GameState, action: CombatAction, itemId?: string
     };
     if (itemId === "matchbox") next = consumeItemUse(next, itemId);
     if (itemId === "rusty-revolver") next.usedItems = [...new Set([...next.usedItems, itemId])];
-    damageBonus = (itemId === "blackthorn-dagger" ? 3 : itemId === "rusty-revolver" ? 4 : itemId === "matchbox" ? 0 : 2)
-      + weaknessBonus(monster.id, itemId);
-    attackMessage = itemId === "kitchen-knife" ? "The kitchen knife finds its mark." : itemId === "blackthorn-dagger" ? "A silver slash throws sparks through the dark." :
+    damageBonus = weaponDamageBonus(itemId, monster.id);
+    variableKnifeDamage = itemId === "kitchen-knife";
+    attackMessage = itemId === "kitchen-knife" ? "The table knife finds its mark." : itemId === "blackthorn-dagger" ? "A silver slash throws sparks through the dark." :
       itemId === "rusty-revolver" ? "The revolver cracks. White flash, black smoke." :
         itemId === "lantern" ? "Holy fire bursts from the lantern." : itemId === "matchbox" ? "A sudden match flame scatters the wings." :
           "White light pours from the crucifix.";
@@ -1131,13 +1256,13 @@ function resolveExchange(state: GameState, action: CombatAction, itemId?: string
   } else if (action === "attack" && state.equippedWeapon && state.inventory.includes(state.equippedWeapon)) {
     const weaponId = state.equippedWeapon;
     if (!(weaponId === "rusty-revolver" && (state.itemCharges[weaponId] ?? 0) <= 0)) {
-      damageBonus = (weaponId === "blackthorn-dagger" ? 3 : weaponId === "rusty-revolver" ? 4 : 2)
-        + weaknessBonus(monster.id, weaponId);
-      attackMessage = weaponId === "kitchen-knife" ? "The kitchen knife finds its mark." : weaponId === "blackthorn-dagger" ? "A silver slash throws sparks through the dark." :
+      damageBonus = weaponDamageBonus(weaponId, monster.id);
+      variableKnifeDamage = weaponId === "kitchen-knife";
+      attackMessage = weaponId === "kitchen-knife" ? "The table knife finds its mark." : weaponId === "blackthorn-dagger" ? "A silver slash throws sparks through the dark." :
         weaponId === "rusty-revolver" ? "The revolver cracks. White flash, black smoke." :
           weaponId === "lantern" ? "Holy fire bursts from the lantern." : "White light pours from the crucifix.";
       if (weaknessBonus(monster.id, weaponId)) attackMessage += ` Its weakness is exposed. +${weaknessBonus(monster.id, weaponId)} DAMAGE.`;
-      playerRoll += 4;
+      playerRoll += 2;
       if (weaponId === "rusty-revolver") {
         next = { ...state, itemCharges: { ...state.itemCharges, [weaponId]: Math.max(0, (state.itemCharges[weaponId] ?? 0) - 1) } };
       }
@@ -1164,7 +1289,8 @@ function resolveExchange(state: GameState, action: CombatAction, itemId?: string
   }
   if (playerRoll >= enemyRoll) {
     playerHits = true;
-    const damage = 2 + damageBonus + (combat.luckyEdge ? 2 : 0);
+    const baseDamage = variableKnifeDamage ? (Math.random() < 0.5 ? 3 : 1) : 2;
+    const damage = baseDamage + damageBonus + (combat.luckyEdge ? 2 : 0);
     nextCombat.enemyStamina = Math.max(0, nextCombat.enemyStamina - damage);
     nextCombat.log = [...nextCombat.log, `${attackMessage ? `${attackMessage} ` : ""}You win the exchange. ${monster.name} loses ${damage} stamina.`];
     next = { ...next, score: next.score + (combat.luckyEdge ? 0 : 0) };
@@ -1176,8 +1302,8 @@ function resolveExchange(state: GameState, action: CombatAction, itemId?: string
   if (nextCombat.enemyStamina <= 0 && combat.monsterId === "lord-blackthorn" && nextCombat.enemyPhase === "human") {
     nextCombat.enemyPhase = "demon";
     nextCombat.enemySkill = monster.skill + 1;
-    nextCombat.enemyStamina = 10;
-    nextCombat.enemyMaxStamina = 10;
+    nextCombat.enemyStamina = 20;
+    nextCombat.enemyMaxStamina = 20;
     nextCombat.log = [...nextCombat.log, "The human shape breaks open. The demon rises beneath it."];
     next = { ...next, combat: nextCombat, lastEvent: { type: "combat", message: "Lord Blackthorn reveals his demon form." } };
     if (!state.inventory.includes("blackthorn-dagger")) {
@@ -1269,8 +1395,8 @@ export function queueLuckEncounter(state: GameState): GameState {
 const POTIONS: Record<string, { name: string; description: string }> = {
   "clear-potion": { name: "Holy Water", description: "Reduces Fear by 1. Lord Blackthorn recoils from it while you carry the Dagger." },
   "blue-potion": { name: "Blessed Elixir", description: "Increases Skill by 1." },
-  "green-potion": { name: "Alchemy Potion", description: "Restores 1 Stamina." },
-  "purple-potion": { name: "Chaos Potion", description: "Unpredictable: +2 Stamina, +2 Skill, +1 Luck, −1 Fear, or −1 Stamina, −1 Skill, −1 Luck, +1 Fear." },
+  "green-potion": { name: "Alchemy Potion", description: "Restores 4 Stamina." },
+  "purple-potion": { name: "Chaos Potion", description: "Unpredictable: +4 Stamina, +2 Skill, +1 Luck, −1 Fear, or −1 Stamina, −1 Skill, −1 Luck, +1 Fear." },
 };
 export function getDisplayItem(state: GameState, id: string): { id: string; name: string; description: string } | undefined {
   const item = getItem(id);
@@ -1291,7 +1417,7 @@ export function usePotion(state: GameState, id: string): GameState {
     identifiedPotions: [...new Set([...(state.identifiedPotions ?? []), id])],
   }, id);
   let effect = id === "clear-potion" ? 3 : id === "blue-potion" ? 8 : id === "green-potion" ? 9 : Math.floor(Math.random() * 8);
-  if (effect === 0) next.stamina = Math.min(next.maxStamina ?? 25, next.stamina + 2);
+  if (effect === 0) next.stamina = Math.min(next.maxStamina ?? 25, next.stamina + 4);
   if (effect === 1) next.skill = Math.min(next.maxSkill ?? 10, next.skill + 2);
   if (effect === 2) next.luck += 1;
   if (effect === 3) next.fear = Math.max(0, next.fear - 1);
@@ -1300,8 +1426,8 @@ export function usePotion(state: GameState, id: string): GameState {
   if (effect === 6) next.luck = Math.max(0, next.luck - 1);
   if (effect === 7) next = addFear(next, 1, "The draught tastes of a memory that is not yours.");
   if (effect === 8) next.skill = Math.min(next.maxSkill ?? 10, next.skill + 1);
-  if (effect === 9) next.stamina = Math.min(next.maxStamina ?? 25, next.stamina + 1);
-  const labels = ["+2 STAMINA", "+2 SKILL", "+1 LUCK", "−1 FEAR", "−1 STAMINA", "−1 SKILL", "−1 LUCK", "+1 FEAR", "+1 SKILL", "+1 STAMINA"];
+  if (effect === 9) next.stamina = Math.min(next.maxStamina ?? 25, next.stamina + 4);
+  const labels = ["+4 STAMINA", "+2 SKILL", "+1 LUCK", "−1 FEAR", "−1 STAMINA", "−1 SKILL", "−1 LUCK", "+1 FEAR", "+1 SKILL", "+4 STAMINA"];
   const actualEffect = effect === 3 && state.fear === 0 ? "Fear is already quiet" : labels[effect];
   const message = `You recognise ${POTIONS[id]!.name}. ${actualEffect}.`;
   if (next.combat) {
@@ -1319,10 +1445,14 @@ export function combatTurn(state: GameState, action: CombatAction, itemId?: stri
   if (!before || state.phase !== "combat") return state;
   if (before.dialogueQueue?.length) return state;
   // Start a fresh exchange record; milestones persist, pauses do not.
-  let next = resolveExchange({ ...state, combat: { ...before, pauseReason: undefined, outcome: undefined } }, action, itemId);
+  let next = resolveExchange({ ...state, combat: {
+    ...before, pauseReason: undefined, outcome: undefined, lastEnemyAttackType: undefined,
+    lastBlackthornTransformedAttack: undefined, lastKindredAttackPresentation: undefined,
+    enemyAttackResolved: undefined, enemyFearAttackResolved: undefined,
+  } }, action, itemId);
   if (next.combat?.enemyStamina === 0) {
     if (before.monsterId === "lord-blackthorn" && before.enemyPhase === "human") next = {
-      ...next, combat: { ...next.combat, enemyPhase: "demon", enemyMaxStamina: 10, enemyStamina: 10, enemySkill: getMonster(before.monsterId)!.skill + 1 } };
+      ...next, combat: { ...next.combat, enemyPhase: "demon", enemyMaxStamina: 20, enemyStamina: 20, enemySkill: getMonster(before.monsterId)!.skill + 1 } };
     else {
       if (before.monsterId === "lord-blackthorn") next = finishLordBlackthornDefeat(next);
       else next = updateAchievements({ ...next, phase: "playing", combat: undefined,
@@ -1342,7 +1472,7 @@ export function combatTurn(state: GameState, action: CombatAction, itemId?: stri
   for (const [stage, fraction] of thresholds) {
     const key = `${before.enemyPhase}:${stage}`;
     if (!won && !phaseChanged && next.phase === "combat" && endingHp > 0
-      && endingHp <= (before.enemyMaxStamina ?? (before.enemyPhase === "demon" ? 10 : getMonster(before.monsterId)!.stamina)) * fraction && !milestones.includes(key)) {
+      && endingHp <= (before.enemyMaxStamina ?? (before.enemyPhase === "demon" ? 20 : getMonster(before.monsterId)!.stamina)) * fraction && !milestones.includes(key)) {
       milestones.push(key);
       const line = combatDialogue(before.monsterId, before.enemyPhase, stage);
       if (line) lines.push(line);
@@ -1387,6 +1517,44 @@ export function combatTurn(state: GameState, action: CombatAction, itemId?: stri
       pauseReason: lines.length ? "The enemy's story interrupts the battle." : next.fear > state.fear ? "The Manor has noticed your fear." : next.combat.pauseReason,
       outcome: next.combat.outcome ?? { heading, detail: next.lastEvent?.message ?? "", enemyDamage, playerDamage, critical: Boolean(fortunate), luck: fortunate ? next.lastLuck?.message : undefined },
       log: [...next.combat.log, ...lines, ...(next.combat.round > before.round && next.combat.round % 3 === 0 ? [COMBAT_ATMOSPHERE[Math.floor(Math.random() * COMBAT_ATMOSPHERE.length)]!] : [])].slice(-35) };
+  }
+  if (next.combat?.enemyAttackResolved) {
+    const transformedBlackthorn = next.combat.monsterId === "lord-blackthorn" && next.combat.enemyPhase === "demon";
+    const kindred = next.combat.monsterId === "kindred";
+    const transformedAttack = transformedBlackthorn ? blackthornTransformedAttackForRoll(Math.random()) : undefined;
+    const kindredAttack = kindred ? kindredAttackPresentationForRoll(Math.random()) : undefined;
+    const attackType: EnemyAttackKind = transformedBlackthorn ? "special"
+      : kindredAttack === "critical-fear" ? "critical"
+        : kindredAttack === "interred" || kindredAttack === "remembered" ? "special"
+          : kindredAttack === "standard" ? "standard" : enemyAttackKindForMonsterRoll(next.combat.monsterId, Math.random());
+    const { enemyAttackResolved: _enemyAttackResolved, ...combatWithoutMarker } = next.combat;
+    const monsterName = getMonster(before.monsterId)?.name ?? "The enemy";
+    const transformedAttackNames: Record<BlackthornTransformedAttack, string> = {
+      "void-meteor": "Void Meteor",
+      "falling-star": "Falling Star",
+      "solar-rupture": "Solar Rupture",
+    };
+    const kindredAttackNames: Partial<Record<KindredAttackPresentation, string>> = {
+      interred: "The Interred",
+      remembered: "The Remembered",
+      "critical-fear": "The Interred and the Remembered strike together.",
+    };
+    next.combat = {
+      ...combatWithoutMarker,
+      lastEnemyAttackType: attackType,
+      ...(transformedAttack ? { lastBlackthornTransformedAttack: transformedAttack } : {}),
+      ...(kindredAttack ? { lastKindredAttackPresentation: kindredAttack } : {}),
+      log: transformedAttack
+        ? [...combatWithoutMarker.log, `${monsterName} unleashes ${transformedAttackNames[transformedAttack]}.`]
+        : kindredAttack && kindredAttackNames[kindredAttack]
+          ? [...combatWithoutMarker.log, `${monsterName}: ${kindredAttackNames[kindredAttack]}`]
+        : attackType === "standard" ? combatWithoutMarker.log : [
+        ...combatWithoutMarker.log,
+        attackType === "critical"
+          ? `${monsterName} lands a critical attack!`
+          : `${monsterName} unleashes a special attack.`,
+      ],
+    };
   }
   return next;
 }
@@ -1458,7 +1626,7 @@ export function loadGame(): GameState | null {
       journalEntries: parsed.journalEntries ?? {},
       // Retain an ongoing fight's saved HP. Missing maxima belong to legacy fights,
       // whose human Blackthorn phase used six HP; new fights use the current definition.
-      combat: parsed.combat ? { ...parsed.combat, enemyMaxStamina: parsed.combat.enemyMaxStamina ?? (parsed.combat.enemyPhase === "demon" ? 10 : parsed.combat.monsterId === "lord-blackthorn" ? 6 : getMonster(parsed.combat.monsterId)?.stamina ?? parsed.combat.enemyStamina),
+      combat: parsed.combat ? { ...parsed.combat, enemyMaxStamina: parsed.combat.enemyMaxStamina ?? (parsed.combat.enemyPhase === "demon" ? 20 : parsed.combat.monsterId === "lord-blackthorn" ? 6 : getMonster(parsed.combat.monsterId)?.stamina ?? parsed.combat.enemyStamina),
         dialogueMilestones: parsed.combat.dialogueMilestones ?? [], dialogue: parsed.combat.dialogue ?? combatDialogue(parsed.combat.monsterId, parsed.combat.enemyPhase, "start") } : undefined,
     }));
     return reconcileLeads(reconcileExpansionJournal({
@@ -1510,8 +1678,4 @@ export function getItem(itemId: string): { id: string; name: string; description
 
 export function getMonster(monsterId: string) {
   return monsterById(monsterId);
-}
-
-export function getRandomWhisper(state: GameState) {
-  return maybeWhisper(state, true).whisper;
 }

@@ -51,7 +51,9 @@
 }
 .map-frame { height: 143px; position: relative; }
 .map-exit-preview { position: absolute; z-index: 8; top: 126px; right: 7px; }
-.map-more-label { display: block; padding: 3px 5px; border: 1px solid #8b775133; background: #1c1a17e8; color: #a89368; font: 8px var(--type); letter-spacing: .06em; white-space: nowrap; }
+.map-more-label { appearance: none; display: block; width: max-content; padding: 3px 5px; border: 1px solid #8b775133; background: #1c1a17e8; color: #a89368; font: 8px var(--type); letter-spacing: .06em; white-space: nowrap; cursor: pointer; }
+.map-more-label:hover { border-color: #b49a63; color: #d0b77f; }
+.map-more-label:focus-visible { outline: 1px solid #c1a56e; outline-offset: 2px; }
 .map-more-label > span { transition: opacity .16s ease; }
 .map-zoom-surface.overflow-active .map-more-label > span { opacity: .55; }
 .map-exit-preview:focus-visible { outline: 1px solid #c1a56e; outline-offset: 2px; }

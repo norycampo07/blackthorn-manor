@@ -48,7 +48,7 @@ export const ARTWORK = {
     kindred: "/images/the-kindred.webp",
     "bell-ringer": "/images/the-bell-ringer.webp",
     butler: "/images/butler.webp",
-    "shadow-hound": "/images/shadow-hound.webp",
+    "shadow-hound": "/images/shadow-hound-gallery.webp",
     "bat-swarm": "/images/bat-swarm.webp",
     "hanging-lady": "/images/hanging-lady.webp",
     "lord-blackthorn": "/images/lord-blackthorn.webp",
@@ -69,6 +69,8 @@ export const ARTWORK = {
     "ancient-diary": "/images/ancient-diary.webp",
     "blackthorn-journal": "/images/blackthorn-journal.webp",
     "blackthorn-dagger": "/images/blackthorn-dagger.webp",
+    "kitchen-knife": "/images/icon-table-knife.png",
+    "heavy-coat": "/images/icon-heavy-coat.png",
     "family-seal-ring": "/images/family-seal-ring.webp",
     "red-gem": "/images/red-gem.webp",
     "unknown-key": "/images/keepers-key.webp",
@@ -79,6 +81,13 @@ export const ARTWORK = {
   } satisfies Record<string, string>,
   itemIcons: {
     "blackthorn-dagger": "/images/icon-blackthorn-dagger.webp",
+    "kitchen-knife": "/images/icon-table-knife.png",
+    "heavy-coat": "/images/icon-heavy-coat.png",
+    "silver-crucifix": "/images/icon-silver-crucifix.png",
+    "clear-potion": "/images/icon-clear-potion.png",
+    "blue-potion": "/images/icon-blue-potion.png",
+    "green-potion": "/images/icon-green-potion.png",
+    "purple-potion": "/images/icon-purple-potion.png",
     "blackthorn-journal": "/images/icon-blackthorn-journal.webp",
     "butler-key": "/images/icon-butler-key.webp",
     "family-seal-ring": "/images/icon-family-seal-ring.webp",
@@ -115,6 +124,7 @@ export const artForEncounter = (id: string) => ({
   butler: "/images/encounter-butler.webp",
   "bat-swarm": "/images/encounter-bat-swarm.webp",
   "shadow-hound": "/images/encounter-shadow-hound.webp",
+  "hanging-lady": "/images/encounter-the-hanging-lady.webp",
 }[id] ?? artForMonster(id));
 export const artForItem = (id: string) => ARTWORK.items[id as keyof typeof ARTWORK.items];
 export const iconForItem = (id: string) =>

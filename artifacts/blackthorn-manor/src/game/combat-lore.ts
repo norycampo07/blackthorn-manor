@@ -32,7 +32,10 @@ export function weaknessBonus(monster: string, item: string) {
     "hanging-lady": ["silver-crucifix"], butler: ["rusty-revolver"],
     "lord-blackthorn": ["clear-potion", "blackthorn-dagger"],
   };
-  return weaknesses[monster]?.includes(item) ? 1 : 0;
+  if (!weaknesses[monster]?.includes(item)) return 0;
+  if (item === "lantern") return 3;
+  if (item === "silver-crucifix" || item === "rusty-revolver") return 2;
+  return 1;
 }
 export const COMBAT_ATMOSPHERE = [
   "The candle flame bends against a wind that should not exist.",

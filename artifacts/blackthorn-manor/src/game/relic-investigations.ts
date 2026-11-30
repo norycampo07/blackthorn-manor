@@ -43,6 +43,8 @@ export const RELIC_INVESTIGATIONS: InvestigationScene[] = [
     hotspots: [
       {
         id: "monogram", tooltip: "Monogrammed Coat", bounds: [24, 33, 10, 9],
+        itemId: "heavy-coat", itemScore: 100,
+        itemStory: "A heavy coat hangs among the master's belongings. Its weathered wool still holds its shape.",
         journal: { title: "Initials in Gold", category: "Investigation Notes",
           text: "Gold thread forms the initials A.B. on a dark coat. The shoulders are worn; the cuffs have been repaired more than once.\n\nIts proportions seem strangely familiar." },
       },

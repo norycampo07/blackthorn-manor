@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import test from "node:test";
 import { ITEMS, ROOMS } from "./content";
 import { EXPANSION_ROOMS } from "./expansion-content";
@@ -151,6 +152,28 @@ test("replacement room illustrations and item icons resolve to their assets", ()
   assert.equal(iconForItem("family-seal-ring"), "/images/icon-family-seal-ring.webp");
   assert.equal(iconForItem("butler-key"), "/images/icon-butler-key.webp");
   assert.equal(iconForItem("blackthorn-journal"), "/images/icon-blackthorn-journal.webp");
+  for (const [itemId, path] of [
+    ["kitchen-knife", "/images/icon-table-knife.png"],
+    ["heavy-coat", "/images/icon-heavy-coat.png"],
+    ["silver-crucifix", "/images/icon-silver-crucifix.png"],
+    ["clear-potion", "/images/icon-clear-potion.png"],
+    ["blue-potion", "/images/icon-blue-potion.png"],
+    ["green-potion", "/images/icon-green-potion.png"],
+    ["purple-potion", "/images/icon-purple-potion.png"],
+  ] as const) {
+    assert.equal(iconForItem(itemId), path);
+    assert.ok(existsSync(new URL(`../../public${path}`, import.meta.url)), path);
+  }
+});
+
+test("Dining Room rewards the Table Knife and Chapel altar rewards the Silver Crucifix", () => {
+  const dining = interact(fresh("dining-room"), "dining-under");
+  assert.ok(dining.inventory.includes("kitchen-knife"));
+  assert.equal(ITEMS.find(item => item.id === "kitchen-knife")?.name, "Table Knife");
+  assert.ok(!dining.inventory.includes("silver-crucifix"));
+
+  const chapel = interact(fresh("chapel"), "chapel-altar");
+  assert.ok(chapel.inventory.includes("silver-crucifix"));
 });
 
 test("legacy diary and Blackthorn Journal remain distinct items with separate artwork", () => {

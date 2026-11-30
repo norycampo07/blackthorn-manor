@@ -27,11 +27,14 @@ export const RETIRED_MEMORANDA_TITLES = new Set([
   "Hanging Hardware",
   "A London Commission",
   "An Empty Place in Velvet",
+  "Secret Tunnel",
 ]);
 
-export const RETIRED_MEMORANDA_CLUES = new Set(["red-bottle", "narrow-way", "tunnel-map"]);
+export const RETIRED_MEMORANDA_CLUES = new Set(["red-bottle", "narrow-way", "secret-tunnel", "tunnel-map"]);
 export const DISCOVERY_ONLY_CLUES = new Set(RETIRED_MEMORANDA_CLUES);
 export const INVESTIGATION_NOTE_CLUES = new Set([
+  "returning-footprints",
+  "hollow-library-wall",
   "crimson-eye-opened",
   "an-older-architecture",
   "defaced-figure",

@@ -109,6 +109,12 @@ export function acceptDiscovery(state: GameState): GameState {
     ? getRoom(state.roomId)?.choices.find(choice => choice.id === dialog.completesChoiceId)?.requires : undefined;
   const itemChargeAward = dialog.itemId && isConsumableItem(dialog.itemId)
     ? dialog.itemQuantity ?? (dialog.itemId === "matchbox" ? 7 : 1) : dialog.itemQuantity;
+  const retainedJournalEntries = Object.fromEntries(Object.entries(state.journalEntries ?? {})
+    .filter(([, entry]) => entry.title !== "Secret Tunnel" && entry.clueId !== "secret-tunnel"));
+  const journalEntries = newClue && dialog.journalKey && dialog.journalEntry
+    && !isRetiredMemorandaEntry(dialog.journalEntry)
+    ? { ...retainedJournalEntries, [dialog.journalKey]: dialog.journalEntry }
+    : retainedJournalEntries;
   const accepted = reconcileExpansionJournal({
     ...state,
     inventory: newItem ? [...state.inventory, newItem] : state.inventory,
@@ -117,8 +123,7 @@ export function acceptDiscovery(state: GameState): GameState {
         ? state.itemCharges[dialog.itemId] ?? (dialog.itemId === "matchbox" ? 7 : 1) : 0) + itemChargeAward }
       : state.itemCharges,
     clues: newClue ? [...state.clues, newClue] : state.clues,
-    journalEntries: newClue && dialog.journalKey && dialog.journalEntry
-      ? { ...(state.journalEntries ?? {}), [dialog.journalKey]: dialog.journalEntry } : state.journalEntries,
+    journalEntries,
     memorandaUnread: state.memorandaUnread,
     memorandaNewEntryIds: state.memorandaNewEntryIds ?? [],
     pocketsNewItemIds: newItem || dialog.kind === "item" && dialog.itemId && dialog.itemQuantity

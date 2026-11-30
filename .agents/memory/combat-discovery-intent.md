@@ -56,3 +56,39 @@ When maximum health tuning changes, ongoing saved fights retain their saved curr
 **Why:** Refilling or resetting a fight on load would erase damage already earned by the player.
 
 **How to apply:** Preserve explicit saved combat health and use historical defaults for older saves missing their maximum, rather than silently applying new encounter tuning.
+
+Attack presentation categories are separate from damage. Their roll must not change the existing combat results.
+
+**Why:** Adding a new random draw before existing checks can silently change armor, Fear, Luck, and narrative outcomes.
+
+**How to apply:** Roll the presentation category only after the exchange's existing random checks resolve; keep damage and special abilities on their existing rules.
+
+The Watcher, Wellspeaker, Bell Ringer, Keeper, Butler, Shadow Hound, Bat Swarm, and Hanging Lady use 50% standard, 30% special, and 20% critical presentation rolls. Other enemies using the global roll retain 55/30/15. When an enemy attack also causes FEAR, present it with critical visual effects while preserving its rolled category and damage.
+
+**Why:** The user explicitly raised the critical presentation chance for these eight monsters while keeping FEAR presentation separate from combat results.
+
+**How to apply:** Apply 50/30/20 only to the eight named monsters. Keep 55/30/15 for other global-roll enemies, including Blackthorn's human phase, and use a critical visual override for FEAR-causing hits without changing damage.
+
+The Kindred alone uses a 30% Standard, 30% Interred, 30% Remembered, and 10% simultaneous Critical + FEAR presentation. Keep the Remembered effect anchored at the lantern and the Interred effect on the ground; stagger their brightest peaks by 75 ms.
+
+**Why:** The user approved these Kindred-specific presentation odds and the dual-origin critical effect.
+
+**How to apply:** Roll only after combat resolution and keep it presentation-only; the combined visual does not replace or alter the existing FEAR and damage mechanics.
+
+For Lord Blackthorn's human phase, preserve the global 55/30/15 roll: standard maps to Standard Curse, while special and critical map to Ultimate. FEAR continues to use the critical visual override and therefore also maps to Ultimate.
+
+**Why:** The user chose the existing global roll instead of a Blackthorn-only 55/35/15 distribution, which totals 105%.
+
+**How to apply:** Keep this mapping in presentation code, gate it to the human phase, and do not change damage or attack-category rolls.
+
+Lord Blackthorn's transformed form uses three special-only attack variants: Void Meteor (35%), Falling Star (35%), and Solar Rupture (30%). Do not integrate the Standard Attack mockup.
+
+**Why:** The user approved these transformed-form variants and weights, and explicitly excluded the Standard Attack mockup.
+
+**How to apply:** Roll one variant after the existing exchange checks only when transformed Blackthorn lands a strike. Keep damage and abilities unchanged; preserve the global roll for other monsters and Blackthorn's human phase.
+
+For the Void Meteor variant, the user confirmed a 300 ms Recovery phase.
+
+**Why:** The brief specified Recovery effects but omitted its duration, so 300 ms was initially an assumption.
+
+**How to apply:** Treat 300 ms as approved for Void Meteor rather than a provisional timing.

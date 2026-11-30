@@ -1,0 +1,57 @@
+.archive-valise-no-leads .archive-valise-folio-content {
+  width: 62%;
+  margin-right: 0;
+  margin-left: 15%;
+}
+
+.archive-valise-no-leads .archive-valise-equipment-item.weapon {
+  top: 30.1%;
+}
+
+.archive-valise-no-leads .archive-valise-equipment-item.armor {
+  top: 53.8%;
+}
+
+.archive-valise-no-leads .archive-valise-possession-grid {
+  display: contents;
+}
+
+.archive-valise-no-leads .archive-valise-possession-item {
+  position: absolute;
+  width: 18.8%;
+  height: 21.5%;
+}
+
+.archive-valise-no-leads .archive-valise-possession-item:nth-child(1) {
+  top: 37%;
+  left: 36.3%;
+}
+
+.archive-valise-no-leads .archive-valise-possession-item:nth-child(2) {
+  top: 37%;
+  left: 55.1%;
+  width: 19.6%;
+}
+
+.archive-valise-no-leads .archive-valise-possession-item:nth-child(3) {
+  top: 37%;
+  left: 74.7%;
+  width: 19.4%;
+}
+
+.archive-valise-no-leads .archive-valise-possession-item:nth-child(4) {
+  top: 58.5%;
+  left: 36.3%;
+}
+
+.archive-valise-no-leads .archive-valise-possession-item:nth-child(5) {
+  top: 58.5%;
+  left: 55.1%;
+  width: 19.6%;
+}
+
+.archive-valise-no-leads .archive-valise-possession-item:nth-child(6) {
+  top: 58.5%;
+  left: 74.7%;
+  width: 19.4%;
+}
