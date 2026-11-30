@@ -348,8 +348,8 @@
 }
 
 .bell-art-canvas {
-  --bell-impact-x: 58%;
-  --bell-impact-y: 91%;
+  --bell-impact-x: 50%;
+  --bell-impact-y: 78%;
   position: relative;
   width: min(100%, 900px);
   max-height: 100%;
